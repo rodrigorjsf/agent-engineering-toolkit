@@ -13,7 +13,7 @@ residue it shifts is ~2% of a ~1M execution window — see ADR-0014).
 
 The pass is an **orchestrator mode**, never a privileged subagent: the
 orchestrator keeps doing every `gh` and `git` operation, exactly as for a normal
-run (ADR-0009, ADR-0014). Pre-flight only changes *when* the setup happens (its
+run (ADR-0014, ADR-0017). Pre-flight only changes *when* the setup happens (its
 own pass) and *where it stops* (before the wave loop) — not *who* may touch the
 tracker and remotes.
 
