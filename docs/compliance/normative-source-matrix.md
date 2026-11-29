@@ -138,7 +138,6 @@ When multiple sources could apply to an artifact, use this precedence order:
 | `instr:rules` | `.github/instructions/rules.instructions.md` | Rule files in `.claude/rules/` |
 | `instr:documentation` | `.github/instructions/documentation.instructions.md` | All `docs/` files |
 | `instr:prp-artifacts` | `.github/instructions/prp-artifacts.instructions.md` | PRD and plan files |
-| `instr:readme-files` | `.github/instructions/readme-files.instructions.md` | README files |
 
 ---
 
@@ -171,7 +170,7 @@ When multiple sources could apply to an artifact, use this precedence order:
 | `template` | `CLAUDE-MEMORY`, `CLAUDE-SKILLS` | `PROJECT-DESIGN-GUIDELINES` | `instr:template-files` | `CURSOR-RULES` (.mdc templates), `globs:`/`alwaysApply` frontmatter |
 | `plugin-manifest` | `CLAUDE-PLUGINS` | — | `instr:plugin-config` | `CURSOR-PLUGIN` manifest fields |
 | `config-file` | `CLAUDE-MEMORY` | `PROJECT-DESIGN-GUIDELINES`, `GENERAL-AGENTS-GUIDE` | `instr:plugin-config` | `CURSOR-RULES`, `.mdc` format |
-| `readme` | `CLAUDE-PLUGINS` | `PROJECT-DESIGN-GUIDELINES` | `rule:readme-files`, `instr:readme-files` | Cursor-only skills, standalone-only content |
+| `readme` | `CLAUDE-PLUGINS` | `PROJECT-DESIGN-GUIDELINES` | `rule:readme-files` | Cursor-only skills, standalone-only content |
 
 ### agent-customizer (Claude Code Plugin)
 
@@ -183,7 +182,7 @@ When multiple sources could apply to an artifact, use this precedence order:
 | `template` | `CLAUDE-SKILLS`, `CLAUDE-HOOKS` | `PROJECT-DESIGN-GUIDELINES` | `instr:template-files` | `CURSOR-RULES` (.mdc templates) |
 | `plugin-manifest` | `CLAUDE-PLUGINS` | — | `instr:plugin-config` | `CURSOR-PLUGIN` manifest fields |
 | `config-file` | `CLAUDE-MEMORY` | `PROJECT-DESIGN-GUIDELINES`, `GENERAL-AGENTS-GUIDE` | `instr:plugin-config` | `CURSOR-RULES`, `.mdc` format |
-| `readme` | `CLAUDE-PLUGINS` | `PROJECT-DESIGN-GUIDELINES` | `rule:readme-files`, `instr:readme-files` | Cursor-only content |
+| `readme` | `CLAUDE-PLUGINS` | `PROJECT-DESIGN-GUIDELINES` | `rule:readme-files` | Cursor-only content |
 
 ### cursor-initializer (Cursor Plugin)
 
@@ -195,7 +194,7 @@ When multiple sources could apply to an artifact, use this precedence order:
 | `template` | `CURSOR-RULES`, `CURSOR-SKILLS` | `PROJECT-DESIGN-GUIDELINES` | `instr:template-files` | `paths:` frontmatter, Claude hook templates |
 | `plugin-manifest` | `CURSOR-PLUGIN` | — | `instr:plugin-config` | `CLAUDE-PLUGINS` manifest fields |
 | `config-file` | `CURSOR-RULES`, `CURSOR-PRACTICES` | `PROJECT-DESIGN-GUIDELINES`, `GENERAL-AGENTS-GUIDE` | `instr:plugin-config` | `CLAUDE-MEMORY`, `.claude/rules/` patterns |
-| `readme` | `CURSOR-PLUGIN` | `PROJECT-DESIGN-GUIDELINES` | `rule:readme-files`, `instr:readme-files` | Claude-only skills, standalone-only content |
+| `readme` | `CURSOR-PLUGIN` | `PROJECT-DESIGN-GUIDELINES` | `rule:readme-files` | Claude-only skills, standalone-only content |
 
 ### cursor-customizer (Cursor Plugin)
 
@@ -207,7 +206,7 @@ When multiple sources could apply to an artifact, use this precedence order:
 | `template` | `CURSOR-RULES`, `CURSOR-SKILLS` | `PROJECT-DESIGN-GUIDELINES` | `instr:template-files` | `paths:` frontmatter, Claude hook templates |
 | `plugin-manifest` | `CURSOR-PLUGIN` | — | `instr:plugin-config` | `CLAUDE-PLUGINS` manifest fields |
 | `config-file` | `CURSOR-RULES`, `CURSOR-PRACTICES` | `PROJECT-DESIGN-GUIDELINES`, `GENERAL-AGENTS-GUIDE` | `instr:plugin-config` | `CLAUDE-MEMORY`, `.claude/rules/` patterns |
-| `readme` | `CURSOR-PLUGIN` | `PROJECT-DESIGN-GUIDELINES` | `rule:readme-files`, `instr:readme-files` | Claude-only skills, standalone-only content |
+| `readme` | `CURSOR-PLUGIN` | `PROJECT-DESIGN-GUIDELINES` | `rule:readme-files` | Claude-only skills, standalone-only content |
 
 ### standalone (Portable Skills)
 
@@ -215,8 +214,8 @@ When multiple sources could apply to an artifact, use this precedence order:
 |----------|----------------|-------------------|---------------|-------------------|
 | `skill` | `SHARED-SKILLS-STD` | `SHARED-AUTHORING`, `PROJECT-DESIGN-GUIDELINES` | `rule:standalone-skills`, `instr:skill-files` | `CLAUDE-*`, `CURSOR-*`, agent delegation, Task tool |
 | `reference` | `SHARED-AUTHORING` | `PROJECT-DESIGN-GUIDELINES`, `GENERAL-AGENTS-GUIDE` | `rule:reference-files`, `instr:reference-files` | `CLAUDE-HOOKS`, `CURSOR-HOOKS` (hook/subagent guidance) |
-| `template` | `SHARED-SKILLS-STD` | `PROJECT-DESIGN-GUIDELINES` | `instr:template-files` | `.mdc` templates, hook-config templates, `paths:`/`globs:` forbidden in neutral-skill templates; allowed in platform-targeted-skill templates per ADR-0005 |
-| `readme` | `SHARED-SKILLS-STD` | `PROJECT-DESIGN-GUIDELINES` | `rule:readme-files`, `instr:readme-files` | Cursor-only skills (init-cursor, improve-cursor), plugin content |
+| `template` | `SHARED-SKILLS-STD` | `PROJECT-DESIGN-GUIDELINES` | `instr:template-files` | `.mdc` templates, hook-config templates, `paths:`/`globs:` allowed only in plugin templates; forbidden in every standalone template (ADR-0006, superseding ADR-0005) |
+| `readme` | `SHARED-SKILLS-STD` | `PROJECT-DESIGN-GUIDELINES` | `rule:readme-files` | Cursor-only skills (init-cursor, improve-cursor), plugin content |
 
 ### repository-global (Governance Artifacts)
 
@@ -227,7 +226,7 @@ When multiple sources could apply to an artifact, use this precedence order:
 | `skill` | `SHARED-SKILLS-STD`, `SHARED-AUTHORING`, `PROJECT-DESIGN-GUIDELINES` | `GENERAL-AGENTS-GUIDE` | `instr:skill-files` | `CLAUDE-*`-only Primary, `CURSOR-*`-only Primary, end-user platform-target source bundles |
 | `config-file` (root) | `CLAUDE-MEMORY`, `PROJECT-DESIGN-GUIDELINES` | `GENERAL-AGENTS-GUIDE` | `instr:plugin-config` | — |
 | `docs` | Per-subdirectory scope (see catalog) | `PROJECT-DESIGN-GUIDELINES` | `instr:documentation` | Completed PRPs, historical plans |
-| `readme` (root) | `PROJECT-DESIGN-GUIDELINES` | — | `rule:readme-files`, `instr:readme-files` | Per-plugin detail |
+| `readme` (root) | `PROJECT-DESIGN-GUIDELINES` | — | `rule:readme-files` | Per-plugin detail |
 
 ---
 
@@ -283,7 +282,7 @@ Validators load one of these bundles based on scope. Each bundle lists the sourc
 For `agents-initializer` and `agent-customizer` scopes:
 - **Primary**: `CLAUDE-SKILLS`, `CLAUDE-PLUGINS`, `CLAUDE-SUBAGENTS`, `CLAUDE-MEMORY`, `CLAUDE-HOOKS`
 - **Secondary**: `SHARED-SKILLS-STD`, `SHARED-AUTHORING`, `PROJECT-DESIGN-GUIDELINES`
-- **Project**: `rule:plugin-skills`, `rule:agent-files`, `rule:reference-files`, `rule:readme-files`, `instr:skill-files`, `instr:agent-definitions`, `instr:reference-files`, `instr:template-files`, `instr:plugin-config`, `instr:readme-files`
+- **Project**: `rule:plugin-skills`, `rule:agent-files`, `rule:reference-files`, `rule:readme-files`, `instr:skill-files`, `instr:agent-definitions`, `instr:reference-files`, `instr:template-files`, `instr:plugin-config`
 - **Supporting**: `GENERAL-AGENTS-PAPER`, `GENERAL-CONTEXT`, `GENERAL-SUBAGENTS`
 - **Forbidden**: All `CURSOR-*` sources
 
@@ -292,7 +291,7 @@ For `agents-initializer` and `agent-customizer` scopes:
 For `cursor-initializer` and `cursor-customizer` scopes:
 - **Primary**: `CURSOR-SKILLS`, `CURSOR-PLUGIN`, `CURSOR-SUBAGENTS`, `CURSOR-RULES`, `CURSOR-HOOKS`, `CURSOR-PRACTICES`
 - **Secondary**: `SHARED-SKILLS-STD`, `SHARED-AUTHORING`, `PROJECT-DESIGN-GUIDELINES`
-- **Project**: `rule:cursor-plugin-skills`, `rule:cursor-agent-files`, `rule:reference-files`, `rule:readme-files`, `instr:skill-files`, `instr:agent-definitions`, `instr:reference-files`, `instr:template-files`, `instr:plugin-config`, `instr:readme-files`
+- **Project**: `rule:cursor-plugin-skills`, `rule:cursor-agent-files`, `rule:reference-files`, `rule:readme-files`, `instr:skill-files`, `instr:agent-definitions`, `instr:reference-files`, `instr:template-files`, `instr:plugin-config`
 - **Supporting**: `GENERAL-AGENTS-PAPER`, `GENERAL-CONTEXT`, `GENERAL-SUBAGENTS`
 - **Forbidden**: All `CLAUDE-*` sources
 
@@ -301,10 +300,10 @@ For `cursor-initializer` and `cursor-customizer` scopes:
 For `standalone` scope:
 - **Primary**: `SHARED-SKILLS-STD`, `SHARED-AUTHORING`
 - **Secondary**: `PROJECT-DESIGN-GUIDELINES`, `GENERAL-AGENTS-GUIDE`
-- **Project**: `rule:standalone-skills`, `rule:reference-files`, `rule:readme-files`, `instr:skill-files`, `instr:reference-files`, `instr:template-files`, `instr:readme-files`
+- **Project**: `rule:standalone-skills`, `rule:reference-files`, `rule:readme-files`, `instr:skill-files`, `instr:reference-files`, `instr:template-files`
 - **Supporting**: `GENERAL-AGENTS-PAPER`, `GENERAL-CONTEXT`
 - **Forbidden**: All `CLAUDE-*` sources, all `CURSOR-*` sources, hook/subagent-specific guidance
-- **Two-layer split (ADR-0005)**: Skill body (SKILL.md prose, `references/`) must source only `SHARED-*` and `GENERAL-*` IDs; templates (`assets/templates/`) MAY use platform-specific source IDs if and only if the skill's `name` field declares that platform target.
+- **No template-layer exception (ADR-0006, superseding ADR-0005)**: Skill body (SKILL.md prose, `references/`) and templates (`assets/templates/`) both source only `SHARED-*` and `GENERAL-*` IDs; a skill's `name` does not unlock platform-specific source IDs.
 
 ### `agent-customizer-bundle`
 
@@ -317,7 +316,7 @@ Extends `claude-plugin-bundle` with:
 For `repository-global` scope:
 - **Primary**: `PROJECT-DESIGN-GUIDELINES`, `CLAUDE-MEMORY`
 - **Secondary**: `SHARED-AUTHORING`, `GENERAL-AGENTS-GUIDE`
-- **Project**: `instr:rules`, `instr:documentation`, `instr:plugin-config`, `instr:readme-files`, `instr:prp-artifacts`
+- **Project**: `instr:rules`, `instr:documentation`, `instr:plugin-config`, `instr:prp-artifacts`
 - **Supporting**: All `GENERAL-*` sources
 - **Forbidden**: Completed PRPs, historical plans, `next-steps.md`
 
