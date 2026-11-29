@@ -9,7 +9,7 @@ Generate an evidence-based, rules-first `.cursor/rules/*.mdc` hierarchy for this
 
 ## Why This Approach
 
-Industry Research (ETH "Evaluating context files", 2026) found that auto-generated comprehensive configuration files **reduce** agent task success by ~3% while **increasing cost by 20%+**. Developer-written **minimal** files improve success by ~4%. This skill generates rules that mimic what an experienced developer would write — only non-obvious tooling and conventions, decomposed by activation mode.
+Industry Research (ETH "Evaluating context files", 2026) found that LLM-generated configuration files do not improve agent task success (−0.5% to −2%, not significant) while **increasing cost by 20%+**, and that repository overviews do not help. Developer-written files did better (+2.4%, not significant); what agents follow are the non-standard instructions they cannot infer. This skill generates rules that mimic what an experienced developer would write — only non-obvious tooling and conventions, decomposed by activation mode.
 
 Cursor's `.cursor/rules/*.mdc` system supports four orthogonal activation modes that map cleanly to one-concern-per-rule:
 
@@ -44,7 +44,7 @@ Cursor's `.cursor/rules/*.mdc` system supports four orthogonal activation modes 
 
 ### Preflight Check
 
-Check whether the project has a `.cursor/rules/` directory containing any `.mdc` or `.md` files.
+Check whether the project has a `.cursor/rules/` directory containing any `.mdc` or `.md` files (Cursor ignores plain `.md` there; treat them as non-functional).
 
 **If it exists:**
 

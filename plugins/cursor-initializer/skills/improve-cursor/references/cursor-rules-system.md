@@ -4,7 +4,7 @@ Reference for generating and evaluating `.cursor/rules/` files.
 
 ## File Format
 
-Cursor rules are markdown files in `.cursor/rules/` with optional `.mdc` extension for frontmatter support. Both `.md` and `.mdc` are supported.
+Cursor project rules are `.mdc` files in `.cursor/rules/`. The `.mdc` extension is required: a plain `.md` file there is ignored.
 
 ### Frontmatter Fields (only these three valid)
 
@@ -23,15 +23,15 @@ Cursor rules are markdown files in `.cursor/rules/` with optional `.mdc` extensi
 
 ### Best Practices
 
-- This toolkit enforces ≤200-line limit per file (Cursor allows more); split larger rules into composable ones
+- This toolkit enforces ≤200-line limit per file (Cursor recommends under 500); split larger rules into composable ones
 - Provide concrete examples or reference files
 - Write rules like clear internal docs — avoid vague guidance
-- Reference files instead of copying their contents
+- Reference files instead of copying their contents (the mention is not inlined; the agent reads the file when needed, so put always-needed content in the rule body)
 - Start simple — add rules only when the agent makes the same mistake repeatedly
 
 ### Rules vs AGENTS.md
 
-Use `.cursor/rules/` when you need metadata-controlled activation (globs, description), auto-attachment based on file patterns, different activation modes per content, or folder-organized rules. Use `AGENTS.md` for simple, portable, always-loaded instructions that other tools also consume.
+Use `.cursor/rules/` when you need metadata-controlled activation (globs, description), auto-attachment based on file patterns, different activation modes per content, or folder-organized rules. Use `AGENTS.md` (root or subdirectories; nested files combine with parents, more specific wins) for simple, portable, always-loaded instructions that other tools also consume.
 
 ### Example
 
