@@ -1,5 +1,14 @@
 # Analysis: Creating Custom Subagents in Claude Code
 
+> **Currency check (2026-10-11):** Partially outdated
+>
+> - Section 3.2 "Anti-Nesting Restriction" ("Subagents CANNOT spawn other subagents") no longer holds. By default a subagent can spawn its own subagents up to three layers below the main conversation; `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` changes the limit and `1` turns nesting off. Source: https://code.claude.com/docs/en/sub-agents.md#let-subagents-spawn-their-own-subagents
+> - Foreground/background finding changed: where fork mode is on (the default in interactive sessions) Claude Code runs subagents in the background; elsewhere background is the default and foreground is used only when Claude needs the result. `background: true` now means "keep in the background even when Claude asks for the foreground". Source: https://code.claude.com/docs/en/sub-agents.md
+> - `effort` options `low`, `medium`, `high`, `max` are incomplete: `xhigh` was added, the "max (Opus 4.6 only)" note is gone (levels depend on the model), and Claude can pass a per-invocation `effort` parameter (v2.1.292+). Source: https://code.claude.com/docs/en/sub-agents.md#choose-an-effort-level
+> - Model selection `haiku`, `sonnet`, `opus`, `inherit` is incomplete: the `fable` alias was added and example IDs are now `claude-opus-5-5` and `claude-sonnet-5`. Source: https://code.claude.com/docs/en/sub-agents.md#choose-a-model
+> - Frontmatter table is incomplete: `omitClaudeMd`, `color`, `initialPrompt`, and `experimental` (`cacheTtl`) were added; `permissionMode` gained `auto` and the `manual` alias. Source: https://code.claude.com/docs/en/sub-agents.md#supported-frontmatter-fields
+> - New sections not covered: "Fork the current conversation" (`/subtask`, v2.1.212+), "Concurrent subagent limit" (20 running subagents by default, `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`), and "Subagent output scanning". Still holds: plugin subagents ignore `hooks`, `mcpServers`, and `permissionMode`. Source: https://code.claude.com/docs/en/sub-agents.md
+
 > **Status**: Current
 > **Source document**: [creating-custom-subagents.md](https://docs.anthropic.com/en/docs/claude-code/subagents)
 > **Analysis date**: 2025-06-01
@@ -32,11 +41,10 @@ Configuration capabilities are extensive: model selection (`haiku`, `sonnet`, `o
 ### 2.2 Scope Hierarchy
 
 ```
-Priority 1 (highest):  Managed settings (organization-wide, deployed by admins)
-Priority 2:            --agents CLI flag (single session, JSON)
-Priority 3:            .claude/agents/ (project, versionable)
-Priority 4:            ~/.claude/agents/ (user, all projects)
-Priority 5 (lowest):   Plugin agents/ (where plugin is enabled)
+Priority 1 (highest):  --agents CLI flag (single session, JSON)
+Priority 2:            .claude/agents/ (project, versionable)
+Priority 3:            ~/.claude/agents/ (user, all projects)
+Priority 4 (lowest):   Plugin agents/ (where plugin is enabled)
 ```
 
 When multiple subagents share the same name, the highest priority one wins.
@@ -73,10 +81,8 @@ The frontmatter defines metadata and configuration. The body becomes the system 
 | `hooks` | No | Scoped lifecycle hooks | -- |
 | `memory` | No | Persistent memory: `user`, `project`, or `local` | -- |
 | `background` | No | `true` to always run in background | `false` |
-| `effort` | No | Effort level: `low`, `medium`, `high`, `xhigh`, `max` (available levels depend on the model) | Inherits from session |
+| `effort` | No | Effort level: `low`, `medium`, `high`, `max` | Inherits from session |
 | `isolation` | No | `worktree` for isolated git worktree | -- |
-| `color` | No | Display color in the task list and transcript (`red`, `blue`, `green`, `yellow`, `purple`, `orange`, `pink`, `cyan`) | -- |
-| `initialPrompt` | No | Auto-submitted as the first user turn when run as the main session agent (via `--agent` or the `agent` setting) | -- |
 
 ### 2.5 Tool Control
 
@@ -419,7 +425,7 @@ The subagent context isolation concept is a direct implementation of LangChain's
 
 ### Strengths
 
-1. **Configuration flexibility**: 16 frontmatter fields cover most scenarios
+1. **Configuration flexibility**: 14 frontmatter fields cover most scenarios
 2. **Context isolation**: Protects the main conversation from verbose output
 3. **Scope hierarchy**: CLI > project > user > plugin allows granular override
 4. **Scoped MCP servers**: Plugin tools stay out of the main context

@@ -1,5 +1,7 @@
 # Using Claude Code: The Unreasonable Effectiveness of HTML
 
+> **Currency check (2026-11-29):** could not verify — not part of the 2026-10-11 audit, and the X post was not re-checked. Treat it as one practitioner's report (May 2026), not as vendor guidance.
+
 **Autor:** Thariq ([@trq212](https://x.com/trq212))
 **Data:** 8 de maio de 2026, 14:56
 **Link original:** https://x.com/trq212/status/2052809885763747935
