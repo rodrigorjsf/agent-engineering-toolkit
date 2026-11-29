@@ -119,7 +119,7 @@ Type taxonomy and validator code legend used in all inventory tables.
 | `quality-gate-reference` | `.claude/skills/*/references/*.md` | repository-global | `.claude/skills/quality-gate/references/quality-gate-criteria.md` |
 | `dev-skill` | `.claude/skills/receiving-code-review/SKILL.md`, `.claude/skills/update-review-instructions/SKILL.md` | repository-global | `.claude/skills/receiving-code-review/SKILL.md` |
 | `dev-skill-reference` | `.claude/skills/update-review-instructions/references/*.md` | repository-global | `.claude/skills/update-review-instructions/references/scope-registry.md` |
-| `drift-manifest` | `docs-drift-manifest.md` | agent-customizer, cursor-customizer | `plugins/agent-customizer/docs-drift-manifest.md` |
+| `drift-manifest` | `docs-drift-manifest.md` | agents-initializer, agent-customizer, cursor-customizer, cursor-initializer, standalone | `plugins/agent-customizer/docs-drift-manifest.md` |
 
 ### Validator Code Legend
 
@@ -754,7 +754,7 @@ Enforcement status per (scope × artifact type). Cells show active rule/instruct
 | agents-initializer | `.claude/skills/quality-gate/` | ✅ P1–P12, A1–A6, R1–R5 | ✅ X1–X2, T1–T2 | ✅ (Phase 3, via manifest) | ✅ G1–G4 | No cursor-initializer drift |
 | agent-customizer | `.claude/skills/agent-customizer-quality-gate/` | ✅ P1–P12, A1–A6, R1–R5, M1–M3 | ✅ X1–X14, T1–T3 | ✅ D1–D3 | ✅ G1–G4 | Full coverage |
 | cursor-customizer | `.claude/skills/cursor-customizer-quality-gate/` | ✅ P1–P12, A1–A8, R1–R5, T1–T7, M1–M3, DM1–DM3, S1 | ✅ X1–X19 | ✅ D1–D4 | ✅ G1–G4 | Full coverage |
-| cursor-initializer | `.claude/skills/cursor-initializer-quality-gate/` | ✅ P1–P10, A1–A5, R1–R5 | ✅ X1–X2, T1–T4 | ❌ none | ✅ G1–G4 | No drift detection |
+| cursor-initializer | `.claude/skills/cursor-initializer-quality-gate/` | ✅ P1–P10, A1–A5, R1–R5 | ✅ X1–X2, T1–T4 | ⚠️ manifest only (`plugins/cursor-initializer/docs-drift-manifest.md`, 2026-11-29); registry and sources checked by `scripts/governance_lint.py` in CI | ✅ G1–G4 | Gate has no drift phase |
 | standalone | `.claude/skills/quality-gate/` (shared) | ✅ S1–S11, R1–R5 | ✅ X1–X2, T1–T2 | ✅ (Phase 3, via manifest) | ✅ G1–G4 | No cursor-initializer drift |
 | repository-global | **No quality gate** | ❌ | ❌ | ❌ | ❌ | **All coverage manual** |
 
