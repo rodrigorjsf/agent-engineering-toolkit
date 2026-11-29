@@ -64,9 +64,6 @@ Vendor-neutral research that informs this plugin's design:
 - **[Cursor Rules](https://github.com/rodrigorjsf/agent-engineering-toolkit/tree/development/docs/cursor/rules/)** — defines `.mdc` format, activation modes, and scoping conventions.
 - **[Cursor Subagents](https://github.com/rodrigorjsf/agent-engineering-toolkit/tree/development/docs/cursor/subagents/)** — documents Cursor's native subagent format and `readonly` behavior.
 
-- **[Cursor Rules](https://github.com/rodrigorjsf/agent-engineering-toolkit/tree/development/docs/cursor/rules/)** — defines `.mdc` format, activation modes, and scoping conventions.
-- **[Cursor Subagents](https://github.com/rodrigorjsf/agent-engineering-toolkit/tree/development/docs/cursor/subagents/)** — documents Cursor's native subagent format and `readonly` behavior.
-
 ## Architecture
 
 ### Cursor-Native Subagents
@@ -150,12 +147,13 @@ For local development and testing, load this repository through Cursor's local p
 # Clone the repository
 git clone https://github.com/rodrigorjsf/agent-engineering-toolkit.git ~/src/agent-engineering-toolkit
 
-# Register as a local Cursor plugin marketplace
+# Install as a local Cursor plugin. Copy it: Cursor skips a symlink whose target
+# lies outside ~/.cursor/plugins/local
 mkdir -p ~/.cursor/plugins/local
-ln -s ~/src/agent-engineering-toolkit ~/.cursor/plugins/local/agent-engineering-toolkit
+cp -r ~/src/agent-engineering-toolkit/plugins/cursor-initializer ~/.cursor/plugins/local/cursor-initializer
 ```
 
-Then restart Cursor (or run **Developer: Reload Window**). The repo root `.cursor-plugin/marketplace.json` exposes the `cursor-initializer` plugin.
+Then restart Cursor (or run **Developer: Reload Window**) and confirm the plugin in **Customize**. The repo root `.cursor-plugin/marketplace.json` exposes `cursor-initializer` when the repository is imported as a marketplace.
 
 ## Usage
 

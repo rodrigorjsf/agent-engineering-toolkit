@@ -58,14 +58,16 @@ plugin directory:
 # Clone the repository
 git clone https://github.com/rodrigorjsf/agent-engineering-toolkit.git ~/src/agent-engineering-toolkit
 
-# Register as a local Cursor plugin marketplace
+# Install as a local Cursor plugin. Copy it: Cursor skips a symlink whose target
+# lies outside ~/.cursor/plugins/local
 mkdir -p ~/.cursor/plugins/local
-ln -s ~/src/agent-engineering-toolkit ~/.cursor/plugins/local/agent-engineering-toolkit
+cp -r ~/src/agent-engineering-toolkit/plugins/cursor-code-documentation ~/.cursor/plugins/local/cursor-code-documentation
 ```
 
-Then restart Cursor (or run **Developer: Reload Window**). The repo root
-`.cursor-plugin/marketplace.json` exposes `cursor-code-documentation` alongside
-the other plugins in this marketplace.
+Then restart Cursor (or run **Developer: Reload Window**) and confirm the plugin in
+**Customize**. The repo root `.cursor-plugin/marketplace.json` exposes
+`cursor-code-documentation` alongside the other plugins when the repository is
+imported as a marketplace.
 
 ## Usage
 
