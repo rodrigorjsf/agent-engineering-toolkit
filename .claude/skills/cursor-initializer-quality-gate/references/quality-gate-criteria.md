@@ -50,7 +50,7 @@ Source: `.claude/rules/cursor-plugin-skills.md`, `.claude/rules/reference-files.
 |---|-------|-----------|---------------------|
 | R1 | File length ≤ 200 lines | Hard limit | CRITICAL |
 | R2 | `## Contents` TOC present if file > 100 lines | Required | MINOR |
-| R3 | Source attribution present (`Source:` or `Sources:`) | Required | MINOR |
+| R3 | NO `Source:`/`Sources:` attribution lines (self-contained; `.claude/rules/reference-files.md`) | Required | MINOR |
 | R4 | Content framed as instructions, not executable scripts | Required | MAJOR |
 | R5 | No nested reference imports within file | Prohibited | MAJOR |
 

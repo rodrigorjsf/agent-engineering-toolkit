@@ -58,7 +58,7 @@ Inspect all files in `plugins/cursor-customizer/agents/*.md`:
 | NO `tools:` field present | Cursor constraint | `grep -E '^tools:'` — must have 0 matches |
 | NO `maxTurns:` field present | Cursor constraint | `grep -E '^maxTurns:'` — must have 0 matches |
 | NO `paths:` field present | Cursor constraint | `grep -E '^paths:'` — must have 0 matches |
-| `model` value is exactly `inherit` (no `sonnet`, `opus`, `haiku`, `claude-*` literals) | Cursor constraint | `grep -E '^model:\s*(sonnet|opus|haiku|claude-)'` — must have 0 matches |
+| `model` value is exactly `inherit` (no `sonnet`, `opus`, `haiku`, `claude-*` literals) | Plugin policy (Cursor also accepts a model ID) | `grep -E '^model:\s*(sonnet|opus|haiku|claude-)'` — must have 0 matches |
 | No agent-spawning instructions in body | Cannot spawn sub-agents | Inspect for "delegate to", "spawn", "Task tool" language |
 
 ### 3. Reference Files
@@ -69,7 +69,7 @@ Inspect all files matching `plugins/cursor-customizer/skills/*/references/*.md`:
 |-------|------|--------------|
 | ≤ 200 lines | Hard limit | `wc -l` — flag any file exceeding 200 |
 | `## Contents` TOC present if file > 100 lines | Required | `grep '## Contents'` for files > 100 lines |
-| Source attribution present (`Source:` or `Sources:`) | Required | `grep -i '^Source'` |
+| NO `Source:`/`Sources:` attribution lines (self-contained; `.claude/rules/reference-files.md`) | Required | `grep -i '^Source'` — must have 0 matches |
 | Content framed as instructions ("do this", "check for"), not documentation prose | Required | Inspect framing |
 | No nested reference imports within file | Prohibited | `grep 'references/'` within file content |
 
@@ -91,7 +91,7 @@ Verify required template files exist using `ls`:
 For each template, verify:
 
 - `.mdc` rule templates use ONLY Cursor-native frontmatter keys: `description`, `alwaysApply`, `globs`. Reject any `paths:` key as Claude-specific.
-- `subagent-definition.md` template uses ONLY Cursor-native subagent frontmatter (`name`, `description`, `model: inherit`, `readonly: true`). Reject `tools:`, `maxTurns:`, `paths:`, or any literal model alias.
+- `subagent-definition.md` template uses ONLY the plugin's four-key subagent frontmatter (`name`, `description`, `model: inherit`, `readonly: true`); this is plugin policy, since Cursor requires none of them. Reject `tools:`, `maxTurns:`, `paths:`, or any literal model alias.
 - HTML comment metadata block present (`<!-- TEMPLATE: ... -->`).
 - Bracket placeholder convention used (`[PLACEHOLDER_NAME]`).
 

@@ -18,7 +18,7 @@ lead to correct output, without actually executing the skill.
 
 **Cursor-specific output expectations:**
 - Generated skills land at `.cursor/skills/` by default per ADR-0003 (or `.agents/skills/` for projects that opt in to portability).
-- Generated subagents use the four-key Cursor-native frontmatter only: `name`, `description`, `model: inherit`, `readonly: true`. Foreign-platform keys (`tools:`, `maxTurns:`, `paths:`, literal model aliases such as `sonnet`/`opus`/`haiku` or specific model IDs) are explicitly rejected per ADR-0002.
+- Generated subagents use the plugin's four-key frontmatter only (plugin policy; Cursor itself requires none of these keys): `name`, `description`, `model: inherit`, `readonly: true`. Foreign-platform keys (`tools:`, `maxTurns:`, `paths:`, literal model aliases such as `sonnet`/`opus`/`haiku` or specific model IDs) are explicitly rejected per ADR-0002.
 - Generated rules are `.cursor/rules/*.mdc` files with frontmatter limited to `description`, `alwaysApply`, `globs`. The Claude-specific `paths:` key is rejected.
 - Generated hooks target Cursor's native event vocabulary and configuration shape per `docs/cursor/hooks/hooks-guide.md`.
 - No artifact may contain references to `${CLAUDE_SKILL_DIR}`, `CLAUDE.md`, `.claude/`, or `docs.anthropic.com/en/docs/claude-code` (per ADR-0002 product-strict posture).
@@ -67,7 +67,7 @@ Beyond structural dry-run, run concrete validation against the scenario's expect
 - Verify each template scopes to one concern.
 
 **For subagent scenarios (create-subagent, improve-subagent):**
-- Verify the `subagent-definition.md` template uses only the four Cursor-native frontmatter keys.
+- Verify the `subagent-definition.md` template uses only the plugin's four frontmatter keys.
 - Verify references explicitly forbid `tools:`, `maxTurns:`, `paths:`, and literal model aliases.
 
 **For skill scenarios (create-skill, improve-skill):**
