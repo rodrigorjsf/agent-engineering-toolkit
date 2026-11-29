@@ -1,5 +1,7 @@
 # Agent Skills
 
+> Source: https://cursor.com/docs/skills — mirrored 2026-11-11 (previous capture 2026-10-11).
+
 Agent Skills is an open standard for extending AI agents with specialized capabilities. Skills package domain-specific knowledge and workflows that agents can use to perform specific tasks.
 
 ## What are skills?
@@ -12,7 +14,7 @@ Skills work across any agent that supports the Agent Skills standard.
 
 ### Version-controlled
 
-Skills are stored as files and can be tracked in your repository, or installed via GitHub repository links.
+Skills are stored as files and can be tracked in your repository.
 
 ### Actionable
 
@@ -26,18 +28,54 @@ Skills load resources on demand, keeping context usage efficient.
 
 When Cursor starts, it automatically discovers skills from skill directories and makes them available to Agent. The agent is presented with available skills and decides when they are relevant based on context.
 
-Skills can also be manually invoked by typing `/` in Agent chat and searching for the skill name.
+Skills can also be manually invoked by typing `/` in Agent chat and searching for the skill name. A skill invoked this way attaches to one message. To keep a skill on for the whole session, use it as a Custom Mode with Option+Enter (Mac) or Alt+Enter (Windows). See [Custom Modes](https://cursor.com/docs/agent/prompting.md#custom-modes).
+
+## Built-in Cursor skills
+
+Cursor includes a small set of built in skills to improve your general workflows. These skills are managed by Cursor and appear alongside the skills you add yourself.
+
+| Skill                     | What it does                                                                                         |
+| ------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `/automate`               | Creates Cursor Automations triggered by schedules, Slack messages, GitHub events, and other sources. |
+| `/autopilot`              | Monitors a pull request and addresses feedback, conflicts, failing checks, and follow-up work.       |
+| `/canvas`                 | Creates interactive React artifacts that render alongside the conversation.                          |
+| `/create-hook`            | Creates Cursor hooks and updates `hooks.json` for agent lifecycle events.                            |
+| `/create-rule`            | Creates Cursor rules with the appropriate scope and instructions.                                    |
+| `/create-skill`           | Creates Agent Skills, including their structure and `SKILL.md` files.                                |
+| `/create-subagent`        | Creates custom subagents with focused roles and delegation instructions.                             |
+| `/cursor-blame`           | Investigates AI-authored changes and the prompts that produced them.                                 |
+| `/loop`                   | Runs a prompt or skill repeatedly at a specified interval.                                           |
+| `/migrate-to-skills`      | Converts eligible dynamic rules and slash commands into Agent Skills.                                |
+| `/review`                 | Selects and runs the appropriate code-review agent.                                                  |
+| `/review-bugbot`          | Reviews code for likely bugs and regressions with Bugbot.                                            |
+| `/review-security`        | Reviews code for security vulnerabilities with Security Review.                                      |
+| `/sdk`                    | Helps you build applications and integrations with the Cursor SDK.                                   |
+| `/shell`                  | Runs the provided text as a literal shell command.                                                   |
+| `/split-to-prs`           | Splits large changes into smaller pull requests.                                                     |
+| `/statusline`             | Configures the Cursor CLI status line.                                                               |
+| `/update-cli-config`      | Updates Cursor CLI settings in `~/.cursor/cli-config.json`.                                          |
+| `/update-cursor-settings` | Finds and updates the appropriate Cursor or VS Code setting.                                         |
+
+You can run any built-in skill by typing `/` in Agent chat and selecting its name. Agent may also use some built-in skills automatically when your request clearly matches their purpose.
 
 ## Skill directories
 
 Skills are automatically loaded from these locations:
 
-| Location            | Scope               |
-| ------------------- | ------------------- |
-| `.agents/skills/`   | Project-level       |
-| `.cursor/skills/`   | Project-level       |
-| `~/.agents/skills/` | User-level (global) |
-| `~/.cursor/skills/` | User-level (global) |
+| Location            | Scope                                    |
+| ------------------- | ---------------------------------------- |
+| `.agents/skills/`   | Project-level                            |
+| `.cursor/skills/`   | Project-level                            |
+| `~/.agents/skills/` | User-level (global) on the local machine |
+| `~/.cursor/skills/` | User-level (global) on the local machine |
+
+User-level skills in `~/.cursor/skills/` stay on your machine until you [sync
+them for Cloud Agents](https://cursor.com/docs/skills.md#use-personal-skills-with-cloud-agents) or [publish
+them to your team](https://cursor.com/docs/plugins.md#publish-a-skill-to-your-team). Cursor does
+not copy `~/.agents/skills/` or unsynced local skills to Cloud Agents, Agents
+Window remote SSH sessions, or [self-hosted
+workers](https://cursor.com/docs/cloud-agent/self-hosted/pool.md). On self-hosted workers, use
+project skills from the repo or bake skills into the worker image.
 
 For compatibility, Cursor also loads skills from Claude and Codex directories: `.claude/skills/`, `.codex/skills/`, `~/.claude/skills/`, and `~/.codex/skills/`.
 
@@ -137,7 +175,11 @@ Detailed instructions for the agent.
 | `description`              | Yes      | Describes what the skill does and when to use it. Used by the agent to determine relevance.                                                                                        |
 | `paths`                    | No       | Glob patterns that scope the skill to matching files. Accepts a comma-separated string or a list. When set, the skill is only surfaced when the agent works with files that match. |
 | `disable-model-invocation` | No       | When `true`, the skill is only included when explicitly invoked via `/skill-name`. The agent will not automatically apply it based on context.                                     |
+| `icon`                     | No       | Icon shown on the badge when the skill is used as a [Custom Mode](https://cursor.com/docs/agent/prompting.md#custom-modes). Defaults to a lightning icon.                          |
+| `color`                    | No       | Badge color when the skill is used as a Custom Mode. One of `default`, `green`, `cyan`, `blue`, `purple`, `magenta`, `orange`, `yellow`, `red`, or `brand`.                        |
 | `metadata`                 | No       | Arbitrary key-value mapping for additional metadata.                                                                                                                               |
+
+In [Cloud Agents](https://cursor.com/docs/cloud-agent.md), a skill whose `SKILL.md` can't be read, has frontmatter that doesn't parse, or has no `description` shows a warning in the run that names the skill. Without a description, the agent is unlikely to pick the skill on its own, but you can still invoke it by name.
 
 ## Scoping a skill to specific files
 
@@ -174,6 +216,21 @@ The legacy `globs` field is still accepted as a fallback for older skills, but n
 ## Disabling automatic invocation
 
 By default, skills are automatically applied when the agent determines they are relevant. Set `disable-model-invocation: true` to make a skill behave like a traditional slash command, where it is only included in context when you explicitly type `/skill-name` in chat.
+
+## Using a skill as a Custom Mode
+
+Any skill with a valid frontmatter block can back a [Custom Mode](https://cursor.com/docs/agent/prompting.md#custom-modes), which keeps the skill in context for the whole session. An active mode shows a badge in the chat input. Style it with the optional `icon` and `color` frontmatter fields:
+
+```markdown
+---
+name: tdd
+description: Test-driven development playbook for this repo.
+icon: beaker
+color: green
+---
+```
+
+Icons come from Cursor's icon set, with names like `code`, `terminal`, `bug`, `git-branch`, `book-open`, `beaker`, `shield`, and `rocket`. Unrecognized icons or colors fall back to the default badge, a lightning icon.
 
 ## Including scripts in skills
 
@@ -218,20 +275,47 @@ Keep your main `SKILL.md` focused and move detailed reference material to separa
 
 ## Viewing skills
 
-To view discovered skills:
+To view discovered skills, open **Customize** in the sidebar and go to **Skills**. Skills installed from plugins or your project appear alongside rules in the **Agent Decides** section.
 
-1. Open **Cursor Settings** (Cmd+Shift+J on Mac, Ctrl+Shift+J on Windows/Linux)
-2. Navigate to **Rules**
-3. Skills appear in the **Agent Decides** section
+## Use personal skills with Cloud Agents
 
-## Installing skills from GitHub
+Personal skills in `~/.cursor/skills/` run on your local machine. Turn on **Sync Skills for Cloud Agents** to use those same skills with [Cloud Agents](https://cursor.com/docs/cloud-agent.md).
 
-You can import skills from GitHub repositories:
+Synced skills stay private to you. They are not shared with your team.
 
-1. Open **Cursor Settings → Rules**
-2. In the **Project Rules** section, click **Add Rule**
-3. Select **Remote Rule (Github)**
-4. Enter the GitHub repository URL
+Synced skills load in Cloud Agents you start yourself. [Automation](https://cursor.com/docs/cloud-agent/automations.md) runs don't load them, including automations set to [Run as **Me**](https://cursor.com/docs/cloud-agent/automations.md#run-as). To give an automation a skill, add it to the repository's `.cursor/skills/` folder.
+
+### Sync your skills
+
+1. Open **Settings → Agents**.
+2. Under **Context and Tools**, turn on **Sync Skills for Cloud Agents**.
+3. Confirm. Cursor moves the contents of `~/.cursor/skills/` into synced storage so your Cloud Agents can use them.
+
+After that, Cursor uploads skill changes shortly after you save while Cursor is running. Cloud Agents use the latest synced copy.
+
+You can also start a sync from **Customize → Skills**.
+
+Only `~/.cursor/skills/` syncs. Project skills, `~/.agents/skills/`, and other files on your machine stay local.
+
+### Stop syncing
+
+Turn off **Sync Skills for Cloud Agents** under **Settings → Agents**. Cursor moves the synced skills back to your machine.
+
+### Team admin controls
+
+On Teams and Enterprise plans, admins decide whether members can sync:
+
+1. Open [Team Settings](https://cursor.com/dashboard/team-settings).
+2. Go to **Security & Identity**.
+3. Turn **Sync Skills for Cloud Agents** off to disable sync for everyone on the team.
+
+When the team setting is on, each member still chooses whether to sync. When it is off, no one on the team can sync.
+
+To share a skill with teammates, [publish it to your team marketplace](https://cursor.com/docs/plugins.md#publish-a-skill-to-your-team). Publishing is different from sync: teammates can install a published skill, and Cursor stores a copy in a repository hosted for your team.
+
+## Installing skills from a repository
+
+Skills aren't imported on their own. To bring skills in from a GitHub repository, package them in a [plugin](https://cursor.com/docs/plugins.md) and publish that plugin through a marketplace: import the repository in **Customize** with **From GitHub Repository** (the repository needs a `.cursor-plugin/marketplace.json`), or add it as a [team marketplace](https://cursor.com/docs/plugins.md#add-a-team-marketplace), then [install the plugin](https://cursor.com/docs/plugins.md#installing-plugins). The skills arrive with the plugin and appear in Customize alongside your other skills.
 
 ## Migrating rules and commands to skills
 
@@ -254,7 +338,15 @@ Rules with `alwaysApply: true` or specific `globs` patterns are not migrated, as
 
 Agent Skills is an open standard. Learn more at [agentskills.io](https://agentskills.io).
 
+## Related
+
+- [Skills help](https://cursor.com/help/customization/skills.md)
+- [Publish a skill to your team](https://cursor.com/docs/plugins.md#publish-a-skill-to-your-team)
+- [Self-Hosted Machines](https://cursor.com/docs/cloud-agent/self-hosted/choose-runtime.md)
+
 ## Agent Skills standard
+
+> Local addition, not part of the upstream page.
 
 The skill format used by Cursor follows the **Agent Skills open standard** defined at [agentskills.io](https://agentskills.io). This standard is also adopted by Claude Code, Codex, and other GenAI agents, making skills portable across compatible implementations.
 

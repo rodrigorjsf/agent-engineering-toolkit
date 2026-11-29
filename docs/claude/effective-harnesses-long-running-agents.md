@@ -1,5 +1,7 @@
 # Effective harnesses for long-running agents
 
+> Source: https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents — verified against upstream 2026-10-11 (previous capture ~2026-05-01). Upstream is unchanged since publication (dateModified 2025-11-26); the body is the earlier capture, repaired on 2026-10-11 by restoring the missing `Future work` heading and the truncated `Acknowledgements` and `Footnotes` sections from the upstream HTML.
+
 ## Agents still face challenges working across many context windows. We looked to human engineers for inspiration in creating a more effective harness for long-running agents.
 
 As AI agents become more capable, developers are increasingly asking them to take on complex tasks requiring work that spans hours, or even days. However, getting agents to make consistent progress across multiple context windows remains an open problem.
@@ -23,7 +25,7 @@ This decomposes the problem into two parts. First, we need to set up an initial 
 When experimenting internally, we addressed these problems using a two-part solution:
 
 1. Initializer agent: The very first agent session uses a specialized prompt that asks the model to set up the initial environment: an init.sh script, a claude-progress.txt file that keeps a log of what agents have done, and an initial git commit that shows what files were added.
-2. Coding agent: Every subsequent session asks the model to make incremental progress, then leave structured updates.[^1]
+2. Coding agent: Every subsequent session asks the model to make incremental progress, then leave structured updates.1
 
 The key insight here was finding a way for agents to quickly understand the state of work when starting with a fresh context window, which is accomplished with the claude-progress.txt file alongside the git history. Inspiration for these practices came from knowing what effective software engineers do every day.
 
@@ -107,7 +109,6 @@ Given all this, a typical session starts off with the following assistant messag
 |Claude leaves the environment in a state with bugs or undocumented progress.|An initial git repo and progress notes file is written.|Start the session by reading the progress notes file and git commit logs, and run a basic test on the development server to catch any undocumented bugs. End the session by writing a git commit and progress update.|
 |Claude marks features as done prematurely.|Set up a feature list file.|Self-verify all features. Only mark features as “passing” after careful testing.|
 |Claude has to spend time figuring out how to run the app.|Write an `init.sh` script that can run the development server.|Start the session by reading `init.sh`.|
-
 
 ### Future work
 
