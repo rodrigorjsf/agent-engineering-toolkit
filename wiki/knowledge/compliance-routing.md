@@ -1,14 +1,16 @@
 # Compliance Routing
 
 **Summary**: Decision table mapping every validator scope to its named source bundle, primary directories, forbidden sources, and entry points — derived from the normative-source-matrix.
-**Sources**: docs/compliance/normative-source-matrix.md
-**Last updated**: 2026-05-02
+**Sources**: normative-source-matrix.md
+**Last updated**: 2026-11-29
 
 ---
 
 > **Derived view** — This page is a compact routing reference for validators. The authoritative definitions live in the normative source matrix (`docs/compliance/normative-source-matrix.md`). If those definitions change, this page must be updated to match.
 
 Before loading any platform-specific conventions, identify your validation scope below and read the matching scope-specific page (`[[validation-routing-claude]]`, `[[validation-routing-cursor]]`, `[[validation-routing-standalone]]`). Each scope-specific page lists the primary entry points to read first; this prevents loading forbidden sources and reduces retrieval noise.
+
+Two plugins have no scope in the matrix: `plugins/orchestrate/` and `plugins/cursor-code-documentation/`. The matrix defines no bundle for them, so this table does not route them (source: normative-source-matrix.md). `cursor-code-documentation` has its own quality-gate skill in `.claude/skills/`; `orchestrate` has none in the matrix (needs verification).
 
 ---
 

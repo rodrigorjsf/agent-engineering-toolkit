@@ -1,10 +1,14 @@
 # Multilingual Performance
 
 **Summary**: Empirical findings on dramatic tokenization disparities across languages (1.1× Spanish to 10× Burmese), the internal English-thinking phenomenon in LLMs, and practical strategies including self-translate and English system prompts — with a deep dive on Portuguese performance.
-**Sources**: research-multilingual-performance.md, research-context-engineering-comprehensive.md, analysis-multilingual-performance.md
-**Last updated**: 2026-04-18
+**Sources**: research-multilingual-performance.md, research-context-engineering-comprehensive.md
+**Last updated**: 2026-11-29
 
 ---
+
+## Currency (2026-10 revision)
+
+All tokenizer measurements below are for OpenAI tokenizers and do not transfer to Claude: Claude's tokenizer changed with Opus 4.7 and produces more tokens per word than its predecessor; overhead for Portuguese on it was not measured (source: research-multilingual-performance.md). Anthropic reports Portuguese (Brazil) at 97.8% (Sonnet 4.5) and 96.1% (Haiku 4.5) of English on human-translated MMLU; no figures are published for the 5.5 models or Fable 5.1. Current vendor guidance is to state the input/output language explicitly in the system prompt and use native scripts, not to write instructions in English (source: research-multilingual-performance.md, research-context-engineering-comprehensive.md). The academic findings (Petrov, Wendler, Etxaniz, Sabiá) are tied to GPT-3.5/4-era and Llama-2 models; whether "models think in English" holds for 2026 models could not be verified. Sabiá-2 comparisons refer to retired model generations (source: research-multilingual-performance.md).
 
 ## Tokenization Overhead
 
@@ -21,6 +25,8 @@ The same semantic content requires dramatically different token counts:
 | Hindi          | 5.0×                 | High      |
 | Armenian       | 9.0×                 | Very High |
 | Burmese        | 10.0×                | Very High |
+
+Figures are approximate multipliers measured with `cl100k_base` (Spanish through Armenian are "~" values in the source; Portuguese 1.48× is GPT-4's tokenizer) (source: research-multilingual-performance.md).
 
 ### Portuguese Tokenizer Comparison
 
@@ -71,7 +77,7 @@ Key findings:
 
 | Model              | Performance                                                                                          |
 | ------------------ | ---------------------------------------------------------------------------------------------------- |
-| **Sabiá-2** (2024) | Matches/beats GPT-4 on 36% of Brazilian exams (23/64); beats GPT-3.5 on 91% (58/64); **10× cheaper** |
+| **Sabiá-2** (2024) | Matches/beats GPT-4 on 36% of Brazilian exams (23/64); beats GPT-3.5 on 91% (58/64); **10× cheaper** (source: research-multilingual-performance.md) |
 | Sabiá (2023)       | On par with GPT-3.5-turbo on Portuguese tasks                                                        |
 | Cabrita            | 3B model matched 7B English-pretrained performance                                                   |
 
@@ -102,9 +108,9 @@ European Portuguese (pt-PT) is significantly underrepresented in LLM research:
 
 ## Practical Recommendations
 
-1. **Write system prompts in English** even for non-English applications
-2. **Budget ~1.5× more context** for Portuguese content vs. English
-3. **Use English for CoT reasoning** even when output is in another language
+1. **State input/output language explicitly** in the system prompt; English instructions are an option, not a requirement for current Claude models (source: research-multilingual-performance.md)
+2. **Budget extra context** for Portuguese content: ~1.5× on `cl100k_base`; the Claude-tokenizer overhead is unmeasured, so check with the token-counting API
+3. **English CoT** outperformed native-language CoT in older studies; unverified on 2026 models
 4. **Consider specialized models** (Sabiá-2) for Portuguese-domain tasks
 5. **Accept overhead** — modern tokenizers minimize but don't eliminate the gap
 

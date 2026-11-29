@@ -1,8 +1,8 @@
 # Skill Authoring
 
 **Summary**: Evidence-based practices for creating effective agent skills — covering the "start from real expertise" principle, context budgeting, progressive disclosure structure, eval-driven iteration, description optimization for trigger accuracy, and script bundling conventions.
-**Sources**: skill-authoring-best-practices.md, agentskills-best-practices.md, agentskills-evaluating-skills.md, agentskills-optimizing-descriptions.md, agentskills-using-scripts.md, monorepos-and-large-repos.md
-**Last updated**: 2026-06-04
+**Sources**: skill-authoring-best-practices.md, agentskills-best-practices.md, agentskills-evaluating-skills.md, agentskills-optimizing-descriptions.md, agentskills-using-scripts.md, monorepos-and-large-repos.md, extend-claude-with-skills.md, analysis-skill-authoring-best-practices.md, agentskills-specification.md, analysis-extend-claude-with-skills.md
+**Last updated**: 2026-11-29
 
 ---
 
@@ -19,9 +19,11 @@ Skills must encode real knowledge, not LLM-generated generic content:
 
 | Element                       | Target                          |
 | ----------------------------- | ------------------------------- |
-| SKILL.md body                 | Under 500 lines (~5,000 tokens) |
+| SKILL.md body                 | Under 500 lines                 |
 | Metadata (name + description) | ~100 tokens                     |
 | Reference files               | On-demand, 1 level deep         |
+
+The Agent Skills specification still recommends under 5,000 tokens for the body, but Anthropic's authoring guide and the Claude Code skills page now state only the 500-line limit and dropped the "(~5,000 tokens)" gloss (source: agentskills-specification.md; analysis-skill-authoring-best-practices.md, Currency check 2026-10-11; extend-claude-with-skills.md). Anthropic's authoring principles themselves (conciseness, degrees of freedom, progressive disclosure, eval-first iteration, the 64-char `name` and 1,024-char `description` limits) are unchanged since the March analysis; the October re-mirror shows editorial changes only (source: analysis-skill-authoring-best-practices.md, Currency check 2026-10-11).
 
 ## Structure Patterns
 
@@ -95,7 +97,8 @@ Provide **defaults with escape hatches**, not feature menus.
 - **Generalize from feedback** — fixes should address underlying issues broadly, not add narrow patches
 - **Keep the skill lean** — fewer, better instructions outperform exhaustive rules
 - **Explain the why** — reasoning-based instructions ("Do X because Y causes Z") outperform rigid directives
-- **Bundle repeated work** — if every test run writes a similar helper script, bundle it in `scripts/`
+- **Bundle repeated work** — if every test run writes a similar helper script, bundle it in `scripts/`; compare execution traces across test cases to spot the logic the agent reinvents each run (source: agentskills-best-practices.md, "Bundling reusable scripts")
+- **Compare baselines in fresh sessions** — leftover authoring context masks gaps in the written instructions. Claude Code adds `claude plugin eval` (with/without-plugin runs, CI-gating threshold) and the `skill-creator` plugin (blind A/B between versions, description tuning); their eval-file formats are not interchangeable (source: extend-claude-with-skills.md)
 
 ## Description Optimization
 
@@ -103,22 +106,22 @@ The description carries the **entire triggering burden** — if it doesn't match
 
 ### Eval Query Design
 
-- Aim for **~20 queries**: 8–10 should-trigger, 8–10 should-not-trigger
+- Aim for **~20 queries**: 8–10 should-trigger, 8–10 should-not-trigger (source: agentskills-optimizing-descriptions.md)
 - **Should-trigger**: vary phrasing (formal/casual), explicitness (named domain vs. implied need), and complexity
 - **Should-not-trigger**: focus on **near-misses** — queries sharing keywords but needing different skills. "Write a fibonacci function" tests nothing; "update formulas in my Excel budget" tests boundary precision
 - Include realistic context: file paths, personal context, casual language, typos
 
 ### Optimization Process
 
-1. Split queries: **60% train / 40% validation** — proportional should/shouldn't in each set
-2. Run each query **N times** (3 minimum) — compute trigger rate per query
-3. A should-trigger query passes if trigger rate > 0.5; should-not-trigger passes if < 0.5
+1. Split queries: **60% train / 40% validation** — proportional should/shouldn't in each set (source: agentskills-optimizing-descriptions.md)
+2. Run each query **N times** (3 is "a reasonable starting point" in the source, not a hard minimum) — compute trigger rate per query (source: agentskills-optimizing-descriptions.md)
+3. A should-trigger query passes if trigger rate > 0.5; should-not-trigger passes if < 0.5 (0.5 is "a reasonable default" threshold; source: agentskills-optimizing-descriptions.md)
 4. Identify train-set failures; revise description to generalize (not to match specific query keywords)
 5. Re-evaluate on both train and validation sets
-6. Select the iteration with **highest validation pass rate** (may not be the last iteration)
-7. Final check: 5–10 fresh queries never seen during optimization
+6. Select the iteration with **highest validation pass rate** (may not be the last iteration) (source: agentskills-optimizing-descriptions.md)
+7. Final check: 5–10 fresh queries never seen during optimization (source: agentskills-optimizing-descriptions.md)
 
-Five iterations is usually enough. If performance plateaus, try a structurally different description framing rather than incremental tweaks.
+Five iterations is usually enough (source: agentskills-optimizing-descriptions.md). If performance plateaus, try a structurally different description framing rather than incremental tweaks.
 
 ### Description Writing Tips
 
@@ -126,7 +129,7 @@ Five iterations is usually enough. If performance plateaus, try a structurally d
 - Focus on **user intent**, not implementation details
 - Be **explicitly pushy** about contexts where skill applies — "even if they don't mention 'CSV' or 'analysis'"
 - Avoid adding specific keywords from failed queries — that's **overfitting**
-- Stay under the **1024-character** hard limit (descriptions tend to grow during optimization)
+- Stay under the **1024-character** hard limit of the Agent Skills spec (descriptions tend to grow during optimization); Claude Code's skill listing additionally truncates `description` + `when_to_use` at **1,536 characters**, so put the key use case first (source: agentskills-specification.md; extend-claude-with-skills.md)
 
 ## Script Conventions
 
@@ -156,7 +159,7 @@ Self-contained with inline dependencies — no separate manifest or install step
 - `--dry-run` flag for destructive operations
 - **Meaningful exit codes** for different failure types (not found, invalid args, auth failure) — document in `--help`
 - **Idempotent**: "create if not exists" over "create and fail on duplicate" — agents may retry
-- Predictable output size — many harnesses truncate at 10–30K characters
+- Predictable output size — many harnesses truncate at 10–30K characters (source: agentskills-using-scripts.md, which gives "e.g., 10-30K characters" as an example threshold)
 
 ## Multi-Model Testing
 
@@ -181,7 +184,7 @@ When the user asks about revenue, Claude reads SKILL.md, sees the reference to `
 
 ## Metadata Cost
 
-The `name` + `description` fields cost ~**100 tokens** and load at startup for **every installed skill**. With 100+ skills installed, metadata alone consumes 10,000+ tokens.
+The `name` + `description` fields cost ~**100 tokens** and load at startup for **every installed skill**. With 100+ skills installed, metadata alone consumes 10,000+ tokens. In Claude Code the description listing is budgeted at 1% of the context window (not the 2% older captures state); names always load and descriptions are dropped starting with the least-invoked skills (source: extend-claude-with-skills.md; analysis-extend-claude-with-skills.md, Currency check 2026-10-11).
 
 | Example                                                                        | Tokens | Quality                                  |
 | ------------------------------------------------------------------------------ | ------ | ---------------------------------------- |
@@ -203,3 +206,4 @@ When a repo accumulates many skills — e.g. a monorepo where every touched subd
 - [[monorepo-large-codebase-setup]]
 - [[persuasion-in-ai]]
 - [[progressive-disclosure]]
+- [[state-of-practice]]

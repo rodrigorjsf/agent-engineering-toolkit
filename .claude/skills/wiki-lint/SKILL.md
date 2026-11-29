@@ -85,7 +85,7 @@ If `$ARGUMENTS` is empty, default to the full wiki. If it is a path, restrict ch
 
 ### 2. Run the checks
 
-Run them in the order listed. Use `Read`, `Glob`, `Grep` — do not require external tooling. The first three checks are mechanical; checks 5–7 require reasoning across pages.
+Start with the script: `python3 scripts/wiki_lint.py` runs the mechanical checks (format, index, `[[links]]` and anchors, orphans, citations that resolve and are listed in `**Sources**`) over the full wiki in under a second, and CI runs it on every PR. Its errors are P0, its warnings P1–P2. Then do by reading what no script can: index summaries against page summaries (check 2), deliberate vs accidental asymmetric links (check 3), uncited claims (check 4), and checks 5–7. For a full-wiki pass, split the reasoning checks across read-only subagents by page cluster.
 
 ### 3. Generate the findings report
 
@@ -109,7 +109,7 @@ Append a dated entry summarizing what was checked, finding counts per severity, 
 
 - **Large lint runs (50+ findings).** Group by category and offer the user a triage view rather than a flat list.
 - **Ambiguous "stale" calls.** When you cannot tell whether a page is stale or the upstream source moved on cosmetically, ask before flagging.
-- **Disagreements between the wiki and `docs/`.** Surface, do not resolve. The user is the arbiter — `docs/` is immutable raw input, but the wiki is allowed to interpret it.
+- **Disagreements between the wiki and `docs/`.** Surface, do not resolve. The user is the arbiter — `docs/` is the raw input (its currency blocks say what is still current, ADR-0018), and the wiki is allowed to interpret it.
 
 ## Related artifacts
 

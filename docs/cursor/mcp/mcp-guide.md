@@ -1,8 +1,10 @@
 # Model Context Protocol (MCP)
 
+> Source: https://cursor.com/docs/mcp — mirrored 2026-11-11 (previous capture 2026-10-11).
+
 ## What is MCP?
 
-[Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction) enables Cursor to connect to external tools and data sources.
+[Model Context Protocol (MCP)](https://modelcontextprotocol.io/introduction) enables Cursor to connect to external tools and data sources. Install and manage MCP servers from the [Customize](https://cursor.com/docs/customize-cursor.md) page or configure them in `mcp.json`.
 
 ### Why use MCP?
 
@@ -18,23 +20,25 @@ MCP servers expose capabilities through the protocol, connecting Cursor to exter
 
 Cursor supports three transport methods:
 
-| Transport | Execution environment | Deployment | Users | Input | Auth |
-|-----------|----------------------|------------|-------|-------|------|
-| **`stdio`** | Local | Cursor manages | Single user | Shell command | Manual |
-| **`SSE`** | Local/Remote | Deploy as server | Multiple users | URL to an SSE endpoint | OAuth |
-| **`Streamable HTTP`** | Local/Remote | Deploy as server | Multiple users | URL to an HTTP endpoint | OAuth |
+| Transport             | Execution environment | Deployment       | Users          | Input                   | Auth   |
+| :-------------------- | :-------------------- | :--------------- | :------------- | :---------------------- | :----- |
+| **`stdio`**           | Local                 | Cursor manages   | Single user    | shell command           | Manual |
+| **`SSE`**             | Local/Remote          | Deploy as server | Multiple users | URL to an SSE endpoint  | OAuth  |
+| **`Streamable HTTP`** | Local/Remote          | Deploy as server | Multiple users | URL to an HTTP endpoint | OAuth  |
+
 ### Protocol and extension support
 
 Cursor supports these MCP protocol capabilities and extensions:
 
-| Feature | Support | Description |
-|---------|---------|-------------|
-| **Tools** | Supported | Functions for the AI model to execute |
-| **Prompts** | Supported | Templated messages and workflows for users |
-| **Resources** | Supported | Structured data sources that can be read and referenced |
-| **Roots** | Supported | Server-initiated inquiries into URI or filesystem boundaries |
-| **Elicitation** | Supported | Server-initiated requests for additional information from users |
-| **Apps (extension)** | Supported | Interactive UI views returned by MCP tools |
+| Feature              | Support   | Description                                                     |
+| :------------------- | :-------- | :-------------------------------------------------------------- |
+| **Tools**            | Supported | Functions for the AI model to execute                           |
+| **Prompts**          | Supported | Templated messages and workflows for users                      |
+| **Resources**        | Supported | Structured data sources that can be read and referenced         |
+| **Roots**            | Supported | Server-initiated inquiries into URI or filesystem boundaries    |
+| **Elicitation**      | Supported | Server-initiated requests for additional information from users |
+| **Apps (extension)** | Supported | Interactive UI views returned by MCP tools                      |
+
 ### MCP apps
 
 Cursor supports the [MCP Apps extension](https://modelcontextprotocol.io/extensions/apps/overview). MCP tools can return interactive UI along with standard tool output.
@@ -45,15 +49,15 @@ MCP Apps follow progressive enhancement. If a host cannot render app UI, the sam
 
 ### One-click installation
 
-Browse the [Cursor Marketplace](/marketplace) for official plugins with one-click install. For community plugins and MCP servers, browse [cursor.directory](https://cursor.directory). Click "Add to Cursor" on a marketplace entry to install it and authenticate with OAuth.
+Browse the [Cursor Marketplace](/marketplace) for official plugins with one-click install from **Customize**, or configure custom servers with `mcp.json`. For community plugins and MCP servers, browse [cursor.directory](https://cursor.directory). Click "Add to Cursor" on a marketplace entry to install it and authenticate with OAuth.
 
-### Using mcp.json
+Team admins can also distribute MCP servers through a [team marketplace](https://cursor.com/docs/plugins.md#team-marketplaces). Team-distributed servers appear in Customize alongside personal and workspace MCP servers.
+
+### Using `mcp.json`
 
 Configure custom MCP servers with a JSON file:
 
-**CLI Server — Node.js**
-
-```json
+```json title="CLI Server - Node.js"
 {
   "mcpServers": {
     "server-name": {
@@ -67,9 +71,7 @@ Configure custom MCP servers with a JSON file:
 }
 ```
 
-**CLI Server — Python**
-
-```json
+```json title="CLI Server - Python"
 {
   "mcpServers": {
     "server-name": {
@@ -83,9 +85,7 @@ Configure custom MCP servers with a JSON file:
 }
 ```
 
-**Remote Server**
-
-```json
+```json title="Remote Server"
 // MCP server using HTTP or SSE - runs on a server
 {
   "mcpServers": {
@@ -109,9 +109,7 @@ For MCP servers that use OAuth, you can provide **static OAuth client credential
 
 Add an `auth` object to remote server entries that use `url`:
 
-**Remote Server with Static OAuth**
-
-```json
+```json title="Remote Server with Static OAuth"
 {
   "mcpServers": {
     "oauth-server": {
@@ -126,26 +124,33 @@ Add an `auth` object to remote server entries that use `url`:
 }
 ```
 
-| Field | Required | Description |
-|-------|----------|-------------|
-| **CLIENT_ID** | Yes | OAuth 2.0 Client ID from the MCP provider |
-| **CLIENT_SECRET** | No | OAuth 2.0 Client Secret (if the provider uses confidential clients) |
-| **scopes** | No | OAuth scopes to request. If omitted, Cursor will use `/.well-known/oauth-authorization-server` to discover `scopes_supported` |
+| Field              | Required | Description                                                                                                                   |
+| :----------------- | :------- | :---------------------------------------------------------------------------------------------------------------------------- |
+| **CLIENT\_ID**     | Yes      | OAuth 2.0 Client ID from the MCP provider                                                                                     |
+| **CLIENT\_SECRET** | No       | OAuth 2.0 Client Secret (if the provider uses confidential clients)                                                           |
+| **scopes**         | No       | OAuth scopes to request. If omitted, Cursor will use `/.well-known/oauth-authorization-server` to discover `scopes_supported` |
+
 #### Static redirect URL
 
-Cursor uses a **fixed OAuth redirect URL** for all MCP servers:
+Cursor uses fixed OAuth redirect URLs for MCP servers. Register the callback for each surface your users authenticate from:
 
-```
-cursor://anysphere.cursor-mcp/oauth/callback
+```text
+https://www.cursor.com/agents/mcp/oauth/callback
+http://localhost:8787/callback
 ```
 
-When configuring the MCP provider's OAuth app, register this URL as an allowed redirect URI. The server is identified via the OAuth `state` parameter, so one redirect URL works for all MCP servers.
+- **Web and Cursor Agents**: `https://www.cursor.com/agents/mcp/oauth/callback`
+- **Desktop app**: `http://localhost:8787/callback`
+
+When configuring the MCP provider's OAuth app, register both URLs as allowed redirect URIs if users authenticate from both web and desktop. The server is identified via the OAuth `state` parameter, so these redirect URLs work for all MCP servers.
+
+With dynamic client registration, the desktop app registers both URLs and can send the provider the web callback. That page then hands the sign-in back to the desktop app. To keep an OAuth app that allows only the desktop app's redirect URL, set a static `CLIENT_ID` in `auth`. The desktop app then sends the provider only that URL.
 
 #### Combining with config interpolation
 
 `auth` values support the same interpolation as other fields:
 
-```
+```json
 {
   "mcpServers": {
     "oauth-server": {
@@ -165,29 +170,34 @@ Use environment variables for Client ID and Client Secret instead of hardcoding 
 
 For STDIO servers (local command-line servers), configure these fields in your `mcp.json`:
 
-| Field | Required | Description | Examples |
-|-------|----------|-------------|---------|
-| **type** | Yes | Server connection type | `"stdio"` |
-| **command** | Yes | Command to start the server executable. Must be available on your system path or contain its full path. | `"npx"`, `"node"`, `"python"`, `"docker"` |
-| **args** | No | Array of arguments passed to the command | `["server.py", "--port", "3000"]` |
-| **env** | No | Environment variables for the server | `{"API_KEY": "${env:api-key}"}` |
-| **envFile** | No | Path to an environment file to load more variables | `".env"`, `"${workspaceFolder}/.env"` |
+| Field       | Required | Description                                                                                             | Examples                                  |
+| :---------- | :------- | :------------------------------------------------------------------------------------------------------ | :---------------------------------------- |
+| **type**    | Yes      | Server connection type                                                                                  | `"stdio"`                                 |
+| **command** | Yes      | Command to start the server executable. Must be available on your system path or contain its full path. | `"npx"`, `"node"`, `"python"`, `"docker"` |
+| **args**    | No       | Array of arguments passed to the command                                                                | `["server.py", "--port", "3000"]`         |
+| **env**     | No       | Environment variables for the server                                                                    | `{"API_KEY": "${env:api-key}"}`           |
+| **envFile** | No       | Path to an environment file to load more variables                                                      | `".env"`, `"${workspaceFolder}/.env"`     |
 
-The `envFile` option is only available for STDIO servers. Remote servers (HTTP/SSE) do not support `envFile`. For remote servers, use [config interpolation](#config-interpolation) with environment variables set in your shell profile or system environment instead.
+The `envFile` option is only available for STDIO servers. Remote servers (HTTP/SSE) do not support `envFile`. For remote servers, use [config interpolation](https://cursor.com/docs/mcp.md#config-interpolation) with environment variables set in your shell profile or system environment instead.
 
 ### Using the Extension API
 
 For programmatic MCP server registration, Cursor provides an extension API that allows dynamic configuration without modifying `mcp.json` files. This is particularly useful for enterprise environments and automated setup workflows.
 
-[Extension API reference
+### Extension API reference
 
 Register MCP servers programmatically using
-`vscode.cursor.mcp.registerServer()`](/docs/extension-api)
+`vscode.cursor.mcp.registerServer()`
 
 ### Configuration locations
 
-- [Project Configuration](): Create .cursor/mcp.json in your project for project-specific tools.
-- [Global Configuration](): Create ~/.cursor/mcp.json in your home directory for tools available everywhere.
+### Project Configuration
+
+Create `.cursor/mcp.json` in your project for project-specific tools.
+
+### Global Configuration
+
+Create `~/.cursor/mcp.json` in your home directory for tools available everywhere.
 
 ### Config interpolation
 
@@ -203,7 +213,7 @@ Supported syntax:
 
 Examples
 
-```
+```json
 {
   "mcpServers": {
     "local-server": {
@@ -217,7 +227,7 @@ Examples
 }
 ```
 
-```
+```json
 {
   "mcpServers": {
     "remote-server": {
@@ -234,31 +244,74 @@ Examples
 
 MCP servers use environment variables for authentication. Pass API keys and tokens through the config.
 
-Cursor supports OAuth for servers that require it.
+Cursor supports OAuth for servers that require it. Sign-in uses the authorization code flow with PKCE. Cursor reads the server's protected resource metadata (RFC 9728) to find its authorization server and resource indicator (RFC 8707). With dynamic client registration, Cursor registers as a public client with no client secret.
+
+Cursor renews an expired access token with the refresh token the server issued. If the server returns an access token with an expiry (`expires_in`) and no refresh token, you sign in again when the token expires. If your provider issues refresh tokens only for a scope such as `offline_access`, add that scope to [`auth.scopes`](https://cursor.com/docs/mcp.md#static-oauth-for-remote-servers).
+
+## Enterprise admin controls
+
+MCP distribution and MCP policy are configured separately. Team admins can distribute shared MCP servers. Enterprise admins can configure MCP policy.
+
+### Team MCP distribution
+
+Configure shared Team MCP servers under **Dashboard > Plugins & MCPs**. These servers are available to Cloud Agents.
+
+A Team MCP server's config and a team plugin's variables are shared by the whole team. Editing them from any surface, including an automation's MCP settings, changes the value for every teammate and automation that uses them. Only team admins can edit a Team MCP server or replace credentials a team plugin already has. Org admins have the same access on every team linked to their [Organization](https://cursor.com/docs/enterprise/organizations.md), even without a team admin role.
+
+To make an existing standalone Team MCP server available in the Agent Window, IDE, and CLI, select **Add to Team Marketplace** under **Team MCP Servers**. Cursor links the server to the Default team marketplace without interrupting Cloud Agent access. Teammates can then install and configure it from Customize.
+
+Linking an MCP server to a marketplace does not install or enable it for everyone. Configure **Marketplace Access** and plugin installation modes under **Dashboard > Plugins & MCPs**. See [Migrate existing Team MCPs](https://cursor.com/docs/plugins.md#migrate-existing-team-mcps) for the full flow.
+
+### MCP Allowlist
+
+Enterprise admins can control which MCP servers users may run from the Cursor dashboard. Open [Team Settings > MCP Configuration](https://cursor.com/dashboard/team-settings?view=mcp-configuration) to configure which servers and tools the team may run. The Plugins & MCPs page also links here. Allowlisting approves an MCP configuration. It does not distribute or install the server.
+
+Use the MCP Allowlist to define approved servers:
+
+- **Command entries** approve local `stdio` MCP servers by command pattern.
+- **URL entries** approve remote HTTP/SSE MCP servers by URL entry pattern.
+- **Tool allowlists** restrict which tools from an approved server can run automatically. Leave a tool allowlist empty to allow all tools from that server.
+
+### Network controls
+
+Remote MCP URLs are restricted to the configured URL entry pattern.
+
+Local command-based MCP servers use their per-server network mode:
+
+- **Allow all**: allow outbound network access.
+- **Allowlist**: allow only listed destinations.
+- **Deny all**: block outbound network access.
+- **No sandbox**: run without command or network sandboxing.
+
+### User MCP extensions
+
+Admins can allow users to configure their own MCP servers outside admin-defined command or URL patterns. For user MCPs that do not match an admin-defined pattern, the User MCP Network Denylist can block matching network destinations.
 
 ## Using MCP in chat
 
-Agent automatically uses MCP tools listed under `Available Tools` when relevant. This includes [Plan Mode](/docs/agent/plan-mode#plan). Ask for a specific tool by name or describe what you need. Enable or disable tools from settings.
+Cursor automatically uses MCP tools listed under `Available Tools` when relevant. This includes [Plan Mode](https://cursor.com/docs/agent/plan-mode.md). Ask for a specific tool by name or describe what you need. Enable or disable MCP servers from **Customize** in the sidebar.
 
 ### Tool approval
 
-Agent asks for approval before using MCP tools by default. Click the arrow next to the tool name to see arguments.
+Cursor asks for approval before using MCP tools by default. Click the arrow next to the tool name to see arguments.
 
-#### Auto-run
+![Tool confirmation prompt](/docs-static/images/context/mcp/tool-confirm.png)
 
-Enable auto-run for Agent to use MCP tools without asking. Works like terminal commands. Read more about Auto-run settings [here](/docs/agent/overview#auto-run).
+#### Run Mode
 
-To pre-configure which MCP tools can auto-run without using the settings UI, add them to [`~/.cursor/permissions.json`](/docs/reference/permissions).
+MCP [follows the same Run Modes as terminal commands](https://cursor.com/docs/agent/security/run-modes.md#run-mode). For example, in **Auto-review** mode, allowlisted MCP tools run immediately and everything else is routed through the classifier.
 
 ### Tool response
 
 Cursor shows the response in chat with expandable views of arguments and responses:
 
+![MCP tool call result](/docs-static/images/context/mcp/tool-call.png)
+
 ### Images as context
 
 MCP servers can return images - screenshots, diagrams, etc. Return them as base64 encoded strings:
 
-```
+```js
 const RED_CIRCLE_BASE64 = "/9j/4AAQSkZJRgABAgEASABIAAD/2w...";
 // ^ full base64 clipped for readability
 
@@ -292,37 +345,44 @@ Remember that MCP servers can access external services and execute code on your 
 
 For practical examples of MCP in action:
 
-- **[Xcode integration](/docs/integrations/xcode)** — Connect Cursor to Xcode 26.3+ for builds, tests, SwiftUI previews, and Apple documentation search
-- **[Web Development guide](/for/web-development)** — Integrate Linear, Figma, and browser tools into your development workflow
+- **[Xcode integration](https://cursor.com/docs/integrations/xcode.md)** — Connect Cursor to Xcode 26.3+ for builds, tests, SwiftUI previews, and Apple documentation search
+- **[Web Development guide](https://cursor.com/for/web-development.md)** — Integrate Linear, Figma, and browser tools into your development workflow
 
 ## FAQ
 
-**What's the point of MCP servers?**
+### What's the point of MCP servers?
 
 MCP servers connect Cursor to external tools like Google Drive, Notion, and
 other services to bring docs and requirements into your coding workflow.
 
-**How do I debug MCP server issues?**
+### How do I debug MCP server issues?
 
 View MCP logs by:
 
-1. Open the Output panel in Cursor (`Cmd+Shift+U` on Mac / `Ctrl+Shift+U` on Windows/Linux)
+1. Open the Output panel in Cursor (Cmd+Shift+U)
 2. Select "MCP Logs" from the dropdown
 3. Check for connection errors, authentication issues, or server crashes
 
 The logs show server initialization, tool calls, and error messages.
 
-**Can I temporarily disable an MCP server?**
+### Why is my MCP sign-in different in Cloud Agents?
+
+Cloud Agents keep their own MCP sign-ins on Cursor's servers, separate from
+the sign-ins on your machine. Signing out locally doesn't sign out Cloud
+Agents. To sign out for Cloud Agents, open **Customize** and log out on the
+server's **Cloud** row, labeled **Cursor's servers** for some servers.
+
+### Can I temporarily disable an MCP server?
 
 Yes! Toggle servers on/off without removing them:
 
-1. Open Settings (`Cmd+Shift+J` on Mac / `Ctrl+Shift+J` on Windows/Linux)
-2. Go to Features → Model Context Protocol
-3. Click the toggle next to any server to enable/disable
+1. Open **Customize** in the sidebar
+2. Find the MCP server you want to change
+3. Use the toggle to enable or disable it
 
 Disabled servers won't load or appear in chat. This is useful for troubleshooting or reducing tool clutter.
 
-**What happens if an MCP server crashes or times out?**
+### What happens if an MCP server crashes or times out?
 
 If an MCP server fails:
 
@@ -333,17 +393,17 @@ If an MCP server fails:
 
 Cursor isolates server failures to prevent one server from affecting others.
 
-**How do I update an MCP server?**
+### How do I update an MCP server?
 
 For npm-based servers:
 
-1. Remove the server from settings
+1. Remove the server from **Customize**
 2. Clear npm cache: `npm cache clean --force`
 3. Re-add the server to get the latest version
 
 For custom servers, update your local files and restart Cursor.
 
-**Can I use MCP servers with sensitive data?**
+### Can I use MCP servers with sensitive data?
 
 Yes, but follow security best practices:
 
@@ -352,3 +412,7 @@ Yes, but follow security best practices:
 - Limit API key permissions to minimum required
 - Review server code before connecting to sensitive systems
 - Consider running servers in isolated environments
+
+## Related
+
+- [MCP help](https://cursor.com/help/customization/mcp.md)

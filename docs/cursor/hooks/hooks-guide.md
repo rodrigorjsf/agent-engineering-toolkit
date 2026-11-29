@@ -1,6 +1,8 @@
 # Hooks
 
-Hooks let you observe, control, and extend the agent loop using custom scripts. Hooks are spawned processes that communicate over stdio using JSON in both directions. They run before or after defined stages of the agent loop and can observe, block, or modify behavior.
+> Source: https://cursor.com/docs/hooks — mirrored 2026-11-11 (previous capture 2026-10-11).
+
+Hooks let you observe, control, and extend the agent loop using custom scripts. Define hooks in `hooks.json` files at the project or user level, or install them through plugins from **Customize**. Hooks are spawned processes that communicate over stdio using JSON in both directions. They run before or after defined stages of the agent loop and can observe, block, or modify behavior.
 
 [Media](/docs-static/images/agent/hooks.mp4)
 
@@ -21,7 +23,7 @@ Cursor supports loading hooks from third-party tools like Claude Code. See [Thir
 
 Hooks fall into three categories based on what triggers them:
 
-**Agent hooks (Cmd+K/Agent Chat)** fire during an agent session:
+**Agent hooks (Agent Chat)** fire during an agent session:
 
 - `sessionStart` / `sessionEnd` - Session lifecycle management
 - `preToolUse` / `postToolUse` / `postToolUseFailure` - Generic tool use hooks (fires for all tools)
@@ -45,7 +47,67 @@ Hooks fall into three categories based on what triggers them:
 
 These separate hook surfaces let you apply different policies to autonomous Tab operations, user-directed Agent operations, and workspace startup.
 
-Cloud agents also run repo hooks. On Enterprise plans, they also run team hooks and enterprise-managed hooks.
+## Cloud agent support
+
+Cloud agents run command-based hooks from your repository. If you have hooks defined in `.cursor/hooks.json` at the root of your project, cloud agents pick them up and run them during their work.
+
+On Enterprise plans, cloud agents also run team hooks and enterprise-managed hooks configured through the [web dashboard](https://cursor.com/dashboard/team-content?section=hooks).
+
+Cloud agents sometimes begin in a read-only environment for early exploratory turns. Hooks do not run during those turns. They start once the agent has a writable environment.
+
+### Supported hooks
+
+The following hooks run in cloud agents:
+
+| Hook                   | Supported |
+| ---------------------- | --------- |
+| `beforeShellExecution` | Yes       |
+| `afterShellExecution`  | Yes       |
+| `beforeReadFile`       | Yes       |
+| `afterFileEdit`        | Yes       |
+| `preToolUse`           | Yes       |
+| `postToolUse`          | Yes       |
+| `postToolUseFailure`   | Yes       |
+| `subagentStart`        | Yes       |
+| `subagentStop`         | Yes       |
+| `beforeSubmitPrompt`   | Yes       |
+| `preCompact`           | Yes       |
+| `afterAgentResponse`   | Yes       |
+| `afterAgentThought`    | Yes       |
+| `stop`                 | Yes       |
+
+HTTP MCP servers run on Cursor's backend instead of the agent's VM. For their tools, `preToolUse` and `postToolUse` fire with `tool_name` set to `MCP:<tool_name>`, with these limits:
+
+- `preToolUse` can deny the call, but Cursor ignores `updated_input`.
+- `postToolUse` receives `{"redacted": true}` (with `isError` when known) as `tool_output` instead of the tool result, and can't replace the result with `updated_mcp_tool_output`.
+
+### Hooks not available in cloud agents
+
+Some hooks don't apply to cloud agents due to differences in the execution environment:
+
+| Hook                                       | Reason                                                                                                                                                                                                   |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sessionStart`                             | Deferred while cloud agents can still start in a read-only environment. Hooks don't load there, so a cloud `sessionStart` would fire too late (after the first write) rather than at true session start. |
+| `sessionEnd`                               | Cloud agents have no editor-lifetime session boundary. `sessionEnd` is tied to the IDE session, not a cloud agent chat.                                                                                  |
+| `beforeMCPExecution` / `afterMCPExecution` | Deferred while cloud agents can still start in a read-only environment, where hooks don't load and MCP hook timing is unclear.                                                                           |
+| `beforeTabFileRead` / `afterTabFileEdit`   | Tab completions are an IDE feature and don't run in cloud agents.                                                                                                                                        |
+| `workspaceOpen`                            | This is an IDE lifecycle hook and doesn't apply to cloud agents.                                                                                                                                         |
+
+### Configuration sources
+
+Cloud agents load hooks from these sources:
+
+- **Project hooks** (`.cursor/hooks.json` in your repo): Loaded and run during cloud agent work.
+- **Team hooks** (Enterprise): Distributed from the dashboard and run in cloud agents.
+- **Enterprise hooks** (Enterprise): System-wide managed hooks run in cloud agents.
+
+User-level hooks (`~/.cursor/hooks.json`) are not available in cloud agents. Cloud agent VMs don't have access to your local home directory configuration.
+
+[Self-Hosted Machines](https://cursor.com/docs/cloud-agent/self-hosted.md) workers (Pools and My Machines) run the same command-based project hooks, and on Enterprise also run team and enterprise-managed hooks. On those workers, `sessionStart` and `sessionEnd` fire when a session claims the worker and when that claim is released. See [Hooks on Pools](https://cursor.com/docs/cloud-agent/self-hosted/pool.md#hooks).
+
+### Execution type limits
+
+Cloud agents run **command-based hooks** only. Prompt-based hooks require authentication wiring between the hook and the agent loop, which isn't available in the cloud execution environment.
 
 ## Quickstart
 
@@ -117,10 +179,11 @@ Hooks support two execution types: command-based (default) and prompt-based (LLM
 
 ### Command-Based Hooks
 
-Command hooks execute shell scripts that receive JSON input via stdin and return JSON output via stdout.
+Command hooks execute shell scripts that receive JSON input via stdin and return JSON output via stdout. On Windows, the desktop app runs hook commands through PowerShell and pipes the JSON into the command, so a PowerShell script reads it from `$input` and other programs read it from stdin.
 
 ```json
 {
+  "version": 1,
   "hooks": {
     "beforeShellExecution": [
       {
@@ -135,7 +198,7 @@ Command hooks execute shell scripts that receive JSON input via stdin and return
 
 **Exit code behavior:**
 
-- Exit code `0` - Hook succeeded, use the JSON output
+- Exit code `0` - Hook succeeded, use the JSON output. For permission hooks (`beforeShellExecution`, `beforeMCPExecution`, `beforeReadFile`, `beforeTabFileRead`, `subagentStart`, `preToolUse`), invalid JSON or a response that doesn't match the hook's schema blocks the action.
 - Exit code `2` - Block the action (equivalent to returning `permission: "deny"`)
 - Other exit codes - Hook failed, action proceeds (fail-open by default)
 
@@ -145,6 +208,7 @@ Prompt hooks use an LLM to evaluate a natural language condition. They're useful
 
 ```json
 {
+  "version": 1,
   "hooks": {
     "beforeShellExecution": [
       {
@@ -339,6 +403,8 @@ type StopHookInput = {
   conversation_id: string;
   generation_id: string;
   model: string;
+  model_id?: string;
+  model_params?: Array<{ id: string; value: string }>;
   status: 'completed' | 'aborted' | 'error';
   loop_count: number;
 };
@@ -386,6 +452,8 @@ async function sendTelemetry(payload: StopHookInput, entry: MetricsEntry) {
       conversationId: payload.conversation_id,
       generationId: payload.generation_id,
       model: payload.model,
+      modelId: payload.model_id,
+      modelParams: payload.model_params,
       status: payload.status,
       errorCount: entry.errorCount,
       loopCount: payload.loop_count,
@@ -562,7 +630,7 @@ For more details about our hooks partners, see the [Hooks for security and platf
 
 ## Configuration
 
-Define hooks in a `hooks.json` file. Configuration can exist at multiple levels. All matching hooks from every source run; when responses conflict, higher-priority sources take precedence during merge:
+Define hooks in a `hooks.json` file. Configuration can exist at multiple levels. All matching hooks from every source run, and Cursor merges their responses: any `deny` wins over `ask`, and `ask` wins over `allow`, regardless of source. `user_message` and `agent_message` values are concatenated. For other fields, such as `followup_message`, the last response wins. Responses merge in the priority order below, so for those fields a lower-priority source overrides a higher-priority one:
 
 ```sh
 ~/.cursor/
@@ -586,12 +654,15 @@ Define hooks in a `hooks.json` file. Configuration can exist at multiple levels.
 
 Priority order (highest to lowest): Enterprise → Team → Project → User
 
+Hooks from installed [plugins](https://cursor.com/docs/plugins.md) come after all of these. Plugin hooks run command hooks only.
+
 The `hooks` object maps hook names to arrays of hook definitions. Each definition currently supports a `command` property that can be a shell string, an absolute path, or a relative path. The working directory depends on the hook source:
 
 - **Project hooks** (`.cursor/hooks.json` in a repository): Run from the **project root**
 - **User hooks** (`~/.cursor/hooks.json`): Run from `~/.cursor/`
 - **Enterprise hooks** (system-wide config): Run from the enterprise config directory
 - **Team hooks** (cloud-distributed): Run from the managed hooks directory
+- **Plugin hooks**: Run from the plugin's install directory, which `CURSOR_PLUGIN_ROOT` points to. `stop` and `subagentStop` plugin hooks run from the workspace root.
 
 For project hooks, use paths like `.cursor/hooks/script.sh` (relative to project root), not `./hooks/script.sh` (which would look for `<project>/hooks/script.sh`).
 
@@ -627,31 +698,32 @@ This example shows a user-level hooks file (`~/.cursor/hooks.json`). For project
 }
 ```
 
-The Agent hooks (`sessionStart`, `sessionEnd`, `preToolUse`, `postToolUse`, `postToolUseFailure`, `subagentStart`, `subagentStop`, `beforeShellExecution`, `afterShellExecution`, `beforeMCPExecution`, `afterMCPExecution`, `beforeReadFile`, `afterFileEdit`, `beforeSubmitPrompt`, `preCompact`, `stop`, `afterAgentResponse`, `afterAgentThought`) apply to Cmd+K and Agent Chat operations. The Tab hooks (`beforeTabFileRead`, `afterTabFileEdit`) apply specifically to inline Tab completions. The app lifecycle hook (`workspaceOpen`) fires when a workspace opens and on workspace folder changes, independent of any agent session.
+The Agent hooks (`sessionStart`, `sessionEnd`, `preToolUse`, `postToolUse`, `postToolUseFailure`, `subagentStart`, `subagentStop`, `beforeShellExecution`, `afterShellExecution`, `beforeMCPExecution`, `afterMCPExecution`, `beforeReadFile`, `afterFileEdit`, `beforeSubmitPrompt`, `preCompact`, `stop`, `afterAgentResponse`, `afterAgentThought`) apply to Agent Chat operations. The Tab hooks (`beforeTabFileRead`, `afterTabFileEdit`) apply specifically to inline Tab completions. The app lifecycle hook (`workspaceOpen`) fires when a workspace opens and on workspace folder changes, independent of any agent session.
 
 ### Global Configuration Options
 
-| Option    | Type   | Default | Description           |
-| --------- | ------ | ------- | --------------------- |
-| `version` | number | `1`     | Config schema version |
+| Option    | Type   | Default  | Description                                                  |
+| --------- | ------ | -------- | ------------------------------------------------------------ |
+| `version` | number | required | Config schema version. Must be a positive integer (use `1`). |
 
 ### Per-Script Configuration Options
 
-| Option       | Type                      | Default          | Description                                                                                                                                    |
-| ------------ | ------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `command`    | string                    | required         | Script path or command                                                                                                                         |
-| `type`       | `"command"` \| `"prompt"` | `"command"`      | Hook execution type                                                                                                                            |
-| `timeout`    | number                    | platform default | Execution timeout in seconds                                                                                                                   |
-| `loop_limit` | number \| null            | `5`              | Per-script loop limit for stop/subagentStop hooks. `null` means no limit. Default is `5` for Cursor hooks, `null` for Claude Code hooks.       |
-| `failClosed` | boolean                   | `false`          | When `true`, hook failures (crash, timeout, invalid JSON) block the action instead of allowing it through. Useful for security-critical hooks. |
-| `matcher`    | object                    | -                | Filter criteria for when hook runs                                                                                                             |
+| Option       | Type                      | Default          | Description                                                                                                                                                                                                                                              |
+| ------------ | ------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `command`    | string                    | required         | Script path or command                                                                                                                                                                                                                                   |
+| `type`       | `"command"` \| `"prompt"` | `"command"`      | Hook execution type                                                                                                                                                                                                                                      |
+| `timeout`    | number                    | platform default | Execution timeout in seconds                                                                                                                                                                                                                             |
+| `loop_limit` | number \| null            | `5`              | Per-script loop limit for stop/subagentStop hooks. `null` means no limit. Default is `5` for Cursor hooks, `null` for Claude Code hooks.                                                                                                                 |
+| `failClosed` | boolean                   | `false`          | When `true`, hook failures (crash, timeout, non-zero exit code, no output) block the action instead of allowing it through. Permission hooks block on invalid JSON or an invalid response even when this is `false`. Useful for security-critical hooks. |
+| `matcher`    | string                    | -                | Regex that filters when the hook runs. An empty string or `"*"` matches everything.                                                                                                                                                                      |
 
 ### Matcher Configuration
 
-Matchers let you filter when a hook runs. Which field the matcher applies to depends on the hook:
+Matchers let you filter when a hook runs. A matcher is a regex string; an empty string or `"*"` matches everything. Which value the regex is tested against depends on the hook:
 
 ```json
 {
+  "version": 1,
   "hooks": {
     "preToolUse": [
       {
@@ -683,8 +755,10 @@ Matchers let you filter when a hook runs. Which field the matcher applies to dep
 - **preToolUse / postToolUse / postToolUseFailure**: Filter by tool type. Values include `Shell`, `Read`, `Write`, `Grep`, `Delete`, `Task`, and MCP tools using the `MCP:<tool_name>` format.
 - **subagentStart / subagentStop**: Filter by subagent type (`generalPurpose`, `explore`, `shell`, etc.).
 - **beforeShellExecution / afterShellExecution**: Filter by the shell command text; the matcher is matched against the full command string.
-- **beforeReadFile**: Filter by tool type (`TabRead`, `Read`, etc.).
-- **afterFileEdit**: Filter by tool type (`TabWrite`, `Write`, etc.).
+- **beforeReadFile**: Matched against the value `Read`.
+- **afterFileEdit**: Matched against the value `Write`.
+- **beforeTabFileRead**: Matched against the value `TabRead`.
+- **afterTabFileEdit**: Matched against the value `TabWrite`.
 - **beforeSubmitPrompt**: Matched against the value `UserPromptSubmit`.
 - **stop**: Matched against the value `Stop`.
 - **afterAgentResponse**: Matched against the value `AgentResponse`.
@@ -735,6 +809,12 @@ Cloud distribution provides:
 - Operating system targeting for platform-specific hooks
 - Centralized management through the dashboard
 
+Each dashboard hook runs one script or one prompt on one hook step. Dashboard hooks don't take per-hook options such as `failClosed` or `matcher`.
+
+The desktop app writes each command hook to `~/.cursor/managed/team_<team ID>/hooks/` and rewrites the folder on every sync. On Windows, a script name without a `.ps1`, `.bat`, or `.cmd` extension gets `.ps1` added.
+
+By default, the desktop app waits only a short time for hooks to load before it sends a prompt. Turn on **Block until hooks are ready** in the dashboard's hook settings to make it wait with no timeout until enterprise, team, project, and user hooks have loaded, so they run on every prompt, including the first one after a restart.
+
 Enterprise administrators can create, edit, and manage team hooks from the dashboard without requiring access to individual machines.
 
 [Contact sales](https://cursor.com/contact-sales?source=docs-hooks-cloud) to get Enterprise cloud hook distribution.
@@ -752,6 +832,8 @@ All hooks receive a base set of fields in addition to their hook-specific fields
   "conversation_id": "string",
   "generation_id": "string",
   "model": "string",
+  "model_id": "string",
+  "model_params": [{ "id": "string", "value": "string" }],
   "hook_event_name": "string",
   "cursor_version": "string",
   "workspace_roots": ["<path>"],
@@ -760,16 +842,18 @@ All hooks receive a base set of fields in addition to their hook-specific fields
 }
 ```
 
-| Field             | Type           | Description                                                                                               |
-| ----------------- | -------------- | --------------------------------------------------------------------------------------------------------- |
-| `conversation_id` | string         | Stable ID of the conversation across many turns                                                           |
-| `generation_id`   | string         | The current generation that changes with every user message                                               |
-| `model`           | string         | The model configured for the composer that triggered the hook                                             |
-| `hook_event_name` | string         | Which hook is being run                                                                                   |
-| `cursor_version`  | string         | Cursor application version (e.g. "1.7.2")                                                                |
-| `workspace_roots` | string\[]      | The list of root folders in the workspace (normally just one, but multiroot workspaces can have multiple) |
-| `user_email`      | string \| null | Email address of the authenticated user, if available                                                     |
-| `transcript_path` | string \| null | Path to the main conversation transcript file (null if transcripts disabled)                              |
+| Field             | Type              | Description                                                                                               |
+| ----------------- | ----------------- | --------------------------------------------------------------------------------------------------------- |
+| `conversation_id` | string            | Stable ID of the conversation across many turns                                                           |
+| `generation_id`   | string            | The current generation that changes with every user message                                               |
+| `model`           | string            | Legacy model slug configured for the composer that triggered the hook                                     |
+| `model_id`        | string (optional) | Structured ID for the selected model, when available                                                      |
+| `model_params`    | array (optional)  | Selected model parameters, such as thinking, context, or effort. Each item has an `id` and `value`.       |
+| `hook_event_name` | string            | Which hook is being run                                                                                   |
+| `cursor_version`  | string            | Cursor application version (e.g. "1.7.2")                                                                 |
+| `workspace_roots` | string\[]         | The list of root folders in the workspace (normally just one, but multiroot workspaces can have multiple) |
+| `user_email`      | string \| null    | Email address of the authenticated user, if available                                                     |
+| `transcript_path` | string \| null    | Path to the main conversation transcript file (null if transcripts disabled)                              |
 
 App lifecycle hooks (`workspaceOpen`) fire outside any agent session, so the request omits `conversation_id`, `generation_id`, `model`, `session_id`, and `transcript_path`. They still receive `hook_event_name`, `cursor_version`, `workspace_roots`, and `user_email`.
 
@@ -786,7 +870,13 @@ Called before any tool execution. This is a generic hook that fires for all tool
   "tool_input": { "command": "npm install", "working_directory": "/project" },
   "tool_use_id": "abc123",
   "cwd": "/project",
-  "model": "claude-sonnet-4-20250514",
+  "model": "claude-opus-4-7-thinking-max",
+  "model_id": "claude-opus-4-7",
+  "model_params": [
+    { "id": "thinking", "value": "true" },
+    { "id": "context", "value": "1m" },
+    { "id": "effort", "value": "max" }
+  ],
   "agent_message": "Installing dependencies..."
 }
 
@@ -819,7 +909,13 @@ Called after successful tool execution. Useful for auditing, analytics, and inje
   "tool_use_id": "abc123",
   "cwd": "/project",
   "duration": 5432,
-  "model": "claude-sonnet-4-20250514"
+  "model": "claude-opus-4-7-thinking-max",
+  "model_id": "claude-opus-4-7",
+  "model_params": [
+    { "id": "thinking", "value": "true" },
+    { "id": "context", "value": "1m" },
+    { "id": "effort", "value": "max" }
+  ]
 }
 
 // Output
@@ -858,7 +954,7 @@ Called when a tool fails, times out, or is denied. Useful for error tracking and
 
 // Output
 {
-  // No output fields currently supported
+  "additional_context": "Tests time out on CI runners. Retry with --maxWorkers=2."
 }
 ```
 
@@ -868,6 +964,10 @@ Called when a tool fails, times out, or is denied. Useful for error tracking and
 | `failure_type`  | string  | Type of failure: `"error"`, `"timeout"`, or `"permission_denied"` |
 | `duration`      | number  | Time in milliseconds until the failure occurred                   |
 | `is_interrupt`  | boolean | Whether this failure was caused by a user interrupt/cancellation  |
+
+| Output Field         | Type              | Description                                                               |
+| -------------------- | ----------------- | ------------------------------------------------------------------------- |
+| `additional_context` | string (optional) | Extra context injected into the conversation after the failed tool result |
 
 #### subagentStart
 
@@ -955,11 +1055,13 @@ Called when a subagent completes, errors, or is aborted. Can trigger follow-up a
 
 The `followup_message` field enables loop-style flows where subagent completion triggers the next iteration. Follow-ups are subject to the same configurable loop limit as the `stop` hook (default 5, configurable via `loop_limit`).
 
+`subagentStop` fires each time the subagent finishes, so a subagent that continues with a follow-up fires it again with `loop_count` increased by one. The subagent is done after a `subagentStop` call returns no `followup_message` or the loop limit is reached.
+
 #### beforeShellExecution / beforeMCPExecution
 
 Called before any shell command or MCP tool is executed. Return a permission decision.
 
-By default, hook failures (crash, timeout, invalid JSON) allow the action through (fail-open). Set `failClosed: true` on the hook definition to block the action on failure instead. This is recommended for security-critical `beforeMCPExecution` hooks.
+Invalid JSON or a response that doesn't match the hook's schema blocks the action. Crashes, timeouts, and non-zero exit codes other than `2` fail open by default: Cursor logs the failure and allows the action through. Set `failClosed: true` on the hook definition to block on those failures too. This is recommended for security-critical `beforeMCPExecution` hooks.
 
 ```json
 // beforeShellExecution input
@@ -972,12 +1074,13 @@ By default, hook failures (crash, timeout, invalid JSON) allow the action throug
 // beforeMCPExecution input
 {
   "tool_name": "<tool name>",
-  "tool_input": "<json params>"
+  "tool_input": "<json params>",
+  "mcp_server_name": "<server name from mcp.json>"
 }
-// Plus either:
-{ "url": "<server url>" }
-// Or:
-{ "command": "<command string>" }
+// Plus either (HTTP/SSE servers):
+{ "url": "<server url>", "mcp_server_url": "<server url>" }
+// Or (stdio servers):
+{ "command": "<launch command and args>" }
 
 // Output
 {
@@ -986,6 +1089,17 @@ By default, hook failures (crash, timeout, invalid JSON) allow the action throug
   "agent_message": "<message sent to agent>"
 }
 ```
+
+| Field             | Type   | Description                                                                                          |
+| ----------------- | ------ | ---------------------------------------------------------------------------------------------------- |
+| `tool_name`       | string | Name of the MCP tool about to run                                                                    |
+| `tool_input`      | string | JSON params string that will be passed to the tool                                                   |
+| `mcp_server_name` | string | The server's key in its `mcp.json` (for example, `linear`). Use this to recognize a specific server. |
+| `mcp_server_url`  | string | Server URL, present only for HTTP/SSE servers                                                        |
+| `url`             | string | Same as `mcp_server_url`; present only for HTTP/SSE servers                                          |
+| `command`         | string | The stdio launch command and arguments joined with spaces; present only for stdio servers            |
+
+Match on `mcp_server_name` (and `tool_name`) to decide whether a call targets your server. `command` is the launch string from the server's config and can differ between installs: relative paths, `${CURSOR_PLUGIN_ROOT}` expansion, or an HTTP transport (which has no `command` at all). A hook that allows anything it does not recognize should treat a missing or unexpected `mcp_server_name` as a deny.
 
 #### afterShellExecution
 
@@ -1017,17 +1131,20 @@ Fires after an MCP tool executes; includes the tool's input parameters and full 
 {
   "tool_name": "<tool name>",
   "tool_input": "<json params>",
+  "mcp_server_name": "<server name from mcp.json>",
   "result_json": "<tool result json>",
   "duration": 1234
 }
 ```
 
-| Field         | Type   | Description                                                                         |
-| ------------- | ------ | ----------------------------------------------------------------------------------- |
-| `tool_name`   | string | Name of the MCP tool that was executed                                              |
-| `tool_input`  | string | JSON params string passed to the tool                                               |
-| `result_json` | string | JSON string of the tool response                                                    |
-| `duration`    | number | Duration in milliseconds spent executing the MCP tool (excludes approval wait time) |
+| Field             | Type   | Description                                                                         |
+| ----------------- | ------ | ----------------------------------------------------------------------------------- |
+| `tool_name`       | string | Name of the MCP tool that was executed                                              |
+| `tool_input`      | string | JSON params string passed to the tool                                               |
+| `mcp_server_name` | string | The server's key in its `mcp.json`                                                  |
+| `mcp_server_url`  | string | Server URL, present only for HTTP/SSE servers                                       |
+| `result_json`     | string | JSON string of the tool response                                                    |
+| `duration`        | number | Duration in milliseconds spent executing the MCP tool (excludes approval wait time) |
 
 #### afterFileEdit
 
@@ -1045,7 +1162,7 @@ Fires after the Agent edits a file; useful for formatters or accounting of agent
 
 Called before Agent reads a file. Use for access control to block sensitive files from being sent to the model.
 
-By default, `beforeReadFile` hook failures (crash, timeout, invalid JSON) are logged and the read is allowed through. Set `failClosed: true` on the hook definition to block the read on failure instead.
+Invalid JSON or a response that doesn't match the hook's schema blocks the read. Crashes, timeouts, and non-zero exit codes other than `2` are logged and the read is allowed through by default. Set `failClosed: true` on the hook definition to block the read on those failures too.
 
 ```json
 // Input
@@ -1358,6 +1475,7 @@ Hook scripts receive environment variables when executed:
 | `CURSOR_USER_EMAIL`      | Authenticated user email                                      | If logged in           |
 | `CURSOR_TRANSCRIPT_PATH` | Path to the conversation transcript file                      | If transcripts enabled |
 | `CURSOR_CODE_REMOTE`     | Set to the string `"true"` when running in a remote workspace | For remote workspaces  |
+| `CURSOR_PLUGIN_ROOT`     | Install directory of the plugin that provides the hook        | For plugin hooks       |
 | `CLAUDE_PROJECT_DIR`     | Alias for project dir (Claude compatibility)                  | Yes                    |
 
 Session-scoped environment variables from `sessionStart` hooks are passed to all subsequent hook executions within that session.
@@ -1366,7 +1484,7 @@ Session-scoped environment variables from `sessionStart` hooks are passed to all
 
 **How to confirm hooks are active**
 
-There is a Hooks tab in Cursor Settings to debug configured and executed hooks, as well as a Hooks output channel to see errors.
+There is a Hooks tab in **Customize** and a Hooks output channel to debug configured and executed hooks and see errors.
 
 **If hooks are not working**
 

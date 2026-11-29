@@ -1,8 +1,8 @@
 # Claude Code Plugins
 
 **Summary**: Distributable packages that bundle skills, agents, hooks, MCP/LSP servers, commands, and background monitors into a single installable unit with namespace isolation — the primary mechanism for sharing Claude Code extensions across teams and the community.
-**Sources**: claude-create-plugin-doc.md, plugin-ref.md, analysis-claude-create-plugin-doc.md, research-claude-code-skills-format.md, monorepos-and-large-repos.md
-**Last updated**: 2026-06-11
+**Sources**: claude-create-plugin-doc.md, plugin-ref.md, plugin-components.md, plugin-cli-reference.md, plugin-marketplace-reference.md, analysis-claude-create-plugin-doc.md, research-claude-code-skills-format.md, monorepos-and-large-repos.md
+**Last updated**: 2026-11-29
 
 ---
 
@@ -17,6 +17,9 @@ my-plugin/
 ├── hooks/
 │   └── hooks.json      (Hook definitions)
 ├── commands/           (Legacy flat markdown commands — use skills/ for new plugins)
+├── output-styles/      (Output style Markdown files)
+├── themes/             (Theme JSON files)
+├── workflows/          (Workflow .js files)
 ├── monitors/
 │   └── monitors.json   (Background monitors)
 ├── bin/                (Executables added to the Bash PATH while enabled)
@@ -26,13 +29,17 @@ my-plugin/
 └── README.md           (Documentation)
 ```
 
-> **Critical**: Components go at the plugin root, **not** inside `.claude-plugin/`. Only `plugin.json` lives inside `.claude-plugin/`.
+(source: plugin-ref.md "Standard layout"; `settings.json` per analysis-claude-create-plugin-doc.md)
+
+> **Critical**: Components go at the plugin root, **not** inside `.claude-plugin/`. Only `plugin.json` lives inside `.claude-plugin/` (source: plugin-ref.md).
+
+A `CLAUDE.md` at the plugin root is **not** loaded as context, and `claude plugin validate` warns when it finds one; to ship instructions, put them in a skill (source: plugin-ref.md, plugin-components.md). A plugin with `SKILL.md` at its root, no `skills/` and no `skills` key loads as a single skill; set `name` in its frontmatter, otherwise a marketplace install names the skill after its cache directory (source: plugin-ref.md, plugin-components.md). The plugin docs are now split across four mirrored files: `plugin-ref.md` is only the manifest reference; component behavior is in `plugin-components.md`, CLI commands in `plugin-cli-reference.md`, and marketplace entries and sources in `plugin-marketplace-reference.md`. `/en/plugins.md` now serves a "Plugins overview", and `claude-create-plugin-doc.md` mirrors the successor "Create a Claude Code plugin" page (source: claude-create-plugin-doc.md, plugin-ref.md).
 
 ## Plugin.json Manifest
 
-The manifest is **optional**. If omitted, Claude Code auto-discovers components in default locations and derives the plugin name from the directory name. Use a manifest when you need to provide metadata or custom component paths. The only required field when a manifest is present is `name` (source: plugin-ref.md).
+The manifest is **optional**. Without it, Claude Code loads the components it finds in the standard layout; the plugin name comes from the marketplace entry, or from the directory name when loaded with `--plugin-dir`. Write a manifest for metadata, a component outside its default directory, `userConfig`, or an inline component definition. `name` is the only required key (source: plugin-ref.md).
 
-Unrecognized top-level fields are silently ignored — you can keep metadata from another ecosystem (VS Code, npm `package.json`, MCPB/DXT) in the same file. `claude plugin validate --strict` treats unrecognized fields as errors.
+Unrecognized **top-level** fields are stripped and the plugin still loads; `claude plugin validate` reports each as a warning, and `--strict` turns warnings into failures. Unknown keys inside a `userConfig` option, `channels` entry, `lspServers` config or `monitors` entry are different: those objects are strict, an unknown key is an error, and the plugin does not load (source: plugin-ref.md, plugin-cli-reference.md). The earlier wiki wording that unrecognized fields are "silently ignored" is superseded: they are stripped with a validate warning.
 
 ### Required field
 
@@ -44,34 +51,41 @@ Unrecognized top-level fields are silently ignored — you can keep metadata fro
 
 | Field           | Required | Description                                                                                                                                      |
 | --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `displayName`   | No       | Human-readable name in `/plugin` UI. May contain spaces and any casing. Falls back to `name`. Requires v2.1.143+ (source: plugin-ref.md)        |
+| `displayName`   | No       | Human-readable name shown in the UI in place of `name`. May contain spaces and any casing; not used for namespacing or lookup. A `displayName` on the marketplace entry takes precedence (source: plugin-ref.md) |
 | `description`   | No       | What the plugin does — shown in the plugin manager                                                                                               |
-| `version`       | No       | Semantic version. If omitted, the commit SHA is used and every commit is a new version                                                           |
+| `version`       | No       | Version string, not checked against semver. Setting it pins the plugin to that version until you change it (source: plugin-ref.md). The earlier claim that omitting it makes every commit a new version is not in the current mirrors — needs verification against the plugin loading page |
 | `author`        | No       | `{name, email, url}` — attribution                                                                                                               |
-| `homepage`      | No       | Documentation URL                                                                                                                                |
-| `repository`    | No       | Source code URL                                                                                                                                  |
-| `license`       | No       | License identifier                                                                                                                               |
+| `homepage`      | No       | Documentation URL; must parse as a URL                                                                                                           |
+| `repository`    | No       | Source code URL; not validated                                                                                                                   |
+| `license`       | No       | SPDX identifier such as `MIT` or `Apache-2.0`                                                                                                    |
 | `keywords`      | No       | Discovery tags array                                                                                                                             |
-| `defaultEnabled`| No       | `false` to ship a plugin that installs disabled (user must opt in with `plugin enable`). Requires v2.1.154+. Earlier versions ignore this and enable on install (source: plugin-ref.md) |
+| `defaultEnabled`| No       | Whether the plugin starts enabled when the user has not set it in `enabledPlugins`; defaults to `true`. A plugin that an enabled plugin depends on starts enabled regardless; the entry's value overrides this one. A written `enabledPlugins` entry persists across updates (source: plugin-ref.md) |
+| `engines`       | No       | Claude Code versions the plugin works on, as a semver range under `claude-code`. Requires v2.1.323+; v2.0.15 through v2.1.75 reject a manifest that has the field (source: plugin-ref.md) |
+| `network`       | No       | Hosts the plugin reaches (`network.hosts`); `claude plugin validate` lists them, the field does not allow or block any host. Requires v2.1.328+ (source: plugin-ref.md) |
+| `metadata`, `icon`, `documentationUrl`, `supportUrl`, `privacyPolicyUrl`, `termsOfServiceUrl` | No | `metadata` is free-form and not read by Claude Code. The other five feed Anthropic's directory listing and are ignored at load time; set them only in `plugin.json`, not in a marketplace entry (source: plugin-ref.md) |
 
 ### Component path fields
 
 | Field                   | Type               | Behavior                                                             |
 | ----------------------- | ------------------ | -------------------------------------------------------------------- |
-| `skills`                | string or array    | **Adds to** the default `skills/` directory                          |
-| `commands`              | string or array    | **Replaces** default `commands/`                                     |
-| `agents`                | string or array    | **Replaces** default `agents/`                                       |
-| `hooks`                 | string/array/object | Own merge rules                                                     |
-| `mcpServers`            | string/array/object | Own merge rules                                                     |
-| `lspServers`            | string/array/object | LSP server configurations                                           |
+| `skills`                | string or array    | **Adds to** the default `skills/` directory; `"."` names the plugin root |
+| `commands`              | string, array or object map | **Replaces** default `commands/`; the object map keys a command name to `source` or `content` (exactly one) |
+| `agents`                | string or array    | **Replaces** default `agents/`; `.md` files only, directories not accepted |
+| `hooks`                 | string/array/object | **Merges** with `hooks/hooks.json`                                  |
+| `mcpServers`            | string/array/object | **Merges** with `.mcp.json`; a later-declared server name replaces an earlier one; also takes `.mcpb`/`.dxt` bundle paths or `https://` URLs |
+| `lspServers`            | string/array/object | **Merges** with `.lsp.json`                                         |
 | `outputStyles`          | string or array    | **Replaces** default `output-styles/`                                |
-| `experimental.themes`   | string or array    | **Replaces** default `themes/`                                       |
-| `experimental.monitors` | string or array    | Background monitors (see below)                                      |
+| `workflows`             | string or array    | **Replaces** default `workflows/` (`.js` files)                      |
+| `experimental.themes`   | string or array    | **Replaces** default `themes/`; a top-level `themes` key still loads with a validate warning |
+| `experimental.monitors` | string or array    | **Replaces** default `monitors/monitors.json` (see below); a top-level `monitors` key still loads with a validate warning |
+| `experimental.evals`    | string or array    | Directory of eval cases when not the default `evals/`                |
 | `userConfig`            | object             | User-configurable values prompted at enable time                     |
-| `channels`              | array              | Message channel declarations (Telegram, Slack, Discord style)        |
-| `dependencies`          | array              | Other plugins this plugin requires, with optional semver constraints |
+| `channels`              | array              | Message channels, each bound to one of the plugin's MCP servers via `server` |
+| `dependencies`          | array              | Other plugins that must be enabled; each entry `"name"`, `"name@marketplace"` or `{name, marketplace, version}` |
 
-All paths must be relative to the plugin root and start with `./`. When the manifest specifies a path, a warning appears if the default directory also exists but is now ignored (v2.1.140+).
+(source: plugin-ref.md)
+
+All paths must be relative to the plugin root and start with `./` (`skills` also accepts `"."`; `mcpServers` also accepts an `https://` bundle URL). A path must resolve inside the plugin root and must exist, otherwise it does not load. When a manifest key replaces a default folder that also exists, `claude plugin list` and `/plugin` show `Default <folder>/ folder is ignored because the manifest sets "<key>"`; keep the default by listing it explicitly, e.g. `"commands": ["./commands/", "./extras/"]` (source: plugin-ref.md).
 
 ## Namespacing
 
@@ -81,8 +95,12 @@ Plugin components are automatically namespaced using the `name` field from `plug
 | --------- | --------------------------- | ------------------------ |
 | Skills    | `/plugin-name:skill-name`   | `/code-tools:lint-check` |
 | Commands  | `/plugin-name:command-name` | `/code-tools:format`     |
+| Agents    | `plugin-name:agent-name` (subfolders join with colons, e.g. `my-plugin:review:security`) | `@agent-my-plugin:security-reviewer` |
+| MCP servers | `plugin:<plugin>:<server>` in `/mcp`; tools are `mcp__plugin_<plugin>_<server>__<tool>` | `plugin:my-plugin:db` |
 
-This means two plugins can safely have skills with the same name — each is scoped by its plugin prefix. The plugin name from `plugin.json` determines the prefix.
+(source: plugin-components.md, plugin-ref.md)
+
+This means two plugins can safely have skills with the same name — each is scoped by its plugin prefix. The plugin name from `plugin.json` determines the prefix; when a marketplace entry lists the plugin under a different `name`, `enabledPlugins` uses the entry name while components stay namespaced under the manifest name (source: plugin-ref.md). `name` must not contain spaces, `@`, `:` or path separators, and `claude plugin validate` errors on names that pass as Anthropic's own (e.g. starting with `claude-` or `anthropic-`, or equal to `claude-code`) (source: plugin-ref.md).
 
 ## `$ARGUMENTS` Placeholder
 
@@ -92,11 +110,11 @@ Skills in plugins can use `$ARGUMENTS` to capture text the user provides after t
 /my-plugin:hello Alex
 ```
 
-In this example, `"Alex"` becomes `$ARGUMENTS` inside the SKILL.md body. This enables parameterized skill invocation.
+In this example, `"Alex"` becomes `$ARGUMENTS` inside the SKILL.md body. This enables parameterized skill invocation (not re-covered in the current plugin mirrors; see [[claude-code-skills]]).
 
 ## Background Monitors
 
-Background monitors let a plugin watch logs, files, or external status and notify Claude as events arrive (source: claude-create-plugin-doc.md). Claude Code starts each monitor automatically when the plugin is active — no instruction needed. Add a `monitors/monitors.json` file at the plugin root with an array of monitor entries; each stdout line from a monitor's `command` is delivered to Claude as a notification during the session:
+Background monitors let a plugin watch logs, files, or external status and notify Claude as events arrive (source: claude-create-plugin-doc.md). Claude Code starts each monitor automatically when the plugin is active — no instruction needed. Add a `monitors/monitors.json` file at the plugin root with an array of monitor entries; what a monitor prints reaches Claude as notifications during the session (source: plugin-components.md):
 
 ```json
 [
@@ -108,19 +126,19 @@ Background monitors let a plugin watch logs, files, or external status and notif
 ]
 ```
 
-Monitor entries also support a `when` trigger: `"always"` (default — starts at session start and on plugin reload) or `"on-skill-invoke:<skill-name>"` (starts the first time the named skill in this plugin is dispatched). Variable substitution is available: `${CLAUDE_PLUGIN_ROOT}`, `${CLAUDE_PLUGIN_DATA}`, `${CLAUDE_PROJECT_DIR}`, `${user_config.*}`, and env vars. Monitors run only in interactive CLI sessions, unsandboxed at the same trust level as hooks. Requires v2.1.105+ (source: plugin-ref.md). Disabling a plugin mid-session does not stop already-running monitors; they stop at session end.
+Monitor entries also support a `when` trigger: `"always"` (default — starts at session start and on plugin reload) or `"on-skill-invoke:<skill-name>"` (starts the first time the named skill in this plugin is dispatched). Variable substitution is available: `${CLAUDE_PLUGIN_ROOT}`, `${CLAUDE_PLUGIN_DATA}`, `${CLAUDE_PROJECT_DIR}`, `${user_config.*}`, and env vars. Monitors run only in interactive sessions (not with `-p`), in the session working directory, with full user permissions and outside the sandbox. A monitor `command` cannot reference `${user_config.*}` (it does not start) and monitor processes do not receive `CLAUDE_PLUGIN_OPTION_<KEY>`. On Bedrock, Claude Platform on AWS, Google Cloud's Agent Platform or Foundry, or with `DISABLE_TELEMETRY` / `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` set, monitors require v2.1.310+. Each entry is a strict object (`name`, `command`, `description` required). Disabling a plugin mid-session does not stop already-running monitors; they stop at session end (source: plugin-components.md, plugin-ref.md). The old v2.1.105+ figure is not in the current mirrors.
 
 ## User Configuration
 
-The `userConfig` field in `plugin.json` declares values Claude Code prompts for when the plugin is enabled. Each key is a valid identifier; the value object has required fields `type` (one of `string`, `number`, `boolean`, `directory`, `file`), `title`, and `description`, plus optional `sensitive` (masked + keychain storage), `required`, `default`, `multiple` (array of strings for `string` type), and `min`/`max` (for `number`). Values are available in hook commands, MCP/LSP configs, and monitor commands as `${user_config.KEY}`, and non-sensitive values can also be substituted in skill and agent content. All values are also exported to plugin subprocesses as `CLAUDE_PLUGIN_OPTION_<KEY>` environment variables (source: plugin-ref.md).
+The `userConfig` field in `plugin.json` declares values Claude Code prompts for when the plugin is enabled. Keys are letters, digits and underscores and cannot start with a digit; each value is a strict object with required `type` (one of `string`, `number`, `boolean`, `directory`, `file`), `title` and `description`, plus optional `sensitive` (masked, stored in the platform's secure credential store instead of `settings.json`), `required`, `default`, `options` (fixed list for a non-`multiple`, non-`sensitive` `string`, shown as a picker in `/config`; a plugin that declares `options` cannot load on versions before v2.1.271), `multiple` and `min`/`max` (for `number`). `${user_config.KEY}` is substituted in MCP and LSP server config, exec-form hook `args`, and skill and agent content (sensitive values become a placeholder in skill/agent content); `CLAUDE_PLUGIN_OPTION_<KEY>` is exported to hook processes (source: plugin-ref.md). **Correction**: monitor commands, shell-form hook commands and MCP `headersHelper` now **reject** `${user_config.*}` (the component fails with an error), because the value would be re-parsed by a shell; use exec-form `args` or read `CLAUDE_PLUGIN_OPTION_<KEY>` for hooks (source: plugin-ref.md). The dialog appears via `/plugin` install/enable or `/plugin configure`; `claude plugin install` never prompts but takes `--config KEY=VALUE`, and `claude plugin configure --values-stdin` saves values (source: plugin-components.md, plugin-cli-reference.md).
 
 ## Default Settings
 
-A plugin can ship a `settings.json` at its root to apply default configuration when enabled. Only the `agent` and `subagentStatusLine` keys are honored. Setting `agent` activates one of the plugin's custom agents as the main thread — applying its system prompt, tool restrictions, and model — letting a plugin change how Claude Code behaves by default. `settings.json` takes priority over `settings` declared in `plugin.json`; unknown keys are silently ignored.
+A plugin can ship a `settings.json` at its root to apply default configuration when enabled. Only the `agent` and `subagentStatusLine` keys are honored (source: analysis-claude-create-plugin-doc.md, which supersedes the older "only `agent`" claim). Setting `agent` activates one of the plugin's custom agents as the main thread — applying its system prompt, tool restrictions, and model — letting a plugin change how Claude Code behaves by default. The remaining details (priority over `settings` in `plugin.json`, unknown keys ignored) are no longer in the current plugin mirrors and need verification.
 
 ## Themes
 
-Plugins can ship color themes in `themes/` that appear in `/theme` alongside built-in presets. A theme is a JSON file with a `base` preset (`"dark"` or `"light"`) and a sparse `overrides` map of color tokens. Themes are an experimental component (`experimental.themes` in the manifest). Selecting a plugin theme persists the selection as `custom:<plugin-name>:<slug>`. Plugin themes are read-only; pressing `Ctrl+E` on one in `/theme` copies it to `~/.claude/themes/` for editing (source: plugin-ref.md).
+Plugins can ship color themes in `themes/` that appear in `/theme` alongside built-in presets. A theme is a JSON file with a `base` preset (`"dark"` or `"light"`) and a sparse `overrides` map of color tokens. Themes are an experimental component (`experimental.themes` in the manifest) and appear in `/theme` under the file's `name`. Plugin themes are read-only; editing one in `/theme` saves a copy in the user's own themes directory (source: plugin-components.md, plugin-ref.md). Output styles (`output-styles/<name>.md`, manifest key `outputStyles`) appear in `/output-style` as `<plugin>:<name>` (source: plugin-components.md).
 
 ## Code-Intelligence and LSP Plugins
 
@@ -131,13 +149,19 @@ LSP server optional fields beyond `command` and `extensionToLanguage` (source: p
 | Field                   | Description                                                                               |
 | ----------------------- | ----------------------------------------------------------------------------------------- |
 | `args`                  | Command-line arguments                                                                    |
-| `transport`             | `stdio` (default) or `socket`                                                             |
+| `transport`             | `stdio` (default) or `socket`; Claude Code accepts `socket` but runs every server over stdio |
 | `env`                   | Environment variables for the server process                                              |
 | `initializationOptions` | Options passed during initialization                                                      |
 | `settings`              | Settings via `workspace/didChangeConfiguration`                                           |
 | `diagnostics`           | `false` to keep code navigation but suppress automatic diagnostic injection after edits   |
 | `startupTimeout`        | Max ms to wait for server startup                                                         |
 | `maxRestarts`           | Maximum restart attempts before giving up                                                 |
+| `workspaceFolder`       | Workspace folder path for the server                                                      |
+| `shutdownTimeout`       | Ms to wait for graceful shutdown before the process is terminated                         |
+| `requestTimeout`        | Ms to wait for a request answer; defaults to `60000`. Requires v2.1.288+                  |
+| `restartOnCrash`        | Defaults to `true`; `false` leaves a crashed server stopped                               |
+
+`command` and `extensionToLanguage` are required; an unknown key in an `lspServers` config fails validation (source: plugin-ref.md).
 
 Available official LSP plugins: `pyright-lsp` (Python/Pyright), `typescript-lsp` (TypeScript LS), `rust-analyzer-lsp` (Rust).
 
@@ -152,11 +176,11 @@ When you install a plugin, you choose a scope (source: plugin-ref.md):
 | `user`    | `~/.claude/settings.json`       | Personal plugins across all projects (default)            |
 | `project` | `.claude/settings.json`         | Team plugins shared via version control                   |
 | `local`   | `.claude/settings.local.json`   | Project-specific plugins, gitignored                      |
-| `managed` | Managed policy settings         | Org-wide plugins (read-only, admin-controlled update only) |
+| `managed` | Managed policy settings         | Org-wide plugins; `claude plugin update` accepts `managed`, but it is the one scope you can update but not install to (source: plugin-cli-reference.md) |
 
 ## Skills-Directory Plugins
 
-Any folder under a skills directory that contains a `.claude-plugin/plugin.json` manifest is loaded as a plugin named `<name>@skills-dir` on the next session, with no marketplace and no install step. Scaffold one with `claude plugin init` (source: plugin-ref.md).
+Any folder under a skills directory that contains a `.claude-plugin/plugin.json` manifest is loaded as a plugin named `<name>@skills-dir` on the next session, with no marketplace and no install step, unless an administrator has blocked skills-directory plugins via managed settings. Scaffold one with `claude plugin init` (source: claude-create-plugin-doc.md, plugin-cli-reference.md).
 
 A skills directory tree can contain three distinct things:
 
@@ -166,36 +190,47 @@ A skills directory tree can contain three distinct things:
 | `<skills-dir>/foo/.claude-plugin/plugin.json` | A plugin `foo@skills-dir` |
 | `<plugin>/skills/bar/SKILL.md` | A skill `bar` packaged inside a plugin |
 
-Project-scope skills-directory plugins (`<cwd>/.claude/skills/`) load only after the workspace trust dialog and have restrictions: MCP servers need per-server approval, LSP servers require workspace trust, and background monitors do not load. Personal-scope plugins (`~/.claude/skills/`) have none of these restrictions.
+Project-scope skills-directory plugins (`<cwd>/.claude/skills/`) load only after the workspace trust dialog and have restrictions: MCP servers need per-server approval, LSP servers require workspace trust, and background monitors do not load. Personal-scope plugins (`~/.claude/skills/`) have none of these restrictions. This restriction detail was sourced to the old plugin reference and is not in the current mirrors; verify against the plugin loading page.
 
 ## Plugin Caching and File Resolution
 
-Marketplace plugins are copied to the plugin cache (`~/.claude/plugins/cache`) rather than used in-place. Each installed version is a separate directory. Previous version directories are kept for 7 days after update/uninstall (grace period for concurrent sessions), then cleaned up automatically. Glob and Grep tools skip orphaned version directories (source: plugin-ref.md).
-
-Installed plugins cannot reference files outside their directory (`../shared-utils` paths fail). Within a marketplace, symlinks within the plugin's own directory are preserved as relative symlinks; symlinks to sibling plugins in the same marketplace are dereferenced (target content copied); symlinks outside the marketplace are skipped for security.
+Marketplace plugins are copied to a plugin cache rather than used in-place, and each version has its own cache directory, so `${CLAUDE_PLUGIN_ROOT}` changes on update and state must not be written there (source: plugin-components.md). The cache path, the 7-day retention of previous version directories, and the symlink-dereferencing rules were stated in the old plugin reference; they now live on the plugin loading page, which is not mirrored, so treat them as unverified. Component paths must resolve inside the plugin root: a path that escapes it (`..`) does not load and `claude plugin validate` reports `Path contains ".." which could be a path traversal attempt` (source: plugin-ref.md). For the `command` plugin source, in `link` mode a top-level symlink that points outside the printed directory fails the install (source: plugin-marketplace-reference.md).
 
 ## CLI Commands Reference
 
 ```
 claude plugin init <name> [--with skills,agents,hooks,mcp,lsp,output-style,channel] [-f]
-claude plugin install <plugin> [-s user|project|local]
-claude plugin uninstall <plugin> [-s scope] [--keep-data] [--prune]
-claude plugin prune [-s scope] [--dry-run]
+claude plugin install <plugin> [-s user|project|local] [--config key=value] [--marketplace <source>] [-y] [--json]
+claude plugin uninstall <plugin> [-s scope] [--keep-data] [--prune] [-y]
+claude plugin prune [-s scope] [--dry-run] [-y]
 claude plugin enable <plugin> [-s scope]
-claude plugin disable <plugin> [-s scope]
-claude plugin update <plugin> [-s scope] [--all]
-claude plugin list [-s scope] [--json]
+claude plugin disable [plugin] [-a] [-s scope]
+claude plugin update <plugin> [-s user|project|local|managed] [-y]
+claude plugin list [--json] [--available]
 claude plugin details <plugin>
-claude plugin tag <plugin> <tag>
-claude plugin validate <plugin> [--strict]
+claude plugin configure <plugin@marketplace> [--values-stdin] [--json]
+claude plugin restore-set-aside <plugin@marketplace> [--discard]
+claude plugin tag [path] [--push] [--dry-run]
+claude plugin validate <path> [--strict] [--json]
+claude plugin eval [target]        # also: eval init
+claude plugin test [directory]     # mods only
+claude plugin marketplace add|list|remove|update
 ```
 
-Key behaviors (source: plugin-ref.md):
+(source: plugin-cli-reference.md; `claude plugins` is an alias for `claude plugin`)
+
+Key behaviors (source: plugin-cli-reference.md):
+- Exit codes: `0` success, `1` failure; `validate` adds `2` for an unexpected error. `--scope` takes `user`, `project`, `local`; `update` also takes `managed`.
 - `plugin init` scaffolds at `~/.claude/skills/<name>/` and loads as `<name>@skills-dir` automatically
-- `plugin uninstall` deletes the plugin's `${CLAUDE_PLUGIN_DATA}` directory by default; use `--keep-data` to preserve
-- `plugin prune` (alias `autoremove`) removes auto-installed dependencies no longer required by any installed plugin; requires v2.1.121+
-- `plugin disable` fails when another enabled plugin depends on the target; the error message includes a chained command to disable dependents first
-- `plugin validate --strict` treats unrecognized manifest fields as errors (useful in CI)
+- `plugin install` runs a command-source plugin's install command only after `Run this command now? [y/N]`; `-y` is ignored when Claude runs the command through its Bash tool, and without a TTY and without `-y`/`--accept-command` the install is refused with exit `1`. `--json` requires v2.1.268+, `--marketplace` requires v2.1.292+
+- `plugin uninstall` deletes the plugin's options, secrets and `${CLAUDE_PLUGIN_DATA}` directory when it leaves the last scope; `--keep-data` preserves the data directory
+- `plugin prune` (alias `autoremove`) removes auto-installed dependencies no longer required by any installed plugin and never removes a plugin you installed yourself. The earlier "requires v2.1.121+" figure is not in the current mirror
+- `plugin enable` / `disable` auto-detect scope in the order local, project, user; disabling fails when another enabled plugin depends on the target. Already-in-state returns exit `1`
+- `plugin details` prints a component inventory and projected always-on token cost per plugin
+- `plugin tag` creates an annotated tag `<name>--v<version>` after checking that `plugin.json` and the marketplace entry agree on version
+- `plugin validate --strict` treats warnings (unrecognized fields, missing metadata) as errors (useful in CI); it also checks MCP server entries from v2.1.281+ (source: plugin-ref.md, plugin-components.md)
+- `plugin eval` runs a plugin's eval cases in isolated sessions, by default also without the plugin as a baseline; requires v2.1.269+ (source: plugin-cli-reference.md)
+- Session-only loading: `--plugin-dir` takes a directory, `.zip` archive or folder of plugins (folder requires v2.1.265+) (source: claude-create-plugin-doc.md); `--plugin-url` fetches a `.zip`; `CLAUDE_CODE_PLUGIN_DIRS` loads plugins without a flag. They appear as `<name>@inline` and an administrator can block them with `disableSideloadFlags`
 
 ## Distribution
 
@@ -207,19 +242,13 @@ Key behaviors (source: plugin-ref.md):
 
 ### Installation Sources
 
-- Relative file path
-- GitHub repository (e.g., `owner/repo`)
-- Git URL with optional subdirectory
-- npm package
+A marketplace entry's `source` is a relative path or one of: `github` (`repo`, `ref`, `sha`), `url` (any git URL), `git-subdir` (one subdirectory via sparse checkout), `npm` (package or tarball, unpacked without running install scripts), `archive` (zip over HTTPS with `sha256`), or `command` (a directory printed by a command Claude Code runs on the user's machine) (source: plugin-marketplace-reference.md). `ref` is a branch or tag; `sha` is a full 40-character commit SHA and wins when both are set (source: plugin-marketplace-reference.md). A `strict` entry field (default `true`) decides whether the entry's component fields (`commands`, `agents`, `skills`, `hooks`, `outputStyles`, `themes`) are appended to the plugin's own `plugin.json`; with `strict: false` and any of them declared alongside a `plugin.json`, the plugin fails to load with `conflicting manifests` (source: plugin-marketplace-reference.md, plugin-ref.md). Names such as `claude-plugins-official`, `claude-community` and `anthropic-marketplace` are reserved and cannot be used for your own marketplace (source: plugin-marketplace-reference.md).
 
-### Community Marketplace
+### Anthropic Marketplaces and Directory
 
-Anthropic maintains two public marketplaces (source: claude-create-plugin-doc.md):
+Anthropic runs official (`claude-plugins-official`), community (`claude-community`) and demo marketplaces, and "official marketplace" submission has been replaced by "Submit to Anthropic's directory" (paid claude.ai plan, developer portal) (source: analysis-claude-create-plugin-doc.md). After review, a submitted plugin can be added on claude.ai and in Cowork and reaches Claude Code through the person's account (source: claude-create-plugin-doc.md). Run `claude plugin validate` locally before submitting. The directory reads `icon`, `documentationUrl`, `supportUrl`, `privacyPolicyUrl` and `termsOfServiceUrl` from `plugin.json` (source: plugin-ref.md). Anthropic's `plugin-dev` plugin in `claude-plugins-official` adds skills and agents for authoring components (source: claude-create-plugin-doc.md).
 
-- **`claude-plugins-official`** — a curated set maintained by Anthropic, available automatically in every Claude Code installation. Curated at Anthropic's discretion; there is no application process, and the submission form does not add plugins here.
-- **`claude-community`** — the public community marketplace where third-party submissions land after review. Users add it with `/plugin marketplace add anthropics/claude-plugins-community` and install from it as `@claude-community`.
-
-Submit for community-marketplace review via the in-app forms at `claude.ai/settings/plugins/submit` or `platform.claude.com/plugins/submit`. Run `claude plugin validate` locally before submitting — the review pipeline runs the same check plus automated safety screening. Approved plugins are pinned to a specific commit SHA in the `anthropics/claude-plugins-community` catalog; CI bumps the pin as you push new commits, and the public catalog syncs nightly, so there can be a delay between approval and the plugin appearing in `marketplace.json`.
+The earlier wiki text described `anthropics/claude-plugins-community`, the in-app submit forms at `claude.ai/settings/plugins/submit` and `platform.claude.com/plugins/submit`, SHA pinning and nightly catalog sync. Those details came from the pre-split create page and are not in the current mirrors; treat them as unverified.
 
 ## Environment Variables
 
@@ -227,8 +256,10 @@ Submit for community-marketplace review via the in-app forms at `claude.ai/setti
 | ----------------------- | ----------------------- | ----------------------------------------------------------------- |
 | `${CLAUDE_PLUGIN_ROOT}` | Plugin runtime          | Plugin installation directory (use for referencing bundled files) |
 | `${CLAUDE_PLUGIN_DATA}` | Plugin runtime          | Persistent data directory for plugin state                        |
-| `$CLAUDE_PROJECT_DIR`   | Hooks                   | Project root directory                                            |
-| `$CLAUDE_ENV_FILE`      | SessionStart hooks only | Path to write `export` statements for persistent env vars         |
+| `${CLAUDE_PROJECT_DIR}` | Plugin runtime          | Project root; resolves in hook, MCP stdio and LSP configs         |
+| `CLAUDE_PLUGIN_OPTION_<KEY>` | Hook processes     | Each `userConfig` value, `<KEY>` uppercased                       |
+
+(source: plugin-ref.md) `${CLAUDE_PLUGIN_DATA}` resolves to `~/.claude/plugins/data/<id>/`, created on first reference and kept across updates. These variables are **not** present in the environment of commands Claude runs through the Bash tool; in skill, command and agent content write the `${...}` reference in the Markdown body and Claude Code substitutes it inline (source: plugin-ref.md). The old table also listed `$CLAUDE_ENV_FILE` (SessionStart hooks); it is not in the plugin mirrors now — see [[claude-code-hooks]]. Monitor commands get substitution but no exported variables. In shell-form hooks and monitor commands, wrap the variable in double quotes; exec form with `args` needs no quoting (source: plugin-ref.md).
 
 ## Plugin Security Constraints
 
@@ -236,11 +267,14 @@ Agents bundled in plugins operate in a restricted security context:
 
 | Frontmatter Field | Behavior in Plugin Context |
 | ----------------- | -------------------------- |
-| `hooks`           | **Silently ignored**       |
-| `mcpServers`      | **Silently ignored**       |
-| `permissionMode`  | **Silently ignored**       |
+| `hooks`           | **Ignored**                |
+| `mcpServers`      | **Ignored**                |
+| `permissionMode`  | **Ignored**                |
+| `initialPrompt`   | **Ignored** (new in the current docs) |
 
-These restrictions prevent published plugins from escalating privileges. **Workaround**: Copy the agent file to `.claude/agents/` or `~/.claude/agents/` to use these fields outside the plugin sandbox.
+Supported plugin-agent fields are `name`, `description`, `model`, `effort`, `maxTurns`, `autoCompactWindow`, `tools`, `disallowedTools`, `skills`, `memory`, `background`, `omitClaudeMd`, `isolation` (only `"worktree"`), `color`, and the `cacheTtl` key of `experimental`. An agent file cannot add hooks or MCP servers on its own; declare them as plugin hooks and MCP servers instead. Frontmatter that does not parse still loads the agent with every field ignored, named after the file (source: plugin-components.md).
+
+These restrictions prevent published plugins from escalating privileges. **Workaround**: Copy the agent file to `.claude/agents/` or `~/.claude/agents/` to use these fields outside the plugin sandbox; the plugin mirrors now advise declaring hooks and MCP servers at plugin level instead (source: plugin-components.md).
 
 ## Development Workflow
 
@@ -249,22 +283,23 @@ These restrictions prevent published plugins from escalating privileges. **Worka
 1. Create plugin structure with manifest
 2. Test locally: `claude --plugin-dir ./my-plugin`
 3. Reload without restarting: `/reload-plugins`
-4. Use `--plugin-dir` multiple times for multi-plugin testing
+4. Use `--plugin-dir` multiple times for multi-plugin testing; `--plugin-dir` at a marketplace root loads nothing and shows no error, point it at the plugin root (source: claude-create-plugin-doc.md)
+5. A plugin in `~/.claude/skills/` (via `claude plugin init`) loads every session without the flag
 
 ### Override Behavior
 
-A local plugin (loaded via `--plugin-dir`) overrides a marketplace plugin with the same name — except for managed force-enabled plugins set by organization admins.
+A session-only plugin (loaded via `--plugin-dir` or `--plugin-url`) overrides an installed plugin with the same name for that session. The installed copy loads instead if the session-only copy was disabled with `claude plugin disable <name>@inline`, or if managed settings lock that plugin name (source: plugin-cli-reference.md).
 
 ### Debugging
 
 - Check plugin structure matches the expected layout
 - Test components individually (skills, hooks, agents)
 - Verify namespace doesn't conflict with other installed plugins
-- Check `/plugins` output to see loaded plugin list
+- Run `claude plugin validate ./my-plugin` (add `--strict` in CI) and check the `/plugin` **Errors** tab and `claude plugin list` for load errors (source: plugin-ref.md, claude-create-plugin-doc.md)
 
 ## Key Practices
 
-- Use semantic versioning for releases
+- Use semantic versioning for releases (not enforced: `version` is not checked against semver)
 - Include README.md with installation and usage instructions
 - Test with other plugins to ensure no namespace conflicts
 - Use skills directory (not commands) for new capabilities

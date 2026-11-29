@@ -1,8 +1,14 @@
 # Human-Agent Collaboration
 
 **Summary**: Covers Fluid Collaboration (FC) — the research-backed concept of dynamic, role-flexible human-agent coordination with minimal explicit communication — and its implications for AI agent system design. Introduces the Cooperative Cuisine research environment and the Dynamic Mentalizing model.
-**Sources**: fluid-human-agent-collaboration-pmc.md
-**Last updated**: 2026-05-01
+**Sources**: fluid-human-agent-collaboration-pmc.md, state-of-practice-2026-10.md
+**Last updated**: 2026-11-29
+
+---
+
+**Currency**: The October 2026 currency check rates the source Current: a peer-reviewed 2025 paper (Frontiers in Robotics and AI) that makes no claims about MCP, A2A, tool calling or any versioned product. The PMC page served a reCAPTCHA check on 2026-10-11, so the body was not compared against the original. (source: fluid-human-agent-collaboration-pmc.md)
+
+For the software-engineering side of human-agent collaboration (where a human reviews, and reading the code), see [[rpi-workflow]]. (source: state-of-practice-2026-10.md)
 
 ---
 

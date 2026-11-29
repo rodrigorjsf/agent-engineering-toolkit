@@ -1,19 +1,19 @@
 # Validation Routing — Cursor IDE Plugin
 
-**Summary**: Routing guide for validators checking Cursor IDE plugin artifacts (`cursor-initializer`). Lists primary sources, forbidden sources, convention entry points, and direct read paths.
-**Sources**: docs/compliance/normative-source-matrix.md
-**Last updated**: 2026-05-02
+**Summary**: Routing guide for validators checking Cursor IDE plugin artifacts (`cursor-initializer`, `cursor-customizer`). Lists primary sources, forbidden sources, convention entry points, and direct read paths.
+**Sources**: normative-source-matrix.md
+**Last updated**: 2026-11-29
 
 ---
 
-> **Derived view** — Derived from `cursor-plugin-bundle` in the normative source matrix (`docs/compliance/normative-source-matrix.md:274-281`). See [[compliance-routing]] for the full routing table.
+> **Derived view** — Derived from `cursor-plugin-bundle` in the normative source matrix (`docs/compliance/normative-source-matrix.md`, section `### cursor-plugin-bundle`). See [[compliance-routing]] for the full routing table.
 
 ---
 
 ## Scope Identifier
 
 **Named bundle**: `cursor-plugin-bundle`
-**Distribution**: `plugins/cursor-initializer/`
+**Distribution**: `plugins/cursor-initializer/` and `plugins/cursor-customizer/` — the matrix applies `cursor-plugin-bundle` to both scopes (source: normative-source-matrix.md). The entry points below use `cursor-initializer` paths; `cursor-customizer` has the same `skills/` and `agents/` layout plus its own `CONVENTIONS.md`.
 
 ---
 
@@ -40,10 +40,17 @@
 
 ### Project Rules & Instructions
 
-- `.claude/rules/cursor-plugin-skills.md` — Cursor plugin skill conventions
-- `.claude/rules/reference-files.md` — reference file line limits and structure
-- `.github/instructions/skill-files.instructions.md` — SKILL.md review criteria
-- `.github/instructions/agent-definitions.instructions.md` — agent definition review criteria (Cursor section)
+The matrix lists these project sources for `cursor-plugin-bundle` (source: normative-source-matrix.md):
+
+- `.claude/rules/cursor-plugin-skills.md` (`rule:cursor-plugin-skills`) — Cursor plugin skill conventions
+- `.claude/rules/cursor-agent-files.md` (`rule:cursor-agent-files`) — Cursor agent definition constraints
+- `.claude/rules/reference-files.md` (`rule:reference-files`) — reference file line limits and structure
+- `.claude/rules/readme-files.md` (`rule:readme-files`) — README conventions
+- `.github/instructions/skill-files.instructions.md` (`instr:skill-files`) — SKILL.md review criteria
+- `.github/instructions/agent-definitions.instructions.md` (`instr:agent-definitions`) — agent definition review criteria (Cursor section)
+- `.github/instructions/reference-files.instructions.md` (`instr:reference-files`)
+- `.github/instructions/template-files.instructions.md` (`instr:template-files`)
+- `.github/instructions/plugin-config.instructions.md` (`instr:plugin-config`)
 
 ---
 

@@ -1,5 +1,7 @@
 # Rules
 
+> Source: https://cursor.com/docs/rules — mirrored 2026-11-11 (previous capture 2026-10-11).
+
 Rules provide system-level instructions to Agent. They bundle prompts, scripts, and more together, making it easy to manage and share workflows across your team.
 
 Cursor supports four types of rules:
@@ -29,7 +31,7 @@ When applied, rule contents are included at the start of the model context. This
 
 ## Project rules
 
-Project rules live in `.cursor/rules` as markdown files and are version-controlled. They are scoped using path patterns, invoked manually, or included based on relevance.
+Project rules live in `.cursor/rules` as `.mdc` files and are version-controlled. They are scoped using path patterns, invoked manually, or included based on relevance.
 
 Use project rules to:
 
@@ -39,14 +41,14 @@ Use project rules to:
 
 ### Rule file structure
 
-Each rule is a markdown file that you can name anything you want. Cursor supports `.md` and `.mdc` extensions. Use `.mdc` files with frontmatter to specify `description` and `globs` for more control over when rules are applied.
+Each rule is an `.mdc` file that you can name anything you want. Project rules must use the `.mdc` extension. A plain `.md` file in `.cursor/rules` is ignored by the rules system because it has no frontmatter to specify `description`, `globs`, and `alwaysApply`. If you prefer plain markdown, use [AGENTS.md](https://cursor.com/docs/rules.md#agentsmd) instead.
 
 ```bash
 .cursor/rules/
-  react-patterns.mdc       # Rule with frontmatter (description, globs)
-  api-guidelines.md        # Simple markdown rule
+  react-patterns.mdc       # Recognized as a project rule
+  api-guidelines.md        # Ignored (wrong extension)
   frontend/                # Organize rules in folders
-    components.md
+    components.mdc
 ```
 
 ### Rule anatomy
@@ -105,8 +107,8 @@ alwaysApply: false
   to internal functions
 - Return structured error objects with a `code` and `message` field,
   never throw raw strings
-- Add a `@service-template.ts` reference file when creating a new
-  service for the standard boilerplate
+- Read `@service-template.ts` for the standard boilerplate before
+  creating a new service
 ```
 
 ```md title="Manual — only via @-mention"
@@ -118,10 +120,13 @@ alwaysApply: false
   so it can be fully reversed
 - Never alter a column type in-place. Add a new column, backfill,
   then drop the old one in a separate migration
-- Reference the template for the expected file structure
-
-@migration-template.sql
+- Read `@migration-template.sql` for the expected file structure
+  before writing a migration
 ```
+
+### Referencing files from a rule
+
+Rule content reaches Agent as written. A file mention like `@migration-template.sql` tells Agent where to look, and Agent reads the file with its tools when it needs the content. The file's contents are not inlined into the prompt, and this is the same in the editor, the CLI, and Cloud Agents. Put anything that must always be in context directly in the rule body.
 
 ### Glob pattern examples
 
@@ -143,7 +148,7 @@ Use `globs` to scope a rule to specific files or directories. Separate multiple 
 There are two ways to create rules:
 
 - **`/create-rule` in chat**: Type `/create-rule` in Agent and describe what you want. Agent generates the rule file with proper frontmatter and saves it to `.cursor/rules`.
-- **From settings**: Open `Cursor Settings > Rules, Commands` and click `+ Add Rule`. This creates a new rule file in `.cursor/rules`. From settings you can see all rules and their status.
+- **From Customize**: Open **Customize** in the sidebar, go to **Rules**, and click **Add Rule**. This creates a new rule file in `.cursor/rules`. From Customize you can see all rules and their status.
 
 ## Best practices
 
@@ -154,7 +159,7 @@ Good rules are focused, actionable, and scoped.
 - Provide concrete examples or referenced files
 - Avoid vague guidance. Write rules like clear internal docs
 - Reuse rules when repeating prompts in chat
-- Reference files instead of copying their contents—this keeps rules short and prevents them from becoming stale as code changes
+- Reference files instead of copying their contents. This keeps rules short and prevents them from becoming stale as code changes. Agent reads a referenced file when it needs it, so tell it what to look for there
 
 ### What to avoid in rules
 
@@ -206,23 +211,19 @@ In API directory:
 
 This rule provides a template for Express services:
 
-Use this template when creating Express service:
+When creating an Express service, read `@express-service-template.ts` and follow its structure:
 
 - Follow RESTful principles
 - Include error handling middleware
 - Set up proper logging
 
-@express-service-template.ts
-
 This rule defines React component structure:
 
-React components should follow this layout:
+React components should follow the layout in `@component-template.tsx`:
 
 - Props interface at top
 - Component as named export
 - Styles at bottom
-
-@component-template.tsx
 
 ### Automating development workflows and documentation generation
 
@@ -296,7 +297,7 @@ Once team rules are created, they automatically apply to all team members and ar
 ### Activation and enforcement
 
 - **Enable this rule immediately**: When checked, the rule is active as soon as you create it. When unchecked, the rule is saved as a draft and does not apply until you enable it later.
-- **Enforce this rule**: When enabled, the rule is required for all team members and cannot be disabled in their Cursor settings. When not enforced, team members can toggle the rule off in `Cursor Settings → Rules` under the Team Rules section.
+- **Enforce this rule**: When enabled, the rule is required for all team members and cannot be disabled in Customize. When not enforced, team members can toggle the rule off under **Team Rules** in Customize.
 
 By default, non‑enforced Team Rules can be disabled by users. Use Enforce this rule to prevent that.
 
@@ -309,20 +310,9 @@ By default, non‑enforced Team Rules can be disabled by users. Use Enforce this
 
 Some teams use enforced rules as part of internal compliance workflows. While this is supported, AI guidance should not be your only security control.
 
-## Importing Rules
+## Importing rules from a repository
 
-You can import rules from external sources to reuse existing configurations or bring in rules from other tools.
-
-### Remote rules (via GitHub)
-
-Import rules directly from any GitHub repository you have access to—public or private.
-
-1. Open **Cursor Settings → Rules, Commands**
-2. Click `+ Add Rule` next to `Project Rules`, then select Remote Rule (Github)
-3. Paste the GitHub repository URL containing the rules. Cursor will scan for all `.mdc` files in the repo.
-4. Cursor will pull and sync the rule(s) into your project
-
-Rules will be placed in `.cursor/rules/imported/<repoName>`. Rules will also keep their relative paths, so `dir/rule.mdc` will be imported as `.cursor/rule/imported/<repoName>/dir/rule.mdc`.
+Rules aren't imported on their own. To bring rules in from a GitHub repository, package them in a [plugin](https://cursor.com/docs/plugins.md) and publish that plugin through a marketplace: import the repository in **Customize** with **From GitHub Repository** (the repository needs a `.cursor-plugin/marketplace.json`), or add it as a [team marketplace](https://cursor.com/docs/plugins.md#add-a-team-marketplace), then [install the plugin](https://cursor.com/docs/plugins.md#installing-plugins). The rules arrive with the plugin and appear in Customize alongside your other rules.
 
 ## AGENTS.md
 
@@ -370,7 +360,7 @@ Instructions from nested `AGENTS.md` files are combined with parent directories,
 
 ## User Rules
 
-User Rules are global preferences defined in **Cursor Settings → Rules** that apply across all projects. They are used by Agent (Chat) and are perfect for setting preferred communication style or coding conventions:
+User Rules are global preferences defined in **Customize → Rules** that apply across all projects. They are used by Agent (Chat) and are perfect for setting preferred communication style or coding conventions:
 
 ```md
 Please reply in a concise style. Avoid unnecessary repetition or filler language.
@@ -384,7 +374,7 @@ Check the rule type. For `Apply Intelligently`, ensure a description is defined.
 
 ### Can rules reference other rules or files?
 
-Yes. Use `@filename.ts` to include files in your rule's context. You can also @mention rules in chat to apply them manually.
+Yes. Mention a file by path, for example `@service-template.ts`, and Agent reads it with its tools when the rule applies and it needs the content. The file is not inlined into the prompt, so if something must always be in context, paste it into the rule body. See [Referencing files from a rule](https://cursor.com/docs/rules.md#referencing-files-from-a-rule). You can also @mention rules in chat to apply them manually.
 
 ### Can I create a rule from chat?
 
@@ -394,7 +384,6 @@ Yes, you can ask the agent to create a new rule for you.
 
 No. Rules do not impact Cursor Tab or other AI features.
 
-### Do User Rules apply to Inline Edit (Cmd/Ctrl+K)?
+## Related
 
-No. User Rules are not applied to Inline Edit (Cmd/Ctrl+K). They are only
-used by Agent (Chat).
+- [Rules help](https://cursor.com/help/customization/rules.md)

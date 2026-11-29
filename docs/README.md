@@ -1,80 +1,114 @@
 # Documentation Index
 
-Navigation guide for LLM agents and developers. Documents are organized by scope to minimize context waste — load only the scope relevant to your task.
+The raw source layer for this toolkit: vendor documentation mirrors, saved articles and papers, our own research syntheses, and the project's ADRs and compliance protocol. The curated agent-facing surface is `wiki/knowledge/`; read this tree when the wiki lacks coverage.
 
-## Directory Structure
+> **Last refresh: 2026-11-29.** The corpus was synced with the 2026-10-11 currency audit of `ai-study-library/ai/docs/`. Each mirror's date is in its `Source:` line. The `code.claude.com` pages were re-fetched on 2026-11-29 and the Cursor pages on 2026-11-11. The `platform.claude.com`, agentskills.io and MCP pages are from 2026-10-11. `html-structure/` was not re-checked against its source. Start with [analysis/state-of-practice-2026-11.md](analysis/state-of-practice-2026-11.md) to see what still holds.
 
-| Directory | Scope | Contents | When to Load |
-|-----------|-------|----------|-------------|
-| `claude-code/` | Claude Code | Hooks, memory, plugins, skills, subagents, prompting | Working on Claude Code artifacts |
-| `cursor/` | Cursor IDE | Rules, hooks, MCP, plugins, skills, subagents, tools | Working on Cursor artifacts |
-| `general-llm/` | Any LLM/agent | AGENTS.md guide, research, prompt engineering, context optimization | Research, cross-tool decisions |
-| `shared/` | Cross-tool | Agent Skills open standard, skill authoring best practices | Building portable skills |
-| `analysis/` | Project-internal | Deep extraction analysis of each source document | Understanding source doc implications |
-| `plans/` | Project-internal | Dated design documents for this project | Planning new features |
+## How to tell what you are reading
+
+Each audited file says what it is in a block directly under its title ([ADR-0018](adr/0018-docs-snapshots-carry-currency-blocks.md)):
+
+| Block | Kind of file | What was done |
+|---|---|---|
+| `> Source: <url> — mirrored <date>` | **Vendor mirror** | The body is the upstream page, verbatim. |
+| `> **Revision <date>:**` | **Our synthesis** | Corrected inline as `~~old~~ → new [source]`. |
+| `> **Currency check (<date>):** <verdict>` | **Third-party snapshot**, or an **analysis** of one | The body is untouched. The verdict is `Current`, `Partially outdated`, `Superseded`, `Obsolete` or `could not verify`, followed by what changed. |
+
+A snapshot whose verdict reaches `Superseded` or `Obsolete` is deleted; git history keeps it. Read the block of a `Partially outdated` file before relying on it.
+
+## Start here
+
+| If you want to… | Read |
+|---|---|
+| Know which advice still holds for context files and agent artifacts | [analysis/state-of-practice-2026-11.md](analysis/state-of-practice-2026-11.md), then the October audit [analysis/state-of-practice-2026-10.md](analysis/state-of-practice-2026-10.md) |
+| Write or trim a `CLAUDE.md` / `AGENTS.md` | `claude-code/memory/how-claude-remembers-a-project.md`, `general-llm/a-guide-to-agents.md`, `general-llm/Evaluating-AGENTS-paper.md` |
+| Author a skill | `shared/skill-authoring-best-practices.md`, `shared/skills-standard/`, then `claude-code/skills/` or `cursor/skills/` |
+| Author a subagent, hook or plugin | `claude-code/subagents/`, `claude-code/hooks/`, `claude-code/plugins/`; for Cursor, `cursor/README.md` |
+| Know why a project convention exists | `adr/` |
+
+## Directory structure
+
+| Directory | Kind | Contents |
+|---|---|---|
+| `claude-code/` | Vendor mirror | Memory, skills, subagents, hooks, plugins (create + manifest reference), MCP, agent teams, dynamic workflows, goals, commands, tools, env vars, worktrees, monorepos, prompting |
+| `claude/` | Vendor mirror | Anthropic's long-running-harness article |
+| `cursor/` | Vendor mirror | Rules, hooks, MCP, plugins, skills, subagents, tools, CLI, SDK, Bugbot, pricing. See [`cursor/README.md`](cursor/README.md) |
+| `shared/` | Vendor mirror | Agent Skills open standard (agentskills.io), skill authoring best practices |
+| `structured-outputs/` | Vendor mirror | Structured outputs, strict tool use, defining tools, consistency |
+| `tool-calling/` | Mirror + snapshots | Programmatic tool calling, tool search |
+| `mcp/` | Mirror + snapshots | MCP specification (revision 2026-07-28), SDK and server READMEs, MCP vs A2A |
+| `agent-protocols/` | Snapshots | A2A, agent communication protocols |
+| `general-llm/` | Our syntheses | AGENTS.md guide, context engineering research, prompt engineering guide, the ETH AGENTS.md paper (v3) |
+| `context-engineering/` | Snapshots | Context rot, progressive disclosure, 1M-token windows |
+| `harness-engineering/` | Snapshots | Harness engineering articles |
+| `agentic-engineering/` | Snapshots | Research-Plan-Implement, agent harness construction, the Claude cookbook |
+| `spec-driven-development/` | Snapshots | Spec-driven development and its critique |
+| `long-context-research/` | Snapshots | The lost-in-the-middle papers |
+| `html-structure/` | Snapshot | HTML as an agent output format |
+| `analysis/` | Analysis | The two state-of-practice summaries, plus one deep-extraction file per source document |
+| `adr/` | Project | Architecture decision records |
+| `compliance/` | Project | Artifact audit manifest, normative source matrix, validator protocol, dated audit reports |
+| `agents/` | Project | Agent-skill configuration (issue tracker, triage labels, domain) and language references |
+| `plans/` | Project | Dated design documents |
 
 ## Claude Code (`claude-code/`)
 
 | File | Description |
-|------|-------------|
-| `claude-prompting-best-practices.md` | Official Anthropic prompting best practices for Claude models |
-| `hooks/automate-workflow-with-hooks.md` | Setting up Claude Code hooks for workflow automation |
-| `hooks/claude-hook-reference-doc.md` | Technical reference: 14 event types, JSON schemas, handlers |
-| `memory/how-claude-remembers-a-project.md` | CLAUDE.md load order, `@import`, `claudeMdExcludes`, memory system |
-| `plugins/claude-create-plugin-doc.md` | Creating Claude Code plugins: manifest, skills, agents, hooks bundling |
-| `skills/extend-claude-with-skills.md` | Tutorial: creating skills with SKILL.md, invocation, `$CLAUDE_SKILL_DIR` |
-| `skills/research-claude-code-skills-format.md` | Research comparing skills/plugins format across tools (Claude-focused) |
-| `subagents/creating-custom-subagents.md` | Creating specialized subagents: YAML frontmatter, tool restrictions |
-| `subagents/claude-orchestrate-of-claude-code-sessions.md` | Orchestrating multiple Claude Code sessions via subagents |
-
-## Cursor IDE (`cursor/`)
-
-See [`cursor/README.md`](cursor/README.md) for detailed navigation of Cursor-specific documentation.
-
-Covers: rules (4 types), hooks (JSON stdio), MCP integration, plugins (marketplace), skills (Agent Skills standard), subagents, and tools (terminal, browser, search, worktrees).
+|---|---|
+| `memory/how-claude-remembers-a-project.md` | `CLAUDE.md` load order, imports, `.claude/rules/`, `CLAUDE.local.md`, native `AGENTS.md`, auto memory |
+| `skills/extend-claude-with-skills.md` | Creating skills: `SKILL.md`, frontmatter, invocation, listing budget |
+| `skills/research-claude-code-skills-format.md` | Our research comparing skill and plugin formats across tools (partially outdated) |
+| `subagents/creating-custom-subagents.md` | Subagent definitions: frontmatter, tools, model, effort, nesting |
+| `subagents/claude-orchestrate-of-claude-code-sessions.md` | Agent teams (same upstream page as `agent-teams/agent-teams.md`) |
+| `hooks/automate-workflow-with-hooks.md` | Guide to setting up hooks |
+| `hooks/claude-hook-reference-doc.md` | Reference: lifecycle events, handler types, JSON schemas |
+| `plugins/claude-create-plugin-doc.md` | Creating plugins (mirrors the successor page `plugins/create`) |
+| `plugins/plugin-ref.md` | Plugin manifest reference (`plugin.json` fields, paths, `userConfig`) |
+| `plugins/plugin-components.md` | Adding skills, agents, hooks, MCP/LSP servers, monitors and themes to a plugin |
+| `plugins/plugin-cli-reference.md` | `claude plugin` commands and install scopes |
+| `plugins/plugin-marketplace-reference.md` | `marketplace.json` schema |
+| `mcp/claude-code-with-mcp.md` | Connecting MCP servers |
+| `dynamic-workflows/dynamic-workflows.md` | Orchestrating subagents at scale with workflow scripts |
+| `goals.md` | `/goal` completion conditions |
+| `commands/claude-code-commands.md` | Built-in commands and bundled skills |
+| `tools-ref.md` | Tools Claude Code can use, with permission requirements |
+| `env-var-ref.md` | Environment variables |
+| `worktrees/parallel-sessions-worktrees.md` | Parallel sessions in git worktrees |
+| `monorepos-and-large-repos.md` | Monorepos: nested `CLAUDE.md`, sparse worktrees, per-package skills |
+| `claude-prompting-best-practices.md` | Anthropic's consolidated prompting guide for the current models |
 
 ## General LLM (`general-llm/`)
 
 | File | Description |
-|------|-------------|
-| `a-guide-to-agents.md` | Complete guide to AGENTS.md open standard — cross-agent compatibility, path-scoped rules |
-| `Evaluating-AGENTS-paper.md` | ETH Zurich study (Feb 2026): minimal files outperform comprehensive ones |
-| `Evaluating-AGENTS-paper.pdf` | Original PDF of the ETH Zurich paper |
-| `research-context-engineering-comprehensive.md` | **Hub file** — Executive summary, recommendations, myths/reality, confidence assessment, and full 55-citation list. Links to scoped child files |
-| `research-context-rot-and-management.md` | Context rot mechanisms, attention budget, lost-in-middle, poisoning, compression, RAG quality (Parts 1–8) |
-| `research-whitespace-and-formatting.md` | Whitespace tokenization, structural cues, formatting impact on output quality (Part 9) |
-| `research-multilingual-performance.md` | English vs other languages: token cost, reasoning routing, Portuguese/Romance language benchmarks (Parts 10–11) |
-| `research-agent-workflows-and-patterns.md` | Multi-agent orchestration, tool use patterns, memory systems, progressive disclosure implementation (Section 13) |
-| `prompt-engineering-guide.md` | 58+ prompt engineering techniques with benchmarks and token costs (2022–2026) |
-| `subagents/research-subagent-best-practices.md` | Cross-tool subagent design patterns and best practices |
+|---|---|
+| `a-guide-to-agents.md` | Guide to the AGENTS.md convention |
+| `Evaluating-AGENTS-paper.md` / `.pdf` | ETH Zurich study of repository context files, v3 (2026-09-29) |
+| `research-context-engineering-comprehensive.md` | **Hub file**: executive summary, recommendations, citations; links to the scoped files below |
+| `research-context-rot-and-management.md` | Context rot, attention budget, lost-in-the-middle, compression |
+| `research-whitespace-and-formatting.md` | Whitespace tokenization and formatting effects |
+| `research-multilingual-performance.md` | English vs other languages: token cost and benchmarks |
+| `research-agent-workflows-and-patterns.md` | Multi-agent orchestration, tool use, memory, progressive disclosure |
+| `prompt-engineering-guide.md` | Prompt engineering techniques with benchmarks |
+| `persuasion-principles.md` | Persuasion principles applied to LLM compliance |
+| `subagents/research-subagent-best-practices.md` | Cross-tool subagent design patterns |
 
-**Related documentation**: [skill-authoring-best-practices](shared/skill-authoring-best-practices.md) | [skills-standard](shared/skills-standard/README.md)
-
-## Shared Standards (`shared/`)
+## Shared standards (`shared/`)
 
 | File | Description |
-|------|-------------|
-| `skill-authoring-best-practices.md` | Best practices for skill creation applicable to any agent |
-| `skills-standard/README.md` | Agent Skills open standard overview (agentskills.io) |
-| `skills-standard/agentskills-what-are-skills.md` | Core concepts: structure, portability, why standard exists |
-| `skills-standard/agentskills-specification.md` | Complete file format, frontmatter, layout specification |
-| `skills-standard/agentskills-best-practices.md` | Naming, description, and authoring guidelines |
-| `skills-standard/agentskills-using-scripts.md` | Bundling and executing scripts in skills |
-| `skills-standard/agentskills-optimizing-descriptions.md` | Writing descriptions that trigger reliable invocation |
-| `skills-standard/agentskills-evaluating-skills.md` | Measuring and improving skill output quality |
+|---|---|
+| `skill-authoring-best-practices.md` | Anthropic's skill authoring guide |
+| `skills-standard/README.md` | Index of the Agent Skills open standard pages |
+| `skills-standard/agentskills-specification.md` | File format, frontmatter, layout |
+| `skills-standard/agentskills-best-practices.md` | Naming, description and authoring guidelines |
+| `skills-standard/agentskills-optimizing-descriptions.md` | Writing descriptions that trigger reliably |
+| `skills-standard/agentskills-evaluating-skills.md` | Measuring skill output quality |
+| `skills-standard/agentskills-using-scripts.md` | Bundling and running scripts |
+| `skills-standard/agentskills-what-are-skills.md` | Core concepts |
 
-## Analysis (`analysis/`)
+## Reading order by task
 
-16 deep extraction files — one per source document. Each contains actionable findings, quality ratings, and recommendations for this project. Metadata headers identify source document, analysis date, and scope.
-
-## Reading Order by Task
-
-**Setting up Claude Code**: `general-llm/a-guide-to-agents.md` → `claude-code/memory/` → `claude-code/hooks/`
-
-**Setting up Cursor**: `cursor/README.md` → `cursor/rules/` → `cursor/hooks/`
-
-**Creating skills (any tool)**: `shared/skill-authoring-best-practices.md` → `shared/skills-standard/` → tool-specific: `claude-code/skills/` or `cursor/skills/`
-
-**Understanding context optimization**: `general-llm/research-context-engineering-comprehensive.md` (hub + summary) → specific scope files (`research-context-rot-and-management.md`, `research-whitespace-and-formatting.md`, `research-multilingual-performance.md`, `research-agent-workflows-and-patterns.md`) → `general-llm/Evaluating-AGENTS-paper.md`
-
-**Prompt engineering deep dive**: `claude-code/claude-prompting-best-practices.md` (Claude-focused) or `general-llm/prompt-engineering-guide.md` (58+ techniques, tool-agnostic)
+- **Context files:** `analysis/state-of-practice-2026-11.md` → `claude-code/memory/` → `general-llm/Evaluating-AGENTS-paper.md`.
+- **Cursor setup:** `cursor/README.md` → `cursor/rules/` → `cursor/hooks/`.
+- **Skills, any tool:** `shared/skill-authoring-best-practices.md` → `shared/skills-standard/` → `claude-code/skills/` or `cursor/skills/`.
+- **Context optimization:** `general-llm/research-context-engineering-comprehensive.md`, then its scoped files. Read each one's `Revision` block first.
+- **Prompting:** `claude-code/claude-prompting-best-practices.md`.

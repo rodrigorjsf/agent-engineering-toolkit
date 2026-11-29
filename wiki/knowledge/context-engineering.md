@@ -1,8 +1,8 @@
 # Context Engineering
 
 **Summary**: The discipline of managing all context fed to an LLM — instructions, examples, retrieved data, tool outputs — to maximize signal density per token and minimize degradation from noise, staleness, and position effects.
-**Sources**: research-context-engineering-comprehensive.md, research-context-rot-and-management.md, a-guide-to-agents.md, research-whitespace-and-formatting.md, advanced-context-engineering-coding-agents-dev.md, agents-md-is-a-liability-paddo.md, context-engineering-commercial-agents-jeremy-daly.md, context-engineering-most-important-skill-dev.md, context-stops-being-scarce-paddo.md, million-token-context-window-syntackle.md, pi-context-zone-github.md, shedding-dead-context-ryan-spletzer.md, dynamic-workflows.md, monorepos-and-large-repos.md
-**Last updated**: 2026-06-04
+**Sources**: research-context-engineering-comprehensive.md, research-context-rot-and-management.md, a-guide-to-agents.md, research-whitespace-and-formatting.md, advanced-context-engineering-coding-agents-dev.md, agents-md-is-a-liability-paddo.md, context-engineering-commercial-agents-jeremy-daly.md, context-engineering-most-important-skill-dev.md, context-stops-being-scarce-paddo.md, million-token-context-window-syntackle.md, state-of-practice-2026-10.md, state-of-practice-2026-11.md, shedding-dead-context-ryan-spletzer.md, dynamic-workflows.md, monorepos-and-large-repos.md
+**Last updated**: 2026-11-29
 
 ---
 
@@ -14,10 +14,11 @@ Every token must earn its place. The test: "Would removing this cause the agent 
 
 ## The Token Budget
 
-- Frontier LLMs follow ~**150–200 instructions** with consistency; smaller models handle fewer (source: Humanlayer research)
+- Frontier LLMs were reported to follow ~**150–200 instructions** with consistency; smaller models handle fewer (source: Humanlayer research). The refresh could not verify this budget for 2026 models; the IFScale benchmark is the measured anchor (see Dead Context below) (source: a-guide-to-agents.md)
 - Adding instruction N interacts with all existing instructions via **n² pairwise attention relationships** — context growth is superlinear in cognitive load
 - Configuration files (CLAUDE.md, AGENTS.md) load on **every request** — bloat directly wastes budget
-- Target under 200 lines per config file (~2,000–4,000 tokens)
+- Target under 200 lines per config file (~2,000–4,000 tokens); Claude Code docs still say "target under 200 lines per CLAUDE.md file" (source: research-context-engineering-comprehensive.md)
+- Claude Code now reads `AGENTS.md` natively when no `CLAUDE.md` exists (v2.1.277+) (source: a-guide-to-agents.md)
 - Comprehensive prompt compression achieves 4–20× reduction; naive minification destroys the structure compression preserves
 - Practical threshold: reasoning quality degrades around **3,000 filler tokens** (Levy et al., ACL 2024)
 
@@ -31,7 +32,9 @@ Performance follows a U-shaped curve across the context window:
 | Middle   | 10–20% drop (Liu et al., TACL 2023) | Reference data, documents             |
 | End      | High (recency effect)               | Queries, final instructions           |
 
-Place long documents at the top and queries at the bottom — this exploits the primacy/recency effect and improves performance by ~30%.
+Place long documents at the top and queries at the bottom — this exploits the primacy/recency effect and improves performance by up to 30%. Anthropic's guidance puts long data at the top and the query last; nothing recommends the middle for reference data (source: research-context-engineering-comprehensive.md).
+
+The U-shape is not a fixed curve: it is strongest up to ~50% window fill and becomes a recency bias near the limit (source: million-token-context-window-syntackle.md). Liu et al. tested 2023 models, and the 10–20% figure was not re-verified on current models (source: research-context-rot-and-management.md).
 
 ## Four Strategies for Context Management
 
@@ -50,45 +53,33 @@ Place long documents at the top and queries at the bottom — this exploits the 
 | Single task needs deep exploration        | Subagents              |
 | Instructions compete with data for tokens | Progressive disclosure |
 
-## The Dumb Zone
+## The Dumb Zone (historical framework, superseded)
 
-Context utilization directly affects reasoning quality. Three empirically validated zones exist:
+An earlier framework split context utilization into Smart (0–40%), Warm (40–70%) and Dumb (70%+) zones, with the 40% line as the point to compact or restart. That percentage was calibrated on 200K windows. Every current Claude model has a 1M window, where 40% would be 400K tokens, and HumanLayer itself replaced the rule with a fixed ~100K-token warning (source: state-of-practice-2026-10.md, advanced-context-engineering-coding-agents-dev.md). The advice did not go away; it got stricter in absolute terms. See [[state-of-practice]].
 
-| Zone | Context Utilization | Model Behavior |
-|------|--------------------|-----------------| 
-| **Smart** | 0–40% | Full reasoning capability, reliable output |
-| **Warm** | 40–70% | Degraded attention, instructions start slipping |
-| **Dumb** | 70%+ | Attention dilution, trajectory poisoning, unreliable |
+The two mechanisms still stand: **attention dilution** (finite attention spread across more tokens leaves less per instruction) and **trajectory poisoning** (errors and irrelevant tokens from early turns bias future generations in the same session) (source: advanced-context-engineering-coding-agents-dev.md).
 
-The 40% threshold is validated across models. Even Opus 4.6, the most resilient model, shows measurable degradation above this point (source: pi-context-zone-github.md, advanced-context-engineering-coding-agents-dev.md).
-
-Two mechanisms explain dumb zone degradation: **attention dilution** (finite attention spread across more tokens leaves less per instruction) and **trajectory poisoning** (errors and irrelevant tokens from early turns bias future generations in the same session).
-
-The practical implication: **intentional compaction is mandatory**, not optional. When context reaches ~40%, compact or start fresh — do not push through. See [[rpi-workflow]] for phase-based compaction.
+"Intentional compaction is mandatory" is weakened: Claude Code auto-compacts native-1M models at about 967K tokens, and Anthropic dropped context resets from its long-running harness once Opus 4.5 removed "context anxiety". Hand-written handoff artifacts remain useful, not a survival requirement (source: advanced-context-engineering-coding-agents-dev.md). See [[rpi-workflow]] for phase-based compaction.
 
 ### Dead Context
 
-"Dead context" is instruction and tool overhead that consumes tokens before any work begins. A 200K context window can have 40%+ consumed by plugins, skills, and CLAUDE.md on load — before a single task token (source: shedding-dead-context-ryan-spletzer.md).
+"Dead context" is instruction and tool overhead that consumes tokens before any work begins. A 200K context window can have 40%+ consumed by plugins, skills, and CLAUDE.md on load — before a single task token. On the default 1M window the same 80K of startup overhead is 8%. MCP tool schemas are now deferred by default and loaded through tool search, but every skill description is still in context on every turn (capped at 1,536 characters each), so unused skills remain dead context (source: shedding-dead-context-ryan-spletzer.md).
 
 Audit dead context:
 - Scope plugins per project, not globally
 - Remove skills not relevant to current work
 - Test effective budget with a bare context first
-- IFScale benchmark: at 500 instructions, agents follow only ~68% and skip 1 in 3 (source: agents-md-is-a-liability-paddo.md)
+- IFScale benchmark: at 500 instructions, agents follow only ~68% and skip 1 in 3 (source: agents-md-is-a-liability-paddo.md). It is a synthetic keyword task on mid-2025 models; no rerun on 2026 models was verified (source: agents-md-is-a-liability-paddo.md, state-of-practice-2026-11.md)
+- ETH Zurich's "Evaluating AGENTS.md" (v3, 29 Sep 2026): context files raise inference cost by ~20% without a statistically significant gain in task success (source: agents-md-is-a-liability-paddo.md)
 - Move conventions and reference content out of always-loaded CLAUDE.md into on-demand mechanisms — skills, plugins, or an MCP code-search/RAG server — so the convention text only enters context when the relevant area is touched (source: monorepos-and-large-repos.md)
 
 ## Large Context Windows and Their Limits
 
-The 1M context window (now flat-priced for Opus 4.6 / Sonnet 4.6) does not eliminate context engineering. The lost-in-middle problem persists at scale:
+1M tokens is now the default on every current Claude model (Fable 5.1, Opus 5.5, Sonnet 5.5, Haiku 5.5), with no beta header. This turns "context is scarce" into "context is not free": the binding constraint shifts from fitting to quality and cost (source: context-stops-being-scarce-paddo.md, context-engineering-most-important-skill-dev.md). Haiku 5.5 reprices the whole request at 5× once the prompt exceeds 100K tokens (source: context-stops-being-scarce-paddo.md). Anthropic's docs still state that accuracy and recall degrade as token count grows, even at 1M (source: million-token-context-window-syntackle.md). See [[context-rot]].
 
-| Context Size | Opus 4.6 Accuracy |
-|--------------|-------------------|
-| 256K         | ~92%              |
-| 1M           | ~78%              |
+Dated measurement: MRCR v2 for Opus 4.6 showed ~92% accuracy at 256K and ~78% at 1M, a 14-point drop. No equivalent 1M scores were verified for the 5.5 generation, so the size of the drop today is unknown (source: million-token-context-window-syntackle.md).
 
-A 14-point drop in reasoning accuracy occurs at 1M even with explicit long-context training (source: million-token-context-window-syntackle.md). Positional encoding (RoPE) creates recency bias regardless of window size.
-
-The practical effect: longer uninterrupted sessions are now viable (pushing the first compaction event further out), but **context engineering remains mandatory**. More tokens available ≠ better outcomes. Selective, structured loading still outperforms context stuffing. See [[long-context-lost-in-middle]] for the foundational research.
+The practical effect: longer uninterrupted sessions are viable, but **context engineering remains mandatory**. More tokens available ≠ better outcomes. Selective, structured loading still outperforms context stuffing. "1M is a safety net, not a target" (source: context-stops-being-scarce-paddo.md). See [[long-context-lost-in-middle]].
 
 ## Memory Scopes and Types (Production Systems)
 
@@ -109,7 +100,7 @@ Memory types within each scope:
 - **Episodic** — event history (e.g., "last login was Monday")
 - **Trace** — execution records for debugging and audit
 
-The canonical source of truth is the **event log + structured memory**. The retrieval index is an acceleration layer, not the source of truth. Separating these prevents stale retrievals from corrupting state (source: context-engineering-commercial-agents-jeremy-daly.md).
+The canonical source of truth is the **event log + structured memory**. The retrieval index is an acceleration layer, not the source of truth. Separating these prevents stale retrievals from corrupting state (source: context-engineering-commercial-agents-jeremy-daly.md). Anthropic's Managed Agents design (April 2026) makes the same split: append-only session log, replaceable harness, sandboxes (source: context-engineering-commercial-agents-jeremy-daly.md).
 
 ## The 'Ball of Mud' Anti-Pattern
 
@@ -127,7 +118,7 @@ Whitespace is nearly free. A blank line costs 1 token (same as 4× blank lines).
 | XML tags         | +165%                     | Unambiguous delimiters    |
 | YAML vs. JSON    | YAML saves ~30%           | Lower overhead for config |
 
-Well-formatted 1,000-token prompt beats a wall-of-text 900-token prompt. Cut content, not formatting.
+Well-formatted 1,000-token prompt beats a wall-of-text 900-token prompt. Cut content, not formatting. The token figures are GPT-4o `o200k_base` numbers; Claude's tokenizer differs and changed again with Opus 4.7, so use the token-counting API for Claude (source: research-whitespace-and-formatting.md).
 
 ## Related pages
 
@@ -140,4 +131,4 @@ Well-formatted 1,000-token prompt beats a wall-of-text 900-token prompt. Cut con
 - [[harness-engineering]]
 - [[rpi-workflow]]
 - [[claude-code-workflows]]
-- [[pi-context-zone]]
+- [[state-of-practice]]

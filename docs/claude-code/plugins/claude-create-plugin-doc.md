@@ -1,563 +1,384 @@
-> ## Documentation Index
-> Fetch the complete documentation index at: https://code.claude.com/docs/llms.txt
-> Use this file to discover all available pages before exploring further.
+# Create a Claude Code plugin
 
-# Create plugins
+> Source: https://code.claude.com/docs/en/plugins/create.md — mirrored 2026-11-29 (previous captures 2026-10-11, ~2026-05-01).
+> Mirror note: the previous capture mirrored the single "Create plugins" page at `/en/plugins`. Upstream split that page; `/en/plugins.md` now serves "Plugins overview" and this file mirrors the successor page `plugins/create.md`.
 
-> Create custom plugins to extend Claude Code with skills, agents, hooks, and MCP servers.
+> Build your first Claude Code plugin from an empty directory, test it without a marketplace, and convert an existing .claude/ setup.
 
-Plugins let you extend Claude Code with custom functionality that can be shared across projects and teams. This guide
-covers creating your own plugins with skills, agents, hooks, and MCP servers.
+A plugin is a directory of skills, agents, hooks, and MCP servers, plus a `plugin.json` file, called the manifest, that names the plugin. Claude Code loads the directory as one unit, so you can share it with others, install it in several projects, or publish it to a marketplace.
 
-Looking to install existing plugins? See [Discover and install plugins](/en/discover-plugins). For complete technical
-specifications, see [Plugins reference](/en/plugins-reference).
+This page is for people writing their own plugins.
 
-## When to use plugins vs standalone configuration
+> [!NOTE]
+>
+> These cases are covered on other pages:
+>
+> * **Installing someone else's plugin**: see [Install plugins](https://code.claude.com/docs/en/plugins/install.md)
+> * **Not sure you need a plugin**: see [Decide whether you need a plugin](https://code.claude.com/docs/en/plugins/overview.md#decide-whether-you-need-a-plugin) on the overview
+> * **Your plugin's users are on claude.ai or in Cowork**: the same folder installs there with a different subset of components. See [Plugin structure and testing](https://claude.com/docs/plugins/build) and the [component support table](https://claude.com/docs/plugins/platform-support#compare-component-support-by-app)
 
-Claude Code supports two ways to add custom skills, agents, and hooks:
+Start from the section that matches what you already have:
 
-| Approach                                                                                                        | Skill names          | Best for                                                                                        |
-|:----------------------------------------------------------------------------------------------------------------|:---------------------|:------------------------------------------------------------------------------------------------|
-| **Standalone** (`.claude/` directory)                                                                           | `/hello`             | Personal workflows, project-specific customizations, quick experiments                          |
-| **Plugins** (self-contained directories with skills, agents, hooks, or a `.claude-plugin/plugin.json` manifest) | `/plugin-name:hello` | Sharing with teammates, distributing to community, versioned releases, reusable across projects |
+* **Nothing yet**: follow [Create your first plugin](#create-your-first-plugin), then [Develop without a marketplace](#develop-without-a-marketplace) and [Test and debug](#test-and-debug).
+* **Files under `.claude/` already**: do the first-plugin walkthrough once to learn the layout, then follow [Convert an existing `.claude/` setup](#convert-an-existing-claude-setup).
 
-**Use standalone configuration when**:
+## Decide when to use a plugin
 
-* You're customizing Claude Code for a single project
-* The configuration is personal and doesn't need to be shared
-* You're experimenting with skills or hooks before packaging them
-* You want short skill names like `/hello` or `/deploy`
+Skills, agents, hooks, and MCP servers all work standalone in your project or home directory. Keep that standalone setup while it serves one project or only you. Make a plugin when you want to share the setup with others, install it in several projects, or publish versioned releases.
 
-**Use plugins when**:
+When you move standalone skills, agents, hooks, and MCP config into a plugin, their location and names change:
 
-* You want to share functionality with your team or community
-* You need the same skills/agents across multiple projects
-* You want version control and easy updates for your extensions
-* You're distributing through a marketplace
-* You're okay with namespaced skills like `/my-plugin:hello` (namespacing prevents conflicts between plugins)
+* **Where the files go**: under the plugin's own directory, called the plugin root, as `skills/`, `agents/`, `hooks/hooks.json`, and `.mcp.json`.
+* **How they're named**: plugin skills and agents get the plugin name as a prefix, such as `/my-plugin:hello`, so two plugins can each provide a `hello` skill without colliding.
 
-<Tip>
-  Start with standalone configuration in `.claude/` for quick iteration, then [convert to a plugin](#convert-existing-configurations-to-plugins) when you're ready to share.
-</Tip>
+To move an existing setup into a plugin, see [Convert an existing `.claude/` setup](#convert-an-existing-claude-setup).
 
-## Quickstart
+## Create your first plugin
 
-This quickstart walks you through creating a plugin with a custom skill. You'll create a manifest (the configuration
-file that defines your plugin), add a skill, and test it locally using the `--plugin-dir` flag.
+In this walkthrough, you create a plugin whose only component is one skill, a greeting, and run it with `--plugin-dir`, which loads a plugin for one session without installing it. A plugin can hold any mix of [components](https://code.claude.com/docs/en/plugins/components.md), such as skills, agents, hooks, and MCP servers, and none is required; one skill is the smallest example that shows the layout.
 
-### Prerequisites
+You need Claude Code [installed and signed in](https://code.claude.com/docs/en/quickstart.md#step-1-install-claude-code).
 
-* Claude Code [installed and authenticated](/en/quickstart#step-1-install-claude-code)
+Open a terminal in the directory where you want to keep the plugin, such as `~/projects`, and run the commands in these steps from it. You can keep a plugin anywhere, because you pass its path to Claude Code when you start a session.
 
-<Note>
-  If you don't see the `/plugin` command, update Claude Code to the latest version. See [Troubleshooting](/en/troubleshooting) for upgrade instructions.
-</Note>
+**1. Create the plugin directory**
 
-### Create your first plugin
+Create the plugin directory, with a `.claude-plugin/` folder inside it to hold the manifest:
 
-<Steps>
-  <Step title="Create the plugin directory">
-    Every plugin lives in its own directory containing your skills, agents, or hooks, optionally alongside a `.claude-plugin/plugin.json` manifest. Create one now:
+```bash theme={null}
+mkdir -p my-first-plugin/.claude-plugin
+```
 
-    ```bash theme={null}
-    mkdir my-first-plugin
-    ```
+**2. Write the manifest**
 
-  </Step>
+The [manifest](https://code.claude.com/docs/en/plugins/manifest-reference.md) is a JSON file named `plugin.json` that tells Claude Code the plugin's name and describes it. Save this one as `my-first-plugin/.claude-plugin/plugin.json`:
 
-  <Step title="Create the plugin manifest">
-    The manifest file at `.claude-plugin/plugin.json` defines your plugin's identity: its name, description, and version. Claude Code uses this metadata to display your plugin in the plugin manager.
+```json my-first-plugin/.claude-plugin/plugin.json theme={null}
+{
+  "name": "my-first-plugin",
+  "description": "A greeting plugin to learn the basics",
+  "version": "1.0.0",
+  "author": {
+    "name": "Your Name"
+  }
+}
+```
 
-    Create the `.claude-plugin` directory inside your plugin folder:
+The four fields do this:
 
-    ```bash theme={null}
-    mkdir my-first-plugin/.claude-plugin
-    ```
+* **`name`**: required. It identifies the plugin and becomes the prefix on every skill and agent the plugin provides. Don't put spaces in it.
+* **`description`**: the text users see for the plugin in `/plugin`.
+* **`version`**: optional. Setting it keeps users on that version until you change it; [Release a new version](https://code.claude.com/docs/en/plugins/host-marketplace.md#release-a-new-version) says when to set or omit it.
+* **`author`**: who to credit. `name` is required inside it; `email` and `url` are optional.
 
-    Then create `my-first-plugin/.claude-plugin/plugin.json` with this content:
+Other fields are on the [manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference.md#fields).
 
-    ```json my-first-plugin/.claude-plugin/plugin.json theme={null}
-    {
-      "name": "my-first-plugin",
-      "description": "A greeting plugin to learn the basics",
-      "version": "1.0.0",
-      "author": {
-        "name": "Your Name"
-      }
-    }
-    ```
+Only `plugin.json` goes inside `.claude-plugin/`. The skill you add next goes directly under `my-first-plugin/`, next to that folder.
 
-    | Field         | Purpose                                                                                                                                                                                                                                                        |
-    | :------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-    | `name`        | Unique identifier and skill namespace. Skills are prefixed with this (e.g., `/my-first-plugin:hello`).                                                                                                                                                         |
-    | `description` | Shown in the plugin manager when browsing or installing plugins.                                                                                                                                                                                               |
-    | `version`     | Optional. If set, users only receive updates when you bump this field. If omitted and your plugin is distributed via git, the commit SHA is used and every commit counts as a new version. See [version management](/en/plugins-reference#version-management). |
-    | `author`      | Optional. Helpful for attribution.                                                                                                                                                                                                                             |
+**3. Add a skill**
 
-    For additional fields like `homepage`, `repository`, and `license`, see the [full manifest schema](/en/plugins-reference#plugin-manifest-schema).
+This plugin's one component is a skill. Each skill is a directory under `skills/` that contains a `SKILL.md` file. Create the skill's directory:
 
-  </Step>
+```bash theme={null}
+mkdir -p my-first-plugin/skills/hello
+```
 
-  <Step title="Add a skill">
-    Skills live in the `skills/` directory. Each skill is a folder containing a `SKILL.md` file. The folder name becomes the skill name, prefixed with the plugin's namespace (`hello/` in a plugin named `my-first-plugin` creates `/my-first-plugin:hello`).
+Then create `my-first-plugin/skills/hello/SKILL.md` with this content:
 
-    Create a skill directory in your plugin folder:
+```markdown my-first-plugin/skills/hello/SKILL.md theme={null}
+---
+name: hello
+description: Greet the user with a friendly message
+disable-model-invocation: true
+---
 
-    ```bash theme={null}
-    mkdir -p my-first-plugin/skills/hello
-    ```
+Greet the user warmly and ask how you can help them today.
+```
 
-    Then create `my-first-plugin/skills/hello/SKILL.md` with this content:
+The `disable-model-invocation: true` line means Claude doesn't run the skill on its own. Remove that line from a skill you want Claude to run on its own. The skill's command combines the plugin name and the skill's name, so you run this one as `/my-first-plugin:hello`. For the other frontmatter fields, see the [skill frontmatter reference](https://code.claude.com/docs/en/skills.md#frontmatter-reference).
 
-    ```markdown my-first-plugin/skills/hello/SKILL.md theme={null}
-    ---
-    description: Greet the user with a friendly message
-    disable-model-invocation: true
-    ---
+**4. Validate the plugin**
 
-    Greet the user warmly and ask how you can help them today.
-    ```
+Check the manifest and the skill's frontmatter before you run anything:
 
-  </Step>
+```bash theme={null}
+claude plugin validate ./my-first-plugin
+```
 
-  <Step title="Test your plugin">
-    Run Claude Code with the `--plugin-dir` flag to load your plugin:
+The command prints the manifest path it checked and `✔ Validation passed`. If it prints `✘ Validation failed` instead, each line above that result line names the field to fix. Look up each message under [`claude plugin validate` reports errors](https://code.claude.com/docs/en/plugins/troubleshooting#claude-plugin-validate-reports-errors).
 
-    ```bash theme={null}
-    claude --plugin-dir ./my-first-plugin
-    ```
+**5. Run Claude Code with the plugin**
 
-    Once Claude Code starts, try your new skill:
+Start a session with the plugin loaded:
 
-    ```shell theme={null}
-    /my-first-plugin:hello
-    ```
+```bash theme={null}
+claude --plugin-dir ./my-first-plugin
+```
 
-    You'll see Claude respond with a greeting. Run `/help` to see your skill listed under the plugin namespace.
+Once Claude Code starts, run the skill:
 
-    <Note>
-      **Why namespacing?** Plugin skills are always namespaced (like `/my-first-plugin:hello`) to prevent conflicts when multiple plugins have skills with the same name.
+```text theme={null}
+/my-first-plugin:hello
+```
 
-      To change the namespace prefix, update the `name` field in `plugin.json`.
-    </Note>
+Claude replies with a greeting.
 
-  </Step>
+The plugin loads only in sessions you start with `--plugin-dir`. To keep working on it without the flag, or to test a `.zip` build, see [Develop without a marketplace](#develop-without-a-marketplace).
 
-  <Step title="Add skill arguments">
-    Make your skill dynamic by accepting user input. The `$ARGUMENTS` placeholder captures any text the user provides after the skill name.
+To have Claude scaffold and check a larger plugin with you, [install](https://code.claude.com/docs/en/plugins/install.md#install-a-plugin) Anthropic's `plugin-dev` plugin from the `claude-plugins-official` marketplace, which adds skills and agents for writing components such as skills, hooks, and MCP servers and for validating the finished plugin. Once it's installed, run `/plugin-dev:create-plugin` followed by a description of the plugin you want, and Claude walks you through designing, creating, and validating it.
 
-    Update your `SKILL.md` file:
+### Share your plugin
 
-    ```markdown my-first-plugin/skills/hello/SKILL.md theme={null}
-    ---
-    description: Greet the user with a personalized message
-    ---
+A plugin you built with [Create your first plugin](#create-your-first-plugin) exists only on your machine. When it's ready for other people, there are three ways to get it to them:
 
-    # Hello Skill
+* **Send it to a few people directly**: give them the plugin's directory or a `.zip` of it, and nothing needs to be published. See [Share a plugin without a marketplace](https://code.claude.com/docs/en/plugins/publish.md#share-a-plugin-without-a-marketplace).
+* **List it in your own marketplace**: teammates add your marketplace once and install the plugin by name, and they receive your updates. See [Publish through your own marketplace](https://code.claude.com/docs/en/plugins/publish.md#publish-through-your-own-marketplace).
+* **Submit it to Anthropic's directory**: after it passes review, people can add it on claude.ai and in Cowork, and it reaches Claude Code through their account. See [Submit to Anthropic's directory](https://code.claude.com/docs/en/plugins/publish.md#submit-to-anthropics-directory).
 
-    Greet the user named "$ARGUMENTS" warmly and ask how you can help them today. Make the greeting personal and encouraging.
-    ```
+### Plugin layout
 
-    Run `/reload-plugins` to pick up the changes, then try the skill with your name:
+Each kind of [component](https://code.claude.com/docs/en/plugins/components.md), such as skills, agents, hooks, and MCP servers, goes in a fixed directory under the plugin root, which is the directory you pass to `--plugin-dir`. Add only the directories you use. To click through a complete plugin directory and read what each file does, open the [plugin explorer](https://code.claude.com/docs/en/plugins/components.md#explore-the-plugin-directory).
 
-    ```shell theme={null}
-    /my-first-plugin:hello Alex
-    ```
+The table lists the directories most plugins start with, and the [full layout](https://code.claude.com/docs/en/plugins/manifest-reference.md#standard-layout) lists the rest.
 
-    Claude will greet you by name. For more on passing arguments to skills, see [Skills](/en/skills#pass-arguments-to-skills).
+| Location | Contents |
+| :- | :- |
+| `.claude-plugin/plugin.json` | The manifest. When you load a plugin with `--plugin-dir` and it has no manifest, Claude Code names the plugin after its directory |
+| `skills/` | One `<name>/SKILL.md` directory per skill |
+| `commands/` | Flat Markdown files, the older form of skills. Use `skills/` for new plugins |
+| `agents/` | One Markdown file per subagent |
+| `hooks/hooks.json` | Hook configuration: a top-level `"hooks"` key whose value has the same shape as `hooks` in a settings file |
+| `.mcp.json` | MCP server definitions |
 
-  </Step>
-</Steps>
+> [!WARNING]
+>
+> Only `plugin.json` goes inside `.claude-plugin/`. Components saved there don't load.
+>
+> The plugin root is the plugin's own directory, not `~/.claude/` itself. A `.mcp.json` saved at `~/.claude/.mcp.json` doesn't load.
 
-You've successfully created and tested a plugin with these key components:
+## Develop without a marketplace
 
-* **Plugin manifest** (`.claude-plugin/plugin.json`): describes your plugin's metadata
-* **Skills directory** (`skills/`): contains your custom skills
-* **Skill arguments** (`$ARGUMENTS`): captures user input for dynamic behavior
+You don't need a [marketplace](https://code.claude.com/docs/en/plugins/overview.md#get-plugins-from-a-marketplace) to run a plugin you're writing. Load it directly from disk or a URL instead:
 
-<Tip>
-  The `--plugin-dir` flag is useful for development and testing. When you're ready to share your plugin with others, see [Create and distribute a plugin marketplace](/en/plugin-marketplaces).
-</Tip>
+* [`--plugin-dir`](#load-a-directory-or-archive-for-one-session): loads a directory or `.zip` archive for one session.
+* [`--plugin-url`](#fetch-an-archive-from-a-url-for-one-session): fetches a `.zip` archive from a URL for one session.
+* [`claude plugin init`](#scaffold-a-plugin-that-loads-every-session): scaffolds a plugin under `~/.claude/skills/` that loads across sessions.
 
-## Develop a plugin in your skills directory
+If two plugins loaded in different ways share a name, see [Name conflicts](https://code.claude.com/docs/en/plugins/loading.md#name-conflicts) for which one Claude Code keeps.
 
-Instead of passing `--plugin-dir` on every launch, you can keep a plugin in your skills directory and have Claude Code
-load it automatically. `claude plugin init` scaffolds one:
+### Load a plugin for one session
+
+You can load a plugin for a single session in three ways:
+
+* From a directory or `.zip` archive on disk with `--plugin-dir`
+* From a URL with `--plugin-url`
+* From an environment variable when you can't add a flag
+
+When you edit the plugin's files during the session, run `/reload-plugins` to load the changes.
+
+#### Load a plugin from a directory or `.zip`
+
+When you start `claude` from your shell, pass `--plugin-dir` with the plugin's root directory or a `.zip` archive of it. Repeat the flag to load several plugins:
+
+```bash theme={null}
+claude --plugin-dir ./my-first-plugin --plugin-dir ./other-plugin.zip
+```
+
+#### Load a folder of plugins
+
+To load several plugins from one place, pass a folder that holds them, such as `--plugin-dir ./plugins`. Loading a folder of plugins requires Claude Code v2.1.265 or later.
+
+If the folder has no `.claude-plugin/` directory and no plugin components at its top level, Claude Code treats it as a folder of plugins. Each immediate subfolder that has a `.claude-plugin/plugin.json` manifest and no leading `.` in its name then loads as a separate plugin. Everything else in the folder is skipped without an error. If a plugin doesn't load, check its subfolder's name and manifest.
+
+You can also pass a folder that keeps a `.claude-plugin/marketplace.json` beside its plugin folders. As long as that `.claude-plugin/` directory holds no `plugin.json`, the plugin folders still load. Nothing is installed or enabled from the marketplace file, because Claude Code doesn't read it. Loading plugins from such a folder requires Claude Code v2.1.281 or later.
+
+In an interactive session, you can also add and remove plugins in the folder after startup:
+
+* A subfolder you add loads as a new plugin once its manifest exists, unless its name starts with `.`.
+* When you remove a subfolder, its plugin unloads.
+
+A message appears in the session for each of these changes. If loading or unloading a plugin mid-conversation would [invalidate the prompt cache](https://code.claude.com/docs/en/prompt-caching.md#enabling-or-disabling-a-plugin), the change is held instead, and the message tells you to run `/reload-plugins` to apply it.
+
+#### Load a plugin from a URL
+
+When you start `claude` from your shell, pass `--plugin-url` with the address of a `.zip` archive, such as a build artifact your CI publishes:
+
+```bash theme={null}
+claude --plugin-url https://example.com/my-first-plugin.zip
+```
+
+Claude Code downloads the archive at startup. To load several, repeat the flag or pass the URLs space-separated in one quoted argument.
+
+Point the flag only at archives you control or trust.
+
+If Claude Code can't fetch the archive, or the archive is invalid, it starts without the plugin and records a plugin load error that you can review in the `/plugin` manager's **Errors** tab.
+
+#### Load plugins from an environment variable
+
+To load plugins in a session where you can't add the `--plugin-dir` flag, list their absolute paths in the [`CLAUDE_CODE_PLUGIN_DIRS`](https://code.claude.com/docs/en/env-vars#variables) environment variable instead. Claude Code loads each path as it loads a `--plugin-dir` path. These plugins load in addition to any you pass with `--plugin-dir`. [Project and local settings can't set this variable](https://code.claude.com/docs/en/settings-reference.md#variables-claude-code-ignores-in-env). `CLAUDE_CODE_PLUGIN_DIRS` requires Claude Code v2.1.280 or later.
+
+Managed settings can turn off `--plugin-dir` and `CLAUDE_CODE_PLUGIN_DIRS`. See [Flags that load a plugin for one session](https://code.claude.com/docs/en/plugins/cli-reference.md#flags-that-load-a-plugin-for-one-session). To test a plugin together with a plugin it depends on, see [Test a plugin and its dependency locally](https://code.claude.com/docs/en/plugins/dependencies.md#test-a-plugin-and-its-dependency-locally).
+
+### Make a plugin load in every session
+
+Your personal skills directory is `~/.claude/skills/`, and a folder there that contains a `.claude-plugin/plugin.json` is a skills-directory plugin. Unless your administrator has [blocked skills-directory plugins](https://code.claude.com/docs/en/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings), Claude Code loads each one when a session starts, with no flag and no install step. `claude plugin init` scaffolds one for you.
+
+#### Scaffold the plugin with `claude plugin init`
+
+`claude plugin init` writes a starter plugin under `~/.claude/skills/`. Scaffold one from your shell:
 
 ```bash theme={null}
 claude plugin init my-tool
 ```
 
-This creates `~/.claude/skills/my-tool/` with a `.claude-plugin/plugin.json` manifest and a starter `SKILL.md`. On the
-next session it loads as `my-tool@skills-dir` with no marketplace or install step.
+The command creates `~/.claude/skills/my-tool/` with a `.claude-plugin/plugin.json` and a root `SKILL.md`. It prints `✔ Created plugin "my-tool" at ~/.claude/skills/my-tool` followed by `It will auto-load next session as my-tool@skills-dir. Run /reload-plugins to load it now.`
 
-For the auto-load rules, personal vs. project scope, the workspace-trust requirement, and how to update or remove one,
-see [Skills-directory plugins](/en/plugins-reference#skills-directory-plugins).
+Pass `--with skills` to have `claude plugin init` scaffold a skill under `skills/` for you. The other `--with` values are on the [plugin commands reference](https://code.claude.com/docs/en/plugins/cli-reference.md#plugin-init).
 
-## Plugin structure overview
+#### Name the plugin's skills
 
-You've created a plugin with a skill, but plugins can include much more: custom agents, hooks, MCP servers, LSP servers,
-and background monitors.
+The root skill at `~/.claude/skills/my-tool/SKILL.md` is also a personal skill, so you invoke it as `/my-tool`, not `/my-tool:my-tool`. Skills you add under `skills/` inside the plugin get the plugin-name prefix, such as `/my-tool:example`.
 
-<Warning>
-  **Common mistake**: Don't put `commands/`, `agents/`, `skills/`, or `hooks/` inside the `.claude-plugin/` directory. Only `plugin.json` goes inside `.claude-plugin/`. All other directories must be at the plugin root level.
-</Warning>
+#### Stop loading the plugin
 
-| Directory         | Location    | Purpose                                                                        |
-|:------------------|:------------|:-------------------------------------------------------------------------------|
-| `.claude-plugin/` | Plugin root | Contains `plugin.json` manifest (optional if components use default locations) |
-| `skills/`         | Plugin root | Skills as `<name>/SKILL.md` directories                                        |
-| `commands/`       | Plugin root | Skills as flat Markdown files. Use `skills/` for new plugins                   |
-| `agents/`         | Plugin root | Custom agent definitions                                                       |
-| `hooks/`          | Plugin root | Event handlers in `hooks.json`                                                 |
-| `.mcp.json`       | Plugin root | MCP server configurations                                                      |
-| `.lsp.json`       | Plugin root | LSP server configurations for code intelligence                                |
-| `monitors/`       | Plugin root | Background monitor configurations in `monitors.json`                           |
-| `bin/`            | Plugin root | Executables added to the Bash tool's `PATH` while the plugin is enabled        |
-| `settings.json`   | Plugin root | Default [settings](/en/settings) applied when the plugin is enabled            |
+To stop loading a scaffolded plugin, delete its directory, or run `claude plugin disable my-tool@skills-dir` in your shell with the `my-tool@skills-dir` name that `claude plugin init` printed. In the ID `my-tool@skills-dir`, `skills-dir` stands where a marketplace name would, because the plugin loads from your skills directory rather than from a marketplace.
 
-A plugin that ships exactly one skill can place `SKILL.md` directly at the plugin root instead of creating a `skills/`
-directory. Claude Code loads it as a single skill and uses the frontmatter `name` field for the invocation name. Use the
-`skills/` layout for plugins that may grow to more than one skill.
+#### Share the plugin through a repository
 
-<Note>
-  **Next steps**: Ready to add more features? Jump to [Develop more complex plugins](#develop-more-complex-plugins) to add agents, hooks, MCP servers, and LSP servers. For complete technical specifications of all plugin components, see [Plugins reference](/en/plugins-reference).
-</Note>
+`claude plugin init` writes the plugin to your personal skills directory at `~/.claude/skills/`, which all your projects on this machine share. To make a plugin load for everyone in one repository, create the same layout yourself at `<project>/.claude/skills/<name>/`, including its `.claude-plugin/plugin.json`. See [Plugins shared through a repository](https://code.claude.com/docs/en/plugins/loading.md#plugins-shared-through-a-repository) for the conditions under which Claude Code loads it.
 
-## Develop more complex plugins
+## Test and debug
 
-Once you're comfortable with basic plugins, you can create more sophisticated extensions.
+When a change to your plugin doesn't show up, work through these checks in order. Each one tells you what Claude Code did with the plugin:
 
-### Add Skills to your plugin
+1. In your shell, run `claude plugin validate <path>`. It checks the manifest and the frontmatter of every skill, agent, and command file, and exits `0` on `Validation passed`. Add `--strict` to fail on warnings too. Exit codes and directory handling are on the [plugin commands reference](https://code.claude.com/docs/en/plugins/cli-reference.md#plugin-validate).
+2. In the running session, run `/reload-plugins` to apply edits you made on disk. It prints one `Reloaded:` line with counts. Then confirm a skill loaded by typing its `/plugin-name:skill` command, or by finding the plugin in the `/plugin` **Installed** tab.
+3. In the same session, run `/plugin`. The **Installed** tab lists your plugin and, in the plugin's details, the components Claude Code found. The **Errors** tab lists what failed to load and why, such as a path in your manifest that doesn't exist.
+4. Back in your shell, run `claude plugin list`. It prints session-only and skills-directory plugins in their own sections with `Status: ✔ loaded` or the load error. To include the plugin you're developing, pass `--plugin-dir` with its path before `plugin list`.
+5. If your plugin is in a skills directory and `claude plugin list` doesn't print it, with no error there or in `/plugin`, see [Skills-directory plugins blocked by managed settings](https://code.claude.com/docs/en/plugins/loading.md#skills-directory-plugins-blocked-by-managed-settings).
 
-Plugins can include [Agent Skills](/en/skills) to extend Claude's capabilities. Skills are model-invoked: Claude
-automatically uses them based on the task context.
+To check an MCP server, run `/mcp` in the session to see the server's status. When the server is healthy, `/mcp` lists it as connected. If it isn't, see [MCP servers that don't start](https://code.claude.com/docs/en/plugins/troubleshooting.md#invalid-mcp-server-config-for-and-mcp-servers-that-dont-start).
 
-Add a `skills/` directory at your plugin root with Skill folders containing `SKILL.md` files:
+To check a hook, turn on debug logging as [Debug hooks](https://code.claude.com/docs/en/hooks.md#debug-hooks) describes and trigger the event it matches. For example, ask Claude to edit a file to trigger a `PostToolUse` hook. Then read the debug log.
 
-```text theme={null}
-my-plugin/
-├── .claude-plugin/
-│   └── plugin.json
-└── skills/
-    └── code-review/
-        └── SKILL.md
+The next sections cover the failures you're most likely to hit while developing, and the [troubleshooting page](https://code.claude.com/docs/en/plugins/troubleshooting.md#build-a-plugin) has the full entry for each.
+
+### A component path isn't found
+
+The **Errors** tab of `/plugin` shows `<component> path not found: <path>`, for example `commands path not found`. A component path in your manifest, such as `commands`, `skills`, `agents`, or `hooks`, points at nothing. Fix the path or create the directory, then run `/reload-plugins` in the session. See [`commands path not found`](https://code.claude.com/docs/en/plugins/troubleshooting#commands-path-not-found).
+
+### `--plugin-dir` at a marketplace root doesn't load the plugins under `plugins/`
+
+`--plugin-dir` takes the plugin's root directory, the one that contains `.claude-plugin/plugin.json` and the component directories such as `skills/`. If you point it at a marketplace root instead, Claude Code doesn't read `marketplace.json`, so a plugin under `plugins/` doesn't load, and you see no error. Point the flag at one plugin's folder, or add the marketplace. See [the troubleshooting entry](https://code.claude.com/docs/en/plugins/troubleshooting.md#plugin-dir-loads-a-plugin-with-no-components).
+
+### The plugin loads but its skills are missing
+
+The `skills/` directory is inside `.claude-plugin/`, or a `skills` entry in the manifest points at a file. Move `skills/` to the plugin root, point each `skills` entry at a directory that contains `SKILL.md`, and run `/reload-plugins` in the session. See [Plugin loads but its skills are missing](https://code.claude.com/docs/en/plugins/troubleshooting.md#plugin-loads-but-its-skills-are-missing).
+
+### The `userConfig` dialog never appears
+
+The dialog for your plugin's [`userConfig`](https://code.claude.com/docs/en/plugins/components#user-configuration) options is part of installing through `/plugin` in a session. Loading with `--plugin-dir` doesn't show it, and neither does `claude plugin install` in the shell. With the plugin loaded, run `/plugin configure <plugin-name>` in the session to open it. See [The `userConfig` dialog never appears](https://code.claude.com/docs/en/plugins/troubleshooting#the-userconfig-dialog-never-appears).
+
+### Check that the plugin changes Claude's behavior
+
+A plugin that loads without errors can still fail to steer Claude the way you intend. `claude plugin eval`, which you run in your shell, runs your test cases with and without the plugin and scores the difference. See [Test plugins with evals](https://code.claude.com/docs/en/plugin-evals.md), starting with [Create your first eval suite](https://code.claude.com/docs/en/plugin-evals.md#create-your-first-eval-suite).
+
+## Convert an existing `.claude/` setup
+
+If you already have skills, agents, or hooks under a project's `.claude/` directory, you can move them into a plugin without rewriting them.
+
+Run the commands in these steps from the project root, which is the directory that contains `.claude/`, because the `cp` paths are relative to it.
+
+**1. Create the plugin structure**
+
+Create the plugin directory and its `.claude-plugin/` folder alongside `.claude/`. You can move the plugin anywhere afterwards.
+
+```bash theme={null}
+mkdir -p my-plugin/.claude-plugin
 ```
 
-Each `SKILL.md` contains YAML frontmatter and instructions. Include a `description` so Claude knows when to use the
-skill:
+Create `my-plugin/.claude-plugin/plugin.json`:
 
-```yaml theme={null}
----
-description: Reviews code for best practices and potential issues. Use when reviewing code, checking PRs, or analyzing code quality.
----
-
-When reviewing code, check for:
-  1. Code organization and structure
-  2. Error handling
-  3. Security concerns
-  4. Test coverage
-```
-
-After installing the plugin, run `/reload-plugins` to load the Skills. For complete Skill authoring guidance including
-progressive disclosure and tool restrictions, see [Agent Skills](/en/skills).
-
-### Add LSP servers to your plugin
-
-<Tip>
-  For common languages like TypeScript, Python, and Rust, install the pre-built LSP plugins from the official marketplace. Create custom LSP plugins only when you need support for languages not already covered.
-</Tip>
-
-LSP (Language Server Protocol) plugins give Claude real-time code intelligence. If you need to support a language that
-doesn't have an official LSP plugin, you can create your own by adding an `.lsp.json` file to your plugin:
-
-```json .lsp.json theme={null}
+```json my-plugin/.claude-plugin/plugin.json theme={null}
 {
-  "go": {
-    "command": "gopls",
-    "args": [
-      "serve"
-    ],
-    "extensionToLanguage": {
-      ".go": "go"
-    }
+  "name": "my-plugin",
+  "description": "Migrated from standalone configuration",
+  "version": "1.0.0"
+}
+```
+
+**2. Copy your existing files**
+
+Copy each configuration directory you have to the plugin root, and skip the command for any directory you don't have.
+
+```bash theme={null}
+cp -r .claude/commands my-plugin/
+```
+
+```bash theme={null}
+cp -r .claude/agents my-plugin/
+```
+
+```bash theme={null}
+cp -r .claude/skills my-plugin/
+```
+
+Run `ls -a my-plugin` to confirm that each directory you copied appears next to `.claude-plugin`.
+
+**3. Move your hooks**
+
+If you have hooks in `.claude/settings.json` or `.claude/settings.local.json`, create a hooks directory:
+
+```bash theme={null}
+mkdir -p my-plugin/hooks
+```
+
+Create `my-plugin/hooks/hooks.json` and copy the `hooks` object from your settings file into it. The format is the same.
+
+This example shows the shape with one hook that runs a linter on each file Claude writes or edits. Replace the example with your own `hooks` object.
+
+```json my-plugin/hooks/hooks.json theme={null}
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [{ "type": "command", "command": "f=$(jq -r '.tool_input.file_path') && npm run lint:fix -- \"$f\"" }]
+      }
+    ]
   }
 }
 ```
 
-Users installing your plugin must have the language server binary installed on their machine.
+**4. Test the migrated plugin**
 
-For complete LSP configuration options, see [LSP servers](/en/plugins-reference#lsp-servers).
-
-### Add background monitors to your plugin
-
-Background monitors let your plugin watch logs, files, or external status in the background and notify Claude as events
-arrive. Claude Code starts each monitor automatically when the plugin is active, so you don't need to instruct Claude to
-start the watch.
-
-Add a `monitors/monitors.json` file at the plugin root with an array of monitor entries:
-
-```json monitors/monitors.json theme={null}
-[
-  {
-    "name": "error-log",
-    "command": "tail -F ./logs/error.log",
-    "description": "Application error log"
-  }
-]
-```
-
-Each stdout line from `command` is delivered to Claude as a notification during the session. For the full schema,
-including the `when` trigger and variable substitution, see [Monitors](/en/plugins-reference#monitors).
-
-### Ship default settings with your plugin
-
-Plugins can include a `settings.json` file at the plugin root to apply default configuration when the plugin is enabled.
-Currently, only the `agent` and `subagentStatusLine` keys are supported.
-
-Setting `agent` activates one of the plugin's [custom agents](/en/sub-agents) as the main thread, applying its system
-prompt, tool restrictions, and model. This lets a plugin change how Claude Code behaves by default when enabled.
-
-```json settings.json theme={null}
-{
-  "agent": "security-reviewer"
-}
-```
-
-This example activates the `security-reviewer` agent defined in the plugin's `agents/` directory. Settings from
-`settings.json` take priority over `settings` declared in `plugin.json`. Unknown keys are silently ignored.
-
-### Organize complex plugins
-
-For plugins with many components, organize your directory structure by functionality. For complete directory layouts and
-organization patterns, see [Plugin directory structure](/en/plugins-reference#plugin-directory-structure).
-
-### Test your plugins locally
-
-Use the `--plugin-dir` flag to test plugins during development. This loads your plugin directly without requiring
-installation.
+Load the plugin for a session:
 
 ```bash theme={null}
 claude --plugin-dir ./my-plugin
 ```
 
-The flag also accepts a `.zip` archive of the plugin directory, which requires Claude Code v2.1.128 or later.
+Check each component under its new name:
 
-```bash theme={null}
-claude --plugin-dir ./my-plugin.zip
-```
+* **Skills**: run `/my-plugin:deploy` for a skill that was `/deploy`.
+* **Subagents**: ask Claude to use the `my-plugin:reviewer` agent for an agent that was `reviewer`.
+* **Hooks**: trigger the event each hook matches.
 
-When a `--plugin-dir` plugin has the same name as an installed marketplace plugin, the local copy takes precedence for
-that session. This lets you test changes to a plugin you already have installed without uninstalling it first. The
-exception is plugins that managed settings force-enable or force-disable: `--plugin-dir` cannot override those.
+If something is missing, work through [Test and debug](#test-and-debug).
 
-As you make changes to your plugin, run `/reload-plugins` to pick up the updates without restarting. This reloads
-plugins, skills, agents, hooks, plugin MCP servers, and plugin LSP servers. Test your plugin components:
+While the originals are still under `.claude/`, they stay loaded alongside the plugin's copies:
 
-* Try your skills with `/plugin-name:skill-name`
-* Check that agents appear in `/agents`
-* Verify hooks work as expected
+* **Skills and agents**: the plugin's skills and agents carry the `my-plugin:` prefix. `/deploy` and `/my-plugin:deploy` both work, and Claude sees `reviewer` and `my-plugin:reviewer` as two subagents.
+* **Hooks**: hooks have no prefix, so a hook that is in both your settings file and `hooks/hooks.json` runs twice each time its event fires.
 
-<Tip>
-  You can load multiple plugins at once by specifying the flag multiple times:
-
-  ```bash theme={null}
-  claude --plugin-dir ./plugin-one --plugin-dir ./plugin-two
-  ```
-
-</Tip>
-
-To test a plugin that is already packaged as a `.zip` archive and hosted at a URL, such as a CI build artifact, use
-`--plugin-url` instead. Claude Code fetches the archive at startup and loads it for that session only. If the fetch
-fails or the archive is invalid, Claude Code reports a plugin load error and starts without it. The
-same [trust considerations](/en/discover-plugins#security) apply as for any plugin source: only point this flag at
-archives you control or trust.
-
-To load multiple plugins, repeat the flag for each URL:
-
-```bash theme={null}
-claude --plugin-url https://example.com/my-plugin.zip --plugin-url https://example.com/other.zip
-```
-
-Or pass space-separated URLs as one quoted argument:
-
-```bash theme={null}
-claude --plugin-url "https://example.com/my-plugin.zip https://example.com/other.zip"
-```
-
-### Debug plugin issues
-
-If your plugin isn't working as expected:
-
-1. **Check the structure**: Ensure your directories are at the plugin root, not inside `.claude-plugin/`
-2. **Test components individually**: Check each skill, agent, and hook separately
-3. **Use validation and debugging tools**:
-   See [Debugging and development tools](/en/plugins-reference#debugging-and-development-tools) for CLI commands and
-   troubleshooting techniques
-
-### Share your plugins
-
-When your plugin is ready to share:
-
-1. **Add documentation**: Include a `README.md` with installation and usage instructions
-2. **Choose a versioning strategy**: Decide whether to set an explicit `version` or rely on the git commit SHA.
-   See [version management](/en/plugins-reference#version-management)
-3. **Create or use a marketplace**: Distribute through [plugin marketplaces](/en/plugin-marketplaces) for installation
-4. **Test with others**: Have team members test the plugin before wider distribution
-
-Once your plugin is in a marketplace, others can install it using the instructions
-in [Discover and install plugins](/en/discover-plugins). To keep a plugin internal to your team, host the marketplace in
-a [private repository](/en/plugin-marketplaces#private-repositories).
-
-### Submit your plugin to the community marketplace
-
-Anthropic maintains two public marketplaces for Claude Code plugins:
-
-* **`claude-plugins-official`**: a curated set of plugins maintained by Anthropic. Registered automatically the first
-  time you start Claude Code interactively. A non-interactive script that runs before that first launch must add it
-  explicitly with `claude plugin marketplace add anthropics/claude-plugins-official`.
-* **`claude-community`**: the public community marketplace where third-party submissions land after review. Users add it
-  with `/plugin marketplace add anthropics/claude-plugins-community` and install from it as `@claude-community`.
-
-To submit your plugin for community-marketplace review, use one of the in-app forms:
-
-* **claude.ai
-  **: [claude.ai/admin-settings/directory/submissions/plugins/new](https://claude.ai/admin-settings/directory/submissions/plugins/new)
-* **Console**: [platform.claude.com/plugins/submit](https://platform.claude.com/plugins/submit)
-
-The claude.ai form requires a Team or Enterprise organization and directory management access; organization Owners have
-this access by default. Individual authors who aren't part of a Team or Enterprise organization can use the Console form
-instead.
-
-Run `claude plugin validate` locally before you submit. The review pipeline runs the same check on every submission,
-along with automated safety screening.
-
-Approved plugins are pinned to a specific commit SHA in the [
-`anthropics/claude-plugins-community`](https://github.com/anthropics/claude-plugins-community) catalog, and CI bumps the
-pin automatically as you push new commits to your repository. The public catalog syncs nightly from the review pipeline,
-so there can be a delay between approval and your plugin appearing in `marketplace.json`. To check whether your plugin
-is installable yet, search for its name in
-the [community catalog](https://github.com/anthropics/claude-plugins-community/blob/main/.claude-plugin/marketplace.json).
-
-The official marketplace, `claude-plugins-official`, is curated separately. Anthropic decides which plugins to include
-at its discretion. There is no application process, and the submission form does not add plugins to the official
-marketplace.
-
-If Anthropic lists your plugin in the official marketplace, your CLI can prompt Claude Code users to install it.
-See [Recommend your plugin from your CLI](/en/plugin-hints).
-
-<Note>
-  For complete technical specifications, debugging techniques, and distribution strategies, see [Plugins reference](/en/plugins-reference).
-</Note>
-
-## Convert existing configurations to plugins
-
-If you already have skills or hooks in your `.claude/` directory, you can convert them into a plugin for easier sharing
-and distribution.
-
-### Migration steps
-
-<Steps>
-  <Step title="Create the plugin structure">
-    Create a new plugin directory:
-
-    ```bash theme={null}
-    mkdir -p my-plugin/.claude-plugin
-    ```
-
-    Create the manifest file at `my-plugin/.claude-plugin/plugin.json`:
-
-    ```json my-plugin/.claude-plugin/plugin.json theme={null}
-    {
-      "name": "my-plugin",
-      "description": "Migrated from standalone configuration",
-      "version": "1.0.0"
-    }
-    ```
-
-  </Step>
-
-  <Step title="Copy your existing files">
-    Copy your existing configurations to the plugin directory:
-
-    ```bash theme={null}
-    # Copy commands
-    cp -r .claude/commands my-plugin/
-
-    # Copy agents (if any)
-    cp -r .claude/agents my-plugin/
-
-    # Copy skills (if any)
-    cp -r .claude/skills my-plugin/
-    ```
-
-  </Step>
-
-  <Step title="Migrate hooks">
-    If you have hooks in your settings, create a hooks directory:
-
-    ```bash theme={null}
-    mkdir my-plugin/hooks
-    ```
-
-    Create `my-plugin/hooks/hooks.json` with your hooks configuration. Copy the `hooks` object from your `.claude/settings.json` or `settings.local.json`, since the format is the same. The command receives hook input as JSON on stdin, so use `jq` to extract the file path:
-
-    ```json my-plugin/hooks/hooks.json theme={null}
-    {
-      "hooks": {
-        "PostToolUse": [
-          {
-            "matcher": "Write|Edit",
-            "hooks": [{ "type": "command", "command": "jq -r '.tool_input.file_path' | xargs npm run lint:fix" }]
-          }
-        ]
-      }
-    }
-    ```
-
-  </Step>
-
-  <Step title="Test your migrated plugin">
-    Load your plugin to verify everything works:
-
-    ```bash theme={null}
-    claude --plugin-dir ./my-plugin
-    ```
-
-    Test each component: run your commands, check agents appear in `/agents`, and verify hooks trigger correctly.
-
-  </Step>
-</Steps>
-
-### What changes when migrating
-
-| Standalone (`.claude/`)       | Plugin                           |
-|:------------------------------|:---------------------------------|
-| Only available in one project | Can be shared via marketplaces   |
-| Files in `.claude/commands/`  | Files in `plugin-name/commands/` |
-| Hooks in `settings.json`      | Hooks in `hooks/hooks.json`      |
-| Must manually copy to share   | Install with `/plugin install`   |
-
-<Note>
-  After migrating, remove the original files from `.claude/` to avoid duplicates. Project and user `.claude/agents/` definitions override same-named plugin agents, so the plugin version only takes effect once the originals are removed.
-</Note>
+After you've confirmed the plugin works, delete the originals from `.claude/` and remove the `hooks` object from your settings file.
 
 ## Next steps
 
-Now that you understand Claude Code's plugin system, here are suggested paths for different goals:
-
-### For plugin users
-
-* [Discover and install plugins](/en/discover-plugins): browse marketplaces and install plugins
-* [Configure team marketplaces](/en/discover-plugins#configure-team-marketplaces): set up repository-level plugins for
-  your team
-
-### For plugin developers
-
-* [Create and distribute a marketplace](/en/plugin-marketplaces): package and share your plugins
-* [Plugins reference](/en/plugins-reference): complete technical specifications
-* Dive deeper into specific plugin components:
-    * [Skills](/en/skills): skill development details
-    * [Subagents](/en/sub-agents): agent configuration and capabilities
-    * [Hooks](/en/hooks): event handling and automation
-    * [MCP](/en/mcp): external tool integration
+* [Plugin components](https://code.claude.com/docs/en/plugins/components.md): add agents, hooks, MCP servers, LSP servers, and user configuration to your plugin
+* [Test plugins with evals](https://code.claude.com/docs/en/plugin-evals.md): write eval cases and run them with `claude plugin eval` to check how reliably the plugin guides Claude's behavior
+* [Publish a plugin](https://code.claude.com/docs/en/plugins/publish.md): version it, put it in a marketplace, and submit it for review
+* [Plugin structure and testing](https://claude.com/docs/plugins/build): the same plugin folder installs on claude.ai and in Cowork. Some components are Claude Code-only, and the [component support table](https://claude.com/docs/plugins/platform-support#compare-component-support-by-app) lists which load on each surface
+* [Plugin manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference.md): every `plugin.json` field, path rule, and directory
+* [Skills](https://code.claude.com/docs/en/skills.md): write the skills your plugin provides
+* [Anthropic's plugins in the claude-plugins-official repository](https://github.com/anthropics/claude-plugins-official/tree/main/plugins): complete worked examples of the layout on this page, such as `feature-dev` and `code-review`
