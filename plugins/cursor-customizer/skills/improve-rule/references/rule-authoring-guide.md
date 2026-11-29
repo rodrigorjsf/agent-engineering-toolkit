@@ -18,7 +18,7 @@ Evidence-based guidance for creating effective Cursor rule files (`.cursor/rules
 
 ## When to Use Rules
 
-Rules are markdown files placed in `.cursor/rules/`. Their contents are included at the start of the model context based on their activation mode. Use rules to:
+Project rules are `.mdc` files placed in `.cursor/rules/` (a plain `.md` file there is ignored; plain markdown belongs in `AGENTS.md`). Their contents are included at the start of the model context based on their activation mode. Use rules to:
 
 - Encode domain-specific knowledge about a codebase
 - Standardize style or architecture decisions
@@ -43,7 +43,7 @@ Rules are markdown files placed in `.cursor/rules/`. Their contents are included
     components.mdc
 ```
 
-Each file should cover **one topic** with a kebab-case filename. Both `.md` and `.mdc` extensions are recognised; this distribution generates `.mdc` so that frontmatter can specify activation mode.
+Each file should cover **one topic** with a kebab-case filename. Cursor requires the `.mdc` extension: a plain `.md` file in `.cursor/rules/` is ignored because it carries no frontmatter. This distribution always generates `.mdc`.
 
 
 ---
@@ -106,7 +106,7 @@ In monorepos, scope globs to the relevant package subtree (e.g., `services/api/*
 
 **Size guidelines:**
 
-- Cursor accepts large rules, but this toolkit enforces ≤200 lines per `.mdc` file
+- Cursor recommends keeping rules under 500 lines; this toolkit enforces a stricter ≤200 lines per `.mdc` file
 - Split anything approaching 200 lines into multiple composable rules
 - Always-apply rules should be SHORT — every line loads on every conversation
 
@@ -119,7 +119,7 @@ In monorepos, scope globs to the relevant package subtree (e.g., `services/api/*
 
 **One concern per file** — each rule file should cover exactly one topic or subdomain. Mixing concerns makes rules harder to maintain and creates contradictions.
 
-**Reference, do not copy** — point to canonical files with `@path/to/file` rather than inlining their content. This keeps rules short and prevents staleness as code evolves.
+**Reference, do not copy** — point to canonical files with `@path/to/file` rather than inlining their content. This keeps rules short and prevents staleness as code evolves. The mention is not inlined into the prompt: the agent reads the file with its tools when it needs it, so say what to look for there. Content that must always be in context goes in the rule body.
 
 **No contradictions** — if two rules conflict, the agent may pick one inconsistently. Review `.cursor/rules/` periodically to remove outdated or conflicting instructions.
 

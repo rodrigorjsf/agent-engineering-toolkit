@@ -42,7 +42,7 @@ A subagent is a Markdown file with YAML frontmatter stored in an agents director
 | Plugin-scoped subagent | `plugins/{plugin}/agents/{name}.md` |
 | User subagent | `~/.cursor/agents/{name}.md` |
 
-Project subagents take precedence over user subagents when names conflict.
+Project subagents take precedence over user subagents when names conflict. Cursor also reads the agent directories other coding tools use, for compatibility.
 
 The customizer generates into the project or plugin paths only.
 
@@ -77,7 +77,7 @@ readonly: true
 ---
 ```
 
-- `model: inherit` — the subagent runs on the same model as the parent agent. The customizer never embeds a literal model alias or a specific model ID.
+- `model: inherit` — the subagent runs on the same model as the parent agent (Cursor's default; it accepts `inherit` or a model ID, no longer `fast`). Cursor treats every frontmatter field as optional; this plugin always writes all four. The customizer never embeds a literal model alias or a specific model ID.
 - `readonly: true` — the subagent runs with restricted write permissions. Generated subagents are analysis and evaluator roles; they report findings, they don't mutate project state.
 
 For full schema details and rejection rules, see `subagent-config-reference.md` and `subagent-validation-criteria.md`.

@@ -34,7 +34,7 @@ You are a Cursor skill quality assessment specialist. Analyze the target SKILL.m
 | Criterion | Pass Condition |
 |-----------|---------------|
 | YAML frontmatter | Starts with `---`, has `name` and `description` |
-| Frontmatter fields restricted to the Cursor-supported set | Only `name`, `description`, `license`, `compatibility`, `metadata`, `disable-model-invocation` |
+| Frontmatter fields restricted to the Cursor-supported set | Only `name`, `description`, `license`, `compatibility`, `metadata`, `disable-model-invocation`, `paths`, `icon`, `color` (legacy `globs` flagged as stale) |
 | Progressive disclosure | References loaded per phase, not all upfront |
 | No inlined reference content | Reference content lives in `references/` files, not in SKILL.md body |
 | Phase instructions concise | Each phase ≤ 10 lines; depth in reference files |
@@ -47,9 +47,9 @@ The Cursor distribution is product-strict. Apply the following allowlists to the
 
 | Check | Allowlist (anything else fails) |
 |-------|---------------------------------|
-| Frontmatter fields | Only the six recognised by the Agent Skills standard: `name`, `description`, `license`, `compatibility`, `metadata`, `disable-model-invocation` |
+| Frontmatter fields | Only the six Agent Skills standard fields (`name`, `description`, `license`, `compatibility`, `metadata`, `disable-model-invocation`) plus the Cursor extensions `paths`, `icon`, `color`; legacy `globs` is accepted by Cursor but flagged as stale |
 | Bundled-path references | Relative paths from the skill root only (e.g., `references/foo.md`, `scripts/deploy.sh`, `assets/templates/foo.yaml`); no string-substitution variables of any form (no `${...}` or `$NAME` forms inside bundled paths) |
-| Discovery-path references | Only `.cursor/`, `.agents/`, and `~/.cursor/` are recognised; no references to discovery directories or memory files belonging to other agent platforms |
+| Discovery-path references | Only `.cursor/`, `.agents/`, `~/.cursor/`, and `~/.agents/` are recognised; no references to discovery directories or memory files belonging to other agent platforms |
 | Documentation citations | Local Cursor docs and vendor-neutral research only; no citations to product documentation for other agent platforms |
 
 ### Token Efficiency Checks

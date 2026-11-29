@@ -36,7 +36,7 @@ Evaluate an existing `.cursor/rules/*.mdc` file against evidence-based quality c
 Check if rule files exist at:
 
 - The user-provided path (if given)
-- Any `.mdc` or `.md` file under `.cursor/rules/`
+- Any `.mdc` file under `.cursor/rules/` (also list plain `.md` files there: Cursor ignores them, so flag each for renaming to `.mdc`)
 
 **If no rule files found:**
 
@@ -54,7 +54,7 @@ Delegate to the `rule-evaluator` agent with this task:
 > Evaluate rule files in `.cursor/rules/`. Check line counts against the 200-line limit, YAML frontmatter validity, frontmatter-field whitelist (`description`, `alwaysApply`, `globs` only), the absence of any `paths` frontmatter key, activation-mode well-formedness, glob specificity, instruction actionability, one-concern-per-file adherence, and cross-file contradictions / overlaps. Return structured results with severity classifications (AUTO-FAIL/HIGH/MEDIUM/LOW).
 
 - If the user provides a specific rule file → scope to that file (still cross-check others for conflicts).
-- If no specific file → evaluate ALL `.mdc` and `.md` rule files under `.cursor/rules/` recursively.
+- If no specific file → evaluate ALL `.mdc` rule files under `.cursor/rules/` recursively; report any plain `.md` file there as ignored by Cursor (rename to `.mdc`).
 
 The agent runs in an isolated context with read-only access. Wait for it to complete and parse its structured output.
 

@@ -9,7 +9,7 @@ Evidence-based guidance for creating Cursor SKILL.md packages that conform to th
 - Core principles (portable, version-controlled, actionable, progressive)
 - Discovery model (where Cursor finds skills)
 - Skill directory structure (the four optional subdirectories)
-- SKILL.md frontmatter (the six recognised fields)
+- SKILL.md frontmatter (six standard fields plus Cursor `paths`, `icon`, `color`)
 - Naming and descriptions
 - Progressive disclosure patterns
 - Bundled paths and script invocation
@@ -50,9 +50,9 @@ Cursor automatically discovers skills from these directories at startup:
 |----------|-------|
 | `.agents/skills/` | Project-level (open-standard, portable) |
 | `.cursor/skills/` | Project-level (Cursor-specific) |
-| `~/.cursor/skills/` | User-level (global) |
+| `~/.cursor/skills/` | User-level (global, local machine; synced to Cloud Agents only via Sync Skills for Cloud Agents) |
 
-The agent is presented with available skills and decides when they are relevant based on context. Skills can also be invoked manually by typing `/` in the agent chat and searching for the skill name.
+The agent is presented with available skills and decides when they are relevant based on context. Skills can also be invoked manually by typing `/` in the agent chat and searching for the skill name; a skill invoked this way attaches to one message. A skill used as a Custom Mode stays on for the whole session.
 
 
 ---
@@ -76,7 +76,7 @@ Keep `SKILL.md` focused — move detailed reference material into `references/`.
 
 ## SKILL.md Frontmatter
 
-Each skill begins with YAML frontmatter. The Agent Skills standard recognises six fields:
+Each skill begins with YAML frontmatter. The Agent Skills standard defines six fields; Cursor adds `paths`, `icon`, and `color`:
 
 | Field | Required | Description |
 |-------|----------|-------------|
@@ -86,8 +86,10 @@ Each skill begins with YAML frontmatter. The Agent Skills standard recognises si
 | `compatibility` | No | Environment requirements (system packages, network access, etc.). |
 | `metadata` | No | Arbitrary key-value mapping for additional metadata. |
 | `disable-model-invocation` | No | When `true`, the skill is only included when explicitly invoked via `/skill-name`. |
+| `paths` | No | Cursor extension: glob patterns (string or list) scoping the skill to matching files. Legacy `globs` is a fallback; write `paths`. |
+| `icon` / `color` | No | Cursor extension: Custom Mode badge styling (`color`: `default`, `green`, `cyan`, `blue`, `purple`, `magenta`, `orange`, `yellow`, `red`, `brand`). |
 
-No other fields are part of the standard. Adding fields outside this set introduces foreign-platform dialect and breaks portability.
+Adding fields outside these nine introduces foreign-platform dialect. Skills that must stay portable across Agent Skills implementations should use only the six standard fields.
 
 
 ---
@@ -162,7 +164,7 @@ Use this for workflows with side effects (commit, deploy, send-message) or for s
 | Generic descriptions ("helps with data") | Poor skill discovery | Be specific about what + when + triggers |
 | Inlining reference content in SKILL.md | Context bloat on every invocation | Move to `references/` subdirectory |
 | Hardcoded absolute or project-relative paths | Goes stale; breaks portability | Use relative paths from skill root |
-| Foreign-platform frontmatter fields | Breaks Agent Skills portability | Restrict to the six standard fields |
+| Foreign-platform frontmatter fields | Breaks Agent Skills portability | Restrict to the six standard fields (or the nine Cursor-recognised ones) |
 | Contradictions between phases | Agent picks one arbitrarily | Review all phases for consistency |
 | Loading every reference in Phase 1 | Defeats progressive disclosure | Load each reference only in the phase that needs it |
 

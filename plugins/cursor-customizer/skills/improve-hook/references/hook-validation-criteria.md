@@ -25,7 +25,7 @@ Any hook violating these criteria must be fixed before proceeding:
 | Handler type | `command` (default) or `prompt` only |
 | `command` path | Plausible relative to the configuration scope's working directory (project root for project hooks; `~/.cursor/` for user hooks); absolute paths must point to an existing executable |
 | Matcher applicability | Matcher set only on events whose matcher field is documented in `hook-events-reference.md` |
-| Exit-code semantics | `0` = success, `2` = block; other non-zero exits fail open by default — security-critical blocking hooks must set `failClosed: true` |
+| Exit-code semantics | `0` = success, `2` = block; crashes, timeouts, and other non-zero exits fail open by default — security-critical blocking hooks must set `failClosed: true`. Permission hooks block on invalid JSON regardless |
 
 
 ---

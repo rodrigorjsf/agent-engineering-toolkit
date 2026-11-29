@@ -86,7 +86,10 @@ model: sonnet          # literal alias
 model: opus            # literal alias
 model: haiku           # literal alias
 model: claude-opus-4-6 # full model ID prefix
+model: some-model[effort=high] # model ID with options
 ```
+
+Cursor accepts these values; this distribution does not generate them.
 
 Required fix: set the model value to `inherit`.
 

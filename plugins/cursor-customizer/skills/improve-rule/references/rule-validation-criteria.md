@@ -31,7 +31,7 @@ Any rule file violating these criteria must be fixed before proceeding:
 - [ ] No overlap with existing rules (same instruction not in multiple files)
 - [ ] No standard language conventions the agent already knows from training
 - [ ] No long explanations or tutorials — rules are instructions, not documentation
-- [ ] Files referenced via `@path/to/file` rather than copied inline where practical
+- [ ] Files referenced via `@path/to/file` rather than copied inline where practical; content that must always be in context stays in the rule body (a mention is not inlined)
 - [ ] Evidence citations present: rule instructions justify their existence with reference to project conventions
 - [ ] Prompt engineering strategy applied: rule uses zero-shot imperative instructions only (no examples, no tutorials, no explanations)
 - [ ] Critical instructions appear at the start or end of the rule body, not buried in the middle
@@ -45,7 +45,7 @@ Any rule file violating these criteria must be fixed before proceeding:
 - [ ] `globs:`-mode rules use `globs:` and set `alwaysApply: false`
 - [ ] `description:`-mode rules use `description:`, omit `globs:`, and set `alwaysApply: false`
 - [ ] `alwaysApply: true` rules are reserved for content the agent must see on every conversation
-- [ ] Filename is kebab-case and ends in `.mdc`
+- [ ] Filename is kebab-case and ends in `.mdc` (Cursor ignores a plain `.md` file in `.cursor/rules/`)
 
 ---
 

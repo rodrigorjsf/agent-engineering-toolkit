@@ -9,6 +9,7 @@ description: "[What this skill does and when to use it. Third person. Include tr
      Rule: description ≤ 1024 chars; third person; no XML tags
      Rule: Frontmatter restricted to the six Agent Skills standard fields
            (name, description, license, compatibility, metadata, disable-model-invocation)
+           plus Cursor extensions paths (file scoping), icon, color (Custom Mode badge)
      Rule: Body under 500 lines
      Rule: Bundled-path references use relative paths from the skill root
            (e.g., references/foo.md, scripts/deploy.sh, assets/templates/foo.yaml)

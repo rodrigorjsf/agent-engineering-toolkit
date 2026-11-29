@@ -20,7 +20,9 @@ Cursor-native subagent frontmatter specification, model handling, and orchestrat
 
 The Cursor-native subagent frontmatter for this distribution uses **exactly four keys**. No other key may appear.
 
-| Field | Required | Allowed Value | Description |
+Cursor itself requires none of these fields (`name` defaults to the filename, `description` is optional). This distribution still writes all four: `name` is the stable identifier and `description` drives delegation.
+
+| Field | Required (this plugin) | Allowed Value | Description |
 |-------|----------|---------------|-------------|
 | `name` | Yes | Lowercase letters and hyphens; ≤64 chars | Display name and identifier; must be unique across the project's subagent set. |
 | `description` | Yes | Non-empty string, ≤1024 chars | Action-oriented summary that includes a "Use when..." trigger. The agent reads this to decide delegation. |
@@ -32,14 +34,14 @@ The Cursor-native subagent frontmatter for this distribution uses **exactly four
 
 ## Model Field
 
-The Cursor `model` field accepts three documented values: `inherit`, `fast`, and a specific model ID.
+The Cursor `model` field accepts `inherit` (the platform default) or a specific model ID, optionally with bracketed per-model options such as `model-id[effort=high]`. The former `fast` value no longer exists. A subagent may also run a different model than the parent picker, and billing follows the model that actually ran.
 
-For this distribution, **the value MUST be `inherit`**. The `fast` value and any specific model ID are not used by generated artifacts. Two reasons:
+For this distribution, **the value MUST be `inherit`**. A specific model ID (with or without options) is not used by generated artifacts. Two reasons:
 
 1. **Product-strict contract (ADR-0002).** Generated subagent definitions cannot embed product-branded model identifiers. `inherit` is the only Cursor-native value that satisfies this constraint.
 2. **Operational consistency.** Customizer-generated subagents should run on the same model as the parent agent so behavior is predictable across user environments and plan tiers.
 
-If a Cursor user explicitly opts into `fast` or a specific model ID for their own hand-edited subagent, the customizer does not block that — but the customizer never generates such a value.
+If a Cursor user explicitly opts into a specific model ID for their own hand-edited subagent, the customizer does not block that — but the customizer never generates such a value.
 
 
 ---
@@ -64,6 +66,8 @@ Cursor honors several subagent locations. This customizer generates into the Cur
 | Project subagent | `.cursor/agents/{name}.md` | Current project |
 | Plugin-scoped subagent | `plugins/{plugin}/agents/{name}.md` | Plugin context |
 
+Cursor also reads the agent directories other coding tools use, at project and user level, alongside `~/.cursor/agents/` (user). Project subagents beat user ones on a name clash, and `.cursor/` beats the other tools' directories.
+
 File naming: kebab-case `.md` filenames matching the subagent's `name` field (e.g., `security-reviewer.md` for `name: security-reviewer`).
 
 
@@ -76,6 +80,8 @@ File naming: kebab-case `.md` filenames matching the subagent's `name` field (e.
 **Sequential pipeline** — The parent invokes subagent A, takes its output, and uses it to brief subagent B. Sub-flow within the parent.
 
 **Parallel decomposition** — The parent launches multiple independent subagents simultaneously and aggregates their results.
+
+Cursor subagents run in the foreground (the parent blocks) or the background (`is_background`, not generated here), can be resumed by agent ID, and can run in isolated worktree or cloud copies when several of them edit files.
 
 | Pattern | When to use |
 |---------|-------------|
@@ -90,7 +96,7 @@ File naming: kebab-case `.md` filenames matching the subagent's `name` field (e.
 
 These constraints govern subagents authored by this customizer:
 
-- **Project subagents must not spawn other subagents.** Although Cursor's runtime supports nested launches, this project's convention restricts subagent invocation to the parent agent only. The generated system prompt must not instruct the subagent to delegate further.
+- **Project subagents must not spawn other subagents.** Cursor allows nested launches within a limit (the main agent and its direct subagents can launch subagents; a subagent launched by another subagent cannot), but this project's convention restricts subagent invocation to the parent agent only. The generated system prompt must not instruct the subagent to delegate further.
 - **Subagents do not inherit the parent's conversation history.** Pass relevant context inside the delegation prompt.
 - **Subagents do not inherit parent skills.** If a subagent needs domain knowledge, encode it in the system prompt.
 - **The frontmatter key set is closed.** Only `name`, `description`, `model`, `readonly` are permitted. Any other key is rejected by validation.

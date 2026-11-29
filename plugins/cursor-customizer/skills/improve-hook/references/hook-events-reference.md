@@ -16,7 +16,7 @@ Complete reference for Cursor's native hook events: triggers, matcher fields, an
 
 ## Event Summary Table
 
-Cursor exposes two families of hook events: Agent (Cmd+K / Agent Chat) and Tab (inline completions).
+Cursor exposes two families of hook events: Agent (Agent Chat) and Tab (inline completions).
 
 ### Agent events
 
@@ -26,7 +26,7 @@ Cursor exposes two families of hook events: Agent (Cmd+K / Agent Chat) and Tab (
 | `sessionEnd` | A composer conversation ends | No (fire-and-forget) |
 | `preToolUse` | Before any tool call executes (generic — fires for all tools) | Yes (`permission: "deny"`) |
 | `postToolUse` | After a tool call succeeds | No (output replacement / context injection) |
-| `postToolUseFailure` | After a tool call fails, times out, or is denied | No (observation only) |
+| `postToolUseFailure` | After a tool call fails, times out, or is denied | No (may return `additional_context`) |
 | `subagentStart` | Before a Task-tool subagent spawns | Yes (`permission: "deny"`) |
 | `subagentStop` | When a subagent finishes | No (may set `followup_message`) |
 | `beforeShellExecution` | Before any shell command runs | Yes (`permission: "deny"`) |
@@ -53,20 +53,22 @@ Cursor exposes two families of hook events: Agent (Cmd+K / Agent Chat) and Tab (
 
 ## Matcher Field by Event Type
 
-The `matcher` is a regex string. The field it matches against depends on the event:
+The `matcher` is a regex string (an empty string or `"*"` matches everything). The field it matches against depends on the event:
 
 | Event | Matcher filters on | Example values |
 |-------|-------------------|----------------|
 | `preToolUse`, `postToolUse`, `postToolUseFailure` | tool type | `Shell`, `Read`, `Write`, `Grep`, `Delete`, `Task`, or `MCP:<tool_name>` |
 | `subagentStart`, `subagentStop` | subagent type | `generalPurpose`, `explore`, `shell` |
 | `beforeShellExecution`, `afterShellExecution` | full shell command string | `curl|wget|nc`, `rm -rf` |
-| `beforeReadFile` | tool type | `TabRead`, `Read` |
-| `afterFileEdit` | tool type | `TabWrite`, `Write` |
-| `beforeSubmitPrompt` | the literal value documented in the Cursor hooks guide | (matched against the documented literal) |
-| `stop` | the literal value documented in the Cursor hooks guide | (matched against the documented literal) |
-| `afterAgentResponse` | the literal value documented in the Cursor hooks guide | (matched against the documented literal) |
-| `afterAgentThought` | the literal value documented in the Cursor hooks guide | (matched against the documented literal) |
-| No matcher support | always fires | `sessionStart`, `sessionEnd`, `beforeMCPExecution`, `afterMCPExecution`, `preCompact`, `beforeTabFileRead`, `afterTabFileEdit` |
+| `beforeReadFile` | fixed value | `Read` |
+| `afterFileEdit` | fixed value | `Write` |
+| `beforeTabFileRead` | fixed value | `TabRead` |
+| `afterTabFileEdit` | fixed value | `TabWrite` |
+| `beforeSubmitPrompt` | fixed value | `UserPromptSubmit` |
+| `stop` | fixed value | `Stop` |
+| `afterAgentResponse` | fixed value | `AgentResponse` |
+| `afterAgentThought` | fixed value | `AgentThought` |
+| No documented matcher | always fires | `sessionStart`, `sessionEnd`, `beforeMCPExecution`, `afterMCPExecution`, `preCompact` |
 
 For MCP tool filtering on `preToolUse`/`postToolUse`/`postToolUseFailure`, use the `MCP:<tool_name>` format.
 
@@ -75,7 +77,7 @@ For MCP tool filtering on `preToolUse`/`postToolUse`/`postToolUseFailure`, use t
 
 ## JSON Configuration Schema
 
-Cursor hooks live in a `hooks.json` file at the project or user scope. The top level is two keys: `version` and `hooks`. Under `hooks`, each event maps to an array of hook definitions.
+Cursor hooks live in a `hooks.json` file at the project or user scope. The top level is two keys: `version` (required, positive integer) and `hooks`. Under `hooks`, each event maps to an array of hook definitions.
 
 ```json
 {
@@ -101,7 +103,7 @@ Cursor hooks live in a `hooks.json` file at the project or user scope. The top l
 | `type` | `"command"` or `"prompt"` | `"command"` | Hook execution type |
 | `timeout` | number | platform default | Execution timeout in seconds |
 | `loop_limit` | number or `null` | `5` | Per-script auto-followup cap for `stop` and `subagentStop` |
-| `failClosed` | boolean | `false` | When `true`, hook failures (crash, timeout, invalid JSON) block the action instead of failing open |
+| `failClosed` | boolean | `false` | When `true`, hook failures (crash, timeout, non-zero exit, no output) block the action instead of failing open. Permission hooks block on invalid JSON or an invalid response regardless |
 | `matcher` | string | — | Regex filter; meaning depends on the event (see table above) |
 
 **Prompt-hook fields:** add `"type": "prompt"` and a `"prompt": "<natural-language criterion>"` field; an optional `"model"` field overrides the default fast model. The prompt receives the hook input via the auto-replaced `$ARGUMENTS` placeholder.
@@ -116,7 +118,7 @@ Cursor hooks live in a `hooks.json` file at the project or user scope. The top l
 | `command` | All events | Default; shell script over stdin/stdout |
 | `prompt` | All events | LLM evaluates a natural-language criterion; returns `{ ok, reason }` |
 
-Unlike some agent platforms, Cursor exposes only these two handler types — there is no separate `http` or `agent` handler. Use `command` for deterministic checks; reserve `prompt` for cases where natural-language judgment is genuinely required.
+Unlike some agent platforms, Cursor exposes only these two handler types — there is no separate `http` or `agent` handler. Cloud agents run `command` hooks only, and plugin hooks are command-only. Use `command` for deterministic checks; reserve `prompt` for cases where natural-language judgment is genuinely required.
 
 
 ---
