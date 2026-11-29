@@ -5,16 +5,16 @@ description: Compile a `docs/` source document into the `wiki/knowledge/` knowle
 
 # Wiki Ingest
 
-Mechanizes the data-ingest loop from ADR-0004 (Karpathy "LLM Knowledge Bases" methodology). Reads an immutable source document under `docs/` and compiles it into the curated `wiki/knowledge/` knowledge base — summary page, concept pages, backlinks, index, and log.
+Mechanizes the data-ingest loop from ADR-0004 (Karpathy "LLM Knowledge Bases" methodology). Reads a source document under `docs/` and compiles it into the curated `wiki/knowledge/` knowledge base — summary page, concept pages, backlinks, index, and log.
 
 ## Inputs
 
-- **Source path** — required. A file or directory under `docs/`. Passed as `$ARGUMENTS` (e.g., `docs/agentic-engineering/research-plan-implement-rpi.md`) or asked from the user when omitted.
+- **Source path** — required. A file or directory under `docs/`. Passed as `$ARGUMENTS` (e.g., `docs/agentic-engineering/building-agent-harness-martin-richards.md`) or asked from the user when omitted.
 - **Wiki state** — `wiki/knowledge/index.md` and `wiki/knowledge/log.md` for current page inventory.
 
 ## Invariants
 
-- **Never edit `docs/`.** It is the immutable raw layer. If the source is wrong, the user fixes it manually; ingest does not "correct" sources.
+- **Read `docs/`, write only `wiki/`.** A source's body is not ingest's to correct: read the currency block under its H1 first (ADR-0018), cite what the source says, and report a wrong source to the user.
 - **Lowercase-hyphen page names.** `claude-code-skills.md`, not `ClaudeCodeSkills.md`.
 - **Every page has Summary + Sources + Last updated frontmatter prose** per `wiki/CLAUDE.md` § Page format.
 - **Every factual claim cites its source.** Use `(source: <filename>)` after the claim.
@@ -38,7 +38,7 @@ Wait for the user to confirm or steer. **Do not write wiki files yet.**
 
 ### 3. Create or update the per-source summary page
 
-Add a page named after the source file slug (e.g., `wiki/knowledge/research-plan-implement-rpi.md`) following `wiki/CLAUDE.md` § Page format. Frontmatter prose:
+Add a page named after the source file slug (e.g., `wiki/knowledge/building-agent-harness-martin-richards.md`) following `wiki/CLAUDE.md` § Page format. Frontmatter prose:
 
 ```markdown
 # <Title>
@@ -92,6 +92,8 @@ Tell the user:
 - Suggested next ingestion candidates if related sources exist in `docs/`
 
 ## When to defer or escalate
+
+- **Many sources changed at once** (a mirror re-sync, a currency audit, a directory ingest touching most pages): read [`references/bulk-recompile.md`](references/bulk-recompile.md) before step 2.
 
 - **Ambiguous categorization.** If a concept could plausibly belong in multiple existing pages, ask the user before splitting/merging.
 - **Conflicts with existing content.** If the new source contradicts a claim already in the wiki, surface the contradiction explicitly in the per-source summary page and flag it in the log entry. Do not silently overwrite.
