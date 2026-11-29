@@ -1,0 +1,41 @@
+name: knowledge lint
+
+# Deterministic checks over the knowledge layer:
+# - scripts/wiki_lint.py: wiki/knowledge/ format, index, [[links]], anchors and
+#   citations (the mechanical half of /wiki-lint).
+# - scripts/governance_lint.py: no live file leans on a superseded ADR, and every
+#   rule/instruction ID in the normative source matrix points at a real file.
+# Both drifted silently for months before 2026-11-29 because nothing ran them.
+
+on:
+  pull_request:
+    paths:
+      - 'wiki/**'
+      - 'docs/**'
+      - '.claude/**'
+      - '.github/instructions/**'
+      - 'plugins/**'
+      - 'skills/**'
+      - 'scripts/**'
+      - '*.md'
+      - '.github/workflows/knowledge-lint.yml'
+
+concurrency:
+  group: knowledge-lint-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: wiki + governance lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unit tests for the lint scripts
+        run: python -m unittest discover -s scripts/tests -v
+      - name: Wiki lint
+        run: python scripts/wiki_lint.py
+      - name: Governance lint
+        run: python scripts/governance_lint.py
