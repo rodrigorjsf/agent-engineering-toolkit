@@ -79,7 +79,7 @@ A single `.md` file in `wiki/knowledge/` with frontmatter (Summary, Sources, Las
 _Avoid_: doc, article, note (these names are reserved for source documents in `docs/`)
 
 **Source document**:
-An immutable raw input under `docs/` (papers, vendor documentation, posts) ingested into the wiki. Never modified by agents — plays the role of Karpathy's `raw/` layer.
+A raw input under `docs/` (papers, vendor documentation, posts) ingested into the wiki — Karpathy's `raw/` layer. Its body is never rewritten: vendor mirrors are re-synced from upstream (ADR-0010) and every other source carries a currency block under its title (ADR-0018).
 _Avoid_: raw, original (we keep the existing `docs/` name; renaming would break too many cross-references)
 
 **Wiki-first lookup**:
@@ -236,7 +236,7 @@ The orchestrator's recovery path, the `recover_changed_files` MCP tool, for when
 _Avoid_: git-status recovery, changed-file scan (worktree fallback is the precise term — it is the fallback, not the primary path)
 
 **Subagent advisor policy** (superseded):
-Originally the decision that no orchestrate subagent consults an advisor, advisor passes belonging to the **orchestrator boundary** instead. Two findings superseded it. Mechanically it was never enforceable: the runtime injects the `advisor` tool into every subagent regardless of its `tools:` frontmatter, and the tool survives an explicit `disallowedTools: advisor`. In intent it no longer holds either — subagent advisor use is accepted, because enabling the advisor feature is the operator's choice, so a subagent that calls it stays within what the operator switched on. The `## Advisor policy` section in each definition, and its `-standard`/`-deep` parity, therefore record a preference rather than a boundary. See ADR-0009, pending a wording correction.
+Originally the decision that no orchestrate subagent consults an advisor, advisor passes belonging to the **orchestrator boundary** instead. Two findings superseded it. Mechanically it was never enforceable: the runtime injects the `advisor` tool into every subagent regardless of its `tools:` frontmatter, and the tool survives an explicit `disallowedTools: advisor`. In intent it no longer holds either — subagent advisor use is accepted, because enabling the advisor feature is the operator's choice, so a subagent that calls it stays within what the operator switched on. The `## Advisor policy` section in each definition, and its `-standard`/`-deep` parity, therefore record a preference rather than a boundary. See ADR-0009 (superseded; ADR-0017 records why), pending a wording correction.
 _Avoid_: no-advisor rule, advisor ban (there is no enforced prohibition — the frontmatter never produced one)
 
 **Investigator scope guard**:
