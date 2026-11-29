@@ -59,7 +59,7 @@ Inspect all files matching `plugins/cursor-initializer/skills/*/references/*.md`
 |-------|------|--------------|
 | ≤ 200 lines | Hard limit | `wc -l` — flag any file exceeding 200 |
 | Has `## Contents` section if > 100 lines | TOC required | `grep "## Contents"` for files > 100 lines |
-| Has source attribution (`Source:` or `Sources:`) | Attribution required | `grep -i "source:"` — flag files with 0 matches |
+| NO `Source:`/`Sources:` attribution lines (self-contained; `.claude/rules/reference-files.md`) | Required | `grep -i "^source:"` — flag files with any match |
 | Content framed as instructions, not scripts | No executable code blocks | Check for shell script patterns without instruction framing |
 | No `references/` path imports within file | No nested references | `grep "references/"` within file content |
 

@@ -81,7 +81,7 @@ Key design decisions:
 
 - **`model: inherit`** — Cursor agents inherit the model from the parent context.
 - **`readonly: true`** — boolean flag (not a tool whitelist); analysis agents cannot perform writes.
-- **Frontmatter is exactly four fields** — `name`, `description`, `model`, `readonly`. No additional fields.
+- **Frontmatter is exactly four fields** — `name`, `description`, `model`, `readonly`. No additional fields. This is plugin policy: Cursor also accepts `is_background`, and no longer requires `name` or `description` (`name` defaults to the filename), but this plugin always writes `name` and `description` because the description drives delegation.
 - **Isolated context** keeps each agent focused on one artifact type or verification job.
 
 #### Create Workflow
@@ -127,12 +127,13 @@ For local development and testing, load this repository through Cursor's local p
 # Clone the repository
 git clone https://github.com/rodrigorjsf/agent-engineering-toolkit.git ~/src/agent-engineering-toolkit
 
-# Register as a local Cursor plugin marketplace
+# Install as a local Cursor plugin. Copy it: Cursor skips a symlink whose target
+# lies outside ~/.cursor/plugins/local
 mkdir -p ~/.cursor/plugins/local
-ln -s ~/src/agent-engineering-toolkit ~/.cursor/plugins/local/agent-engineering-toolkit
+cp -r ~/src/agent-engineering-toolkit/plugins/cursor-customizer ~/.cursor/plugins/local/cursor-customizer
 ```
 
-Then restart Cursor (or run **Developer: Reload Window**). The repo root `.cursor-plugin/marketplace.json` exposes the `cursor-customizer` plugin alongside `cursor-initializer`.
+Then restart Cursor (or run **Developer: Reload Window**) and confirm the plugin in **Customize**. The repo root `.cursor-plugin/marketplace.json` exposes `cursor-customizer` alongside `cursor-initializer` when the repository is imported as a marketplace.
 
 ## Usage
 
@@ -158,7 +159,7 @@ The plugin distills two source families.
 
 ### Cursor Official Documentation
 
-- **[Cursor Rules](../../docs/cursor/rules.md)** — `.mdc` format, activation modes, scoping conventions.
+- **[Cursor Rules](../../docs/cursor/rules/rules.md)** — `.mdc` format, activation modes, scoping conventions.
 - **[Cursor Hooks Guide](../../docs/cursor/hooks/hooks-guide.md)** — hook event model, handler types, configuration format.
 - **[Cursor Agent Skills Guide](../../docs/cursor/skills/agent-skills-guide.md)** — `SKILL.md` package shape, discovery paths, bundled-resource conventions.
 - **[Cursor Subagents Guide](../../docs/cursor/subagents/subagents-guide.md)** — Cursor-native subagent format, `readonly` semantics, model-inheritance behavior.

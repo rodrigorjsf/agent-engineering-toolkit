@@ -54,7 +54,7 @@ Cursor hooks live in `hooks.json` with two top-level keys:
 Level 1: **`hooks` map** — keys are event names, values are arrays of hook definitions
 Level 2: **Hook definition** — at minimum a `command`; optionally `type`, `matcher`, `timeout`, `failClosed`, `loop_limit`
 
-Omit `matcher` to fire on every occurrence of the event.
+`version` is required (a positive integer; use `1`). Omit `matcher` (or use an empty string or `"*"`) to fire on every occurrence of the event.
 
 
 ---
@@ -92,11 +92,13 @@ The `matcher` field is a **regex string**. Which field it filters depends on the
 | `preToolUse`, `postToolUse`, `postToolUseFailure` | tool type | `Shell`, `Read`, `Write`, `Grep`, `Delete`, `Task`, `MCP:<tool_name>` |
 | `subagentStart`, `subagentStop` | subagent type | `generalPurpose`, `explore`, `shell` |
 | `beforeShellExecution`, `afterShellExecution` | full shell command string | `curl|wget|nc`, `rm -rf` |
-| `beforeReadFile` | tool type | `TabRead`, `Read` |
-| `afterFileEdit` | tool type | `TabWrite`, `Write` |
-| No matcher support | always fires | `sessionStart`, `sessionEnd`, `beforeMCPExecution`, `afterMCPExecution`, `preCompact`, `beforeTabFileRead`, `afterTabFileEdit` |
+| `beforeReadFile` | fixed value | `Read` |
+| `afterFileEdit` | fixed value | `Write` |
+| `beforeTabFileRead` | fixed value | `TabRead` |
+| `afterTabFileEdit` | fixed value | `TabWrite` |
+| No documented matcher | always fires | `sessionStart`, `sessionEnd`, `beforeMCPExecution`, `afterMCPExecution`, `preCompact` |
 
-Matchers on `beforeSubmitPrompt`, `stop`, `afterAgentResponse`, and `afterAgentThought` are matched against fixed literal values documented in the Cursor hooks guide; in practice these matchers add no filtering value and may be omitted.
+Matchers on `beforeSubmitPrompt`, `stop`, `afterAgentResponse`, and `afterAgentThought` are matched against the fixed values `UserPromptSubmit`, `Stop`, `AgentResponse`, and `AgentThought`; in practice these matchers add no filtering value and may be omitted.
 
 
 ---
@@ -109,8 +111,11 @@ Matchers on `beforeSubmitPrompt`, `stop`, `afterAgentResponse`, and `afterAgentT
 | `~/.cursor/hooks.json` | All your projects | `~/.cursor/` | No (local only) |
 | Enterprise system-wide config | Org-wide | Enterprise config dir | Yes, admin-controlled |
 | Team cloud config | Team-wide | Managed hooks dir | Yes, dashboard-controlled |
+| Installed plugin | Plugin users | Plugin install dir (`CURSOR_PLUGIN_ROOT`) | Yes; command hooks only |
 
-Priority order (highest to lowest): Enterprise → Team → Project → User. All matching hooks from every source run; merge conflicts resolve toward the higher-priority source.
+Priority order (highest to lowest): Enterprise → Team → Project → User; plugin hooks come after all of these. All matching hooks from every source run and their responses are merged: any `deny` wins over `ask`, and `ask` wins over `allow`, regardless of source. For other fields (e.g., `followup_message`) the last response wins, so a lower-priority source can override a higher one.
+
+Cloud agents run only command hooks from project, team, and enterprise sources (not `~/.cursor/hooks.json`), and skip `sessionStart`, `sessionEnd`, `beforeMCPExecution`, `afterMCPExecution`, `beforeTabFileRead`, `afterTabFileEdit`, and `workspaceOpen`.
 
 For project hooks, write paths relative to the project root (e.g., `.cursor/hooks/script.sh`). For user hooks, write paths relative to `~/.cursor/` (e.g., `./hooks/script.sh`).
 
@@ -127,11 +132,11 @@ For **command** hooks:
 
 | Exit code | Effect |
 |-----------|--------|
-| `0` | Hook succeeded; stdout JSON is consumed (e.g., `permission`, `additional_context`, `updated_input`) |
+| `0` | Hook succeeded; stdout JSON is consumed (e.g., `permission`, `additional_context`, `updated_input`). For permission hooks (`beforeShellExecution`, `beforeMCPExecution`, `beforeReadFile`, `beforeTabFileRead`, `subagentStart`, `preToolUse`), invalid JSON or a schema-mismatched response blocks the action |
 | `2` | Action blocked (equivalent to returning `permission: "deny"`) |
 | Other | Hook failed; action proceeds (fail-open by default) |
 
-To make a security-critical hook **fail closed** instead, set `"failClosed": true` on the hook definition. With `failClosed: true`, a crash, timeout, or invalid-JSON response blocks the action.
+To make a security-critical hook **fail closed** instead, set `"failClosed": true` on the hook definition. With `failClosed: true`, a crash, timeout, non-zero exit, or no output blocks the action. Permission hooks block on invalid JSON or an invalid response even without `failClosed`.
 
 For **prompt** hooks: the LLM returns `{ ok: boolean, reason?: string }`. When `ok: false`, the action is denied and `reason` is surfaced to the user.
 
@@ -148,5 +153,5 @@ For **prompt** hooks: the LLM returns `{ ok: boolean, reason?: string }`. When `
 - **Never log secrets** — `afterShellExecution` and `afterMCPExecution` see full outputs; redact credentials before forwarding to external systems.
 - **Set `failClosed: true` for security-critical hooks** — `beforeMCPExecution`, `beforeShellExecution`, and `beforeReadFile` should fail closed when a denial is the safer outcome.
 
-Use the Hooks tab in Cursor Settings to confirm hooks are loaded and to inspect execution traces.
+Use the Hooks tab in **Customize** (or the Hooks output channel) to confirm hooks are loaded and to inspect execution traces.
 

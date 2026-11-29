@@ -63,7 +63,7 @@ Applies to every file in `plugins/cursor-customizer/agents/*.md` (currently 6: `
 | A4 | NO `tools:` field present | Cursor constraint | CRITICAL |
 | A5 | NO `maxTurns:` field present | Cursor constraint | CRITICAL |
 | A6 | NO `paths:` field present | Cursor constraint | CRITICAL |
-| A7 | `model` value is exactly `inherit` (no `sonnet`, `opus`, `haiku`, or `claude-*` literals) | Cursor constraint | CRITICAL |
+| A7 | `model` value is exactly `inherit` (no `sonnet`, `opus`, `haiku`, or `claude-*` literals) | Plugin policy (Cursor also accepts a model ID) | CRITICAL |
 | A8 | No agent-spawning instructions in body | Prohibited | MAJOR |
 
 ---
@@ -76,7 +76,7 @@ Applies to all reference files in `plugins/cursor-customizer/skills/*/references
 |---|-------|-----------|----------|
 | R1 | File length ≤ 200 lines | Hard limit | CRITICAL |
 | R2 | `## Contents` TOC present if file > 100 lines | Required | MINOR |
-| R3 | Source attribution present (`Source:` or `Sources:`) | Required | MINOR |
+| R3 | NO `Source:`/`Sources:` attribution lines (references are self-contained; `.claude/rules/reference-files.md`) | Required | MINOR |
 | R4 | Content framed as instructions ("do this", "check for"), not documentation prose | Required | MAJOR |
 | R5 | No nested reference imports (references must not import other references) | Prohibited | MAJOR |
 
@@ -93,7 +93,7 @@ Applies to all templates in `plugins/cursor-customizer/skills/*/assets/templates
 | T3 | Placeholders use bracket convention: `[PLACEHOLDER_NAME]` | Required | MINOR |
 | T4 | `.mdc` rule templates use ONLY Cursor-native frontmatter keys (`description`, `alwaysApply`, `globs`) | Cursor constraint | CRITICAL |
 | T5 | `.mdc` rule templates do NOT contain `paths:` (Claude-specific) | Prohibited | CRITICAL |
-| T6 | `subagent-definition.md` template uses ONLY the four Cursor-native subagent frontmatter keys (`name`, `description`, `model: inherit`, `readonly: true`) | Cursor constraint | CRITICAL |
+| T6 | `subagent-definition.md` template uses ONLY the four Cursor-native subagent frontmatter keys (`name`, `description`, `model: inherit`, `readonly: true`) | Plugin policy (Cursor requires none of them) | CRITICAL |
 | T7 | `subagent-definition.md` template does NOT contain `tools:`, `maxTurns:`, `paths:`, or any literal model alias | Cursor constraint | CRITICAL |
 
 ---

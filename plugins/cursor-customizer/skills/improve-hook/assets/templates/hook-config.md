@@ -14,11 +14,11 @@
      Rule: Matchers apply only to events documented as supporting matchers in
            `references/hook-events-reference.md`. Setting a matcher on an event that does
            not support one (e.g., sessionStart, beforeMCPExecution, afterMCPExecution,
-           preCompact, beforeTabFileRead, afterTabFileEdit) is a structural error
-     Rule: Exit-code semantics — `0` = success, `2` = block; other non-zero exits fail open
-           by default. Set `"failClosed": true` on security-critical blocking hooks
-           (beforeMCPExecution, beforeShellExecution, beforeReadFile) so a crash, timeout,
-           or invalid-JSON response blocks the action
+           preCompact) is a structural error
+     Rule: Exit-code semantics — `0` = success, `2` = block; crashes, timeouts, and other
+           non-zero exits fail open by default. Set `"failClosed": true` on security-critical
+           blocking hooks (beforeMCPExecution, beforeShellExecution, beforeReadFile) so
+           those failures block the action. Permission hooks block on invalid JSON regardless
      Rule: Hook input arrives as JSON on stdin; the script's stdout JSON is consumed for
            `permission`, `additional_context`, `updated_input`, etc.
 -->

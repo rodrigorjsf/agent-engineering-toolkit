@@ -58,7 +58,7 @@ In monorepos, prefer narrow `globs:`-mode rules scoped to package paths over bro
 | `globs:`-mode rule per package | Package-specific tech stack quirks, dependency rules, exports patterns | Cross-repo decisions |
 
 > "Don't overload any rule scope. The agent sees all merged rules in its context."
-> — Industry Research, a-guide-to-agents.md lines 164-193
+> — Industry Research, a-guide-to-agents.md
 
 **Monorepo context scoping in Cursor**: In large monorepos, use `.cursor/rules/*.mdc` with narrow `globs:` patterns to limit rules to relevant packages. Rules with `alwaysApply: true` load for every request — keep them minimal.
 
@@ -104,7 +104,7 @@ Always use const instead of let. Never use var...
 | Everything in one rule | Exceeds ~150-200 instruction attention budget | Split by concern |
 
 > "There's a natural feedback loop that causes context files to grow dangerously large."
-> — Industry Research, a-guide-to-agents.md lines 34-43
+> — Industry Research, a-guide-to-agents.md
 
 ---
 

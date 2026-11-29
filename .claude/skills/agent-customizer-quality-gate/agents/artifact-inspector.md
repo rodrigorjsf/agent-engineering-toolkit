@@ -62,7 +62,7 @@ Inspect all files in `plugins/agent-customizer/skills/*/references/*.md`:
 |-------|------|--------------|
 | ≤ 200 lines | Hard limit | `wc -l` — flag any exceeding 200 |
 | `## Contents` section present if > 100 lines | TOC required | `grep "## Contents"` for files > 100 lines |
-| Source attribution present (`Source:` or `Sources:`) | Attribution required | `grep -i "^Source:"` |
+| NO `Source:`/`Sources:` attribution lines (self-contained; `.claude/rules/reference-files.md`) | Required | `grep -i "^source:"` — flag files with any match |
 | Content framed as instructions, not scripts or docs | Instruction framing | Check for "do this"/"check for" language vs documentation |
 | No nested reference imports within file | No nesting | `grep "references/"` in file content |
 

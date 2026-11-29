@@ -34,7 +34,7 @@ Evaluate existing `.cursor/rules/*.mdc` files and apply improvements. When the p
 ### Preflight Check
 
 Detect:
-- `.cursor/rules/` containing `.mdc` or `.md` → **has_rules**
+- `.cursor/rules/` containing `.mdc` or `.md` → **has_rules** (Cursor ignores plain `.md` there; flag each for renaming to `.mdc`)
 - `AGENTS.md` at root or any subdirectory → **has_agents_md**
 
 If neither: inform "No Cursor rules found. Run `init-cursor` to generate an optimized `.cursor/rules/*.mdc` hierarchy." and STOP. Otherwise, proceed with both flags.
@@ -45,7 +45,7 @@ Read `references/evaluation-criteria.md` for scoring rubric, bloat/staleness ind
 
 Delegate to `file-evaluator`, building task dynamically from flags:
 
-- **has_rules** — evaluate every `.cursor/rules/` file (`.mdc` and `.md`) for: files >200 lines; bloat (directory listings, obvious conventions, vague instructions); stale references; activation-mode mismatches (`alwaysApply: true` rules that should be `globs:` or `description:`); invalid `.mdc` frontmatter (only `description`, `alwaysApply`, `globs` allowed).
+- **has_rules** — evaluate every `.cursor/rules/` file (`.mdc`; flag plain `.md` as ignored by Cursor) for: files >200 lines; bloat (directory listings, obvious conventions, vague instructions); stale references; activation-mode mismatches (`alwaysApply: true` rules that should be `globs:` or `description:`); invalid `.mdc` frontmatter (only `description`, `alwaysApply`, `globs` allowed).
 - **has_agents_md AND has_rules** — same checks, plus classify each AGENTS.md content block by destination activation mode: `alwaysApply: true`, `globs: [...]`, `description: "..."`, or `discard` with one-sentence reason.
 - **has_agents_md only** — classify AGENTS.md content blocks only.
 

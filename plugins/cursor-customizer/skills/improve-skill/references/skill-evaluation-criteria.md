@@ -26,7 +26,7 @@ Scoring rubric for assessing existing Cursor SKILL.md packages before improvemen
 | Reference files >100 lines | Must include a `## Contents` table of contents |
 | `description` field | Present, non-empty, ≤ 1024 chars |
 | `name` field | Present, non-empty, 1-64 chars, kebab-case, matches parent folder |
-| Frontmatter fields | Restricted to the six recognised by the Agent Skills standard |
+| Frontmatter fields | Restricted to the six Agent Skills standard fields plus Cursor's `paths`, `icon`, `color` |
 | Phase structure | At least one clear phase defined |
 
 A skill violating any hard limit is flagged **OVER LIMIT** regardless of content quality.
@@ -60,7 +60,7 @@ For every instruction, line, and reference, ask: **"Would removing this cause th
 
 | Indicator | How to Detect |
 |-----------|---------------|
-| Deprecated frontmatter fields | Check field names against the six-field Agent Skills standard |
+| Deprecated frontmatter fields | Check field names against the six standard fields plus `paths`, `icon`, `color`; flag legacy `globs` (use `paths`) |
 | References to removed features or subagents | Verify subagent names and tool features still exist in the project |
 | Outdated discovery paths | Confirm bundled-path references resolve relative to the skill root |
 | Hardcoded file paths in SKILL.md body | Check that referenced bundled paths actually exist |
@@ -75,9 +75,9 @@ The Cursor distribution is product-strict. Apply the following allowlists to the
 
 | Check | Allowlist (anything else fails) |
 |-------|---------------------------------|
-| Frontmatter fields | Only the six recognised by the Agent Skills standard: `name`, `description`, `license`, `compatibility`, `metadata`, `disable-model-invocation` |
+| Frontmatter fields | Only the six Agent Skills standard fields (`name`, `description`, `license`, `compatibility`, `metadata`, `disable-model-invocation`) plus the Cursor extensions `paths`, `icon`, `color`; legacy `globs` is accepted by Cursor but flagged as stale |
 | Bundled-path references | Relative paths from the skill root only; no string-substitution variables of any form (no `${...}` or `$NAME` forms inside bundled paths) |
-| Discovery-path references | Only `.cursor/`, `.agents/`, and `~/.cursor/` are recognised; no references to discovery directories or memory files belonging to other agent platforms |
+| Discovery-path references | Only `.cursor/`, `.agents/`, `~/.cursor/`, and `~/.agents/` are recognised; no references to discovery directories or memory files belonging to other agent platforms |
 | Documentation citations | Local Cursor docs and vendor-neutral research only; no citations to product documentation for other agent platforms |
 
 ---
@@ -130,7 +130,7 @@ Score each dimension 1–10 based on observed issues:
 - Line 12: bundled path uses absolute form — switch to relative-from-skill-root
 
 **Foreign-Platform Dialect:**
-- Line 7: frontmatter field outside the six-field Agent Skills allowlist
+- Line 7: frontmatter field outside the Agent Skills + Cursor allowlist
 
 **Progressive Disclosure Issues:**
 - Phase 1 loads all 5 reference files at once; load per phase

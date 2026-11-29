@@ -1,6 +1,6 @@
 # Skill Authoring Guide
 
-Evidence-based guidance for creating effective Claude Code skills (SKILL.md files).
+Evidence-based guidance for creating effective agent skills (SKILL.md files).
 
 ---
 
@@ -10,7 +10,6 @@ Evidence-based guidance for creating effective Claude Code skills (SKILL.md file
 - Skill structure (frontmatter fields, naming, descriptions)
 - Progressive disclosure patterns (references, assets, on-demand loading)
 - Anti-patterns (what to avoid in skill authoring)
-- Invocation control (disable-model-invocation, user-invocable)
 
 ---
 
@@ -20,11 +19,11 @@ Evidence-based guidance for creating effective Claude Code skills (SKILL.md file
 
 Challenge each piece of content:
 
-- "Does Claude really need this explanation?"
-- "Can I assume Claude knows this already?"
+- "Does the agent really need this explanation?"
+- "Can I assume the agent knows this already?"
 - "Does this paragraph justify its token cost?"
 
-> "Claude is already very smart — only add context it doesn't have."
+> "The model is already very capable — only add context it doesn't have."
 > — skill-authoring-best-practices.md
 
 **Behavioral discipline** — every skill should make assumptions explicit, prefer the simplest complete path, keep changes surgical, and define clear validation targets before concluding.
@@ -39,15 +38,15 @@ Challenge each piece of content:
 | Medium | A preferred pattern exists; variation acceptable | Pseudocode or parameterized scripts |
 | Low | Operations are fragile; consistency critical | Exact scripts, no parameters |
 
-Analogy: Claude as a robot on a path — narrow bridge (low freedom) vs. open field (high freedom).
+Analogy: the agent as a robot on a path — narrow bridge (low freedom) vs. open field (high freedom).
 
 **Test with all models you plan to use:**
 
 | Model | Testing Consideration |
 |-------|----------------------|
-| Haiku | Provide enough guidance? (may need more detail) |
-| Sonnet | Clear and efficient? (balanced) |
-| Opus | Avoid over-explaining? (may need less) |
+| Smaller models | Provide enough guidance? (may need more detail) |
+| Mid-size models | Clear and efficient? (balanced) |
+| Largest models | Avoid over-explaining? (may need less) |
 
 
 ---
@@ -61,24 +60,19 @@ my-skill/
 ├── SKILL.md           # Main instructions (required)
 ├── references/        # Reference docs loaded on demand
 ├── assets/templates/  # Output templates
-└── scripts/           # Scripts Claude can execute
+└── scripts/           # Scripts the agent can execute
 ```
 
 **Frontmatter fields:**
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| `name` | Recommended | Lowercase, numbers, hyphens; max 64 chars; no "anthropic" or "claude" |
+| `name` | Recommended | Lowercase, numbers, hyphens; max 64 chars; matches directory name |
 | `description` | Recommended | What it does + when to use it; max 1024 chars; third person |
-| `disable-model-invocation` | No | `true` = user-only invocation; description not in context |
-| `user-invocable` | No | `false` = Claude-only; hidden from `/` menu |
-| `allowed-tools` | No | Tools Claude can use without prompting during skill |
-| `model` | No | Override model for this skill |
-| `effort` | No | `low`/`medium`/`high`/`max`; overrides session effort |
-| `context` | No | `fork` = run in isolated subagent context |
-| `agent` | No | Subagent type when `context: fork` is set |
-| `hooks` | No | Hooks scoped to this skill's lifecycle |
-| `argument-hint` | No | Autocomplete hint, e.g. `[issue-number]` |
+| `license` | No | License name or path to a bundled license file |
+| `compatibility` | No | Max 500 chars; environment requirements |
+| `metadata` | No | Map of string keys to string values (author, version, etc.) |
+| `allowed-tools` | No | Space-separated list of pre-approved tools (experimental) |
 
 
 ---
@@ -112,20 +106,7 @@ Read the bundled reference material for detailed context.
 **Pattern 2 — Phased loading:**
 Load only the references needed for each phase, not all at once.
 
-Keep SKILL.md under 500 lines. Move detailed reference material to separate files. Reference supporting files explicitly so Claude knows what they contain.
-
-
----
-
-## Invocation Control
-
-| Frontmatter | User can invoke | Claude can invoke | Description in context |
-|-------------|----------------|-------------------|----------------------|
-| (default) | Yes | Yes | Always loaded |
-| `disable-model-invocation: true` | Yes | No | Not loaded (manual only) |
-| `user-invocable: false` | No | Yes | Always loaded |
-
-Use `disable-model-invocation: true` for workflows with side effects (commit, deploy, send-message). Use `user-invocable: false` for background knowledge Claude should apply but users shouldn't invoke directly.
+Keep SKILL.md under 500 lines. Move detailed reference material to separate files. Reference supporting files explicitly so the agent knows what they contain.
 
 
 ---
@@ -134,10 +115,10 @@ Use `disable-model-invocation: true` for workflows with side effects (commit, de
 
 | Anti-Pattern | Problem | Fix |
 |-------------|---------|-----|
-| Explaining what Claude already knows | Wastes tokens; dilutes attention | Delete it |
+| Explaining what the agent already knows | Wastes tokens; dilutes attention | Delete it |
 | Generic descriptions ("helps with data") | Poor skill discovery | Be specific about what + when |
 | Inlining all reference content in SKILL.md | Context bloat on every invocation | Move to `references/` subdirectory |
 | Hardcoded absolute paths | Goes stale | Use relative `references/` paths for bundled files |
 | Over-explaining for Opus | Patronizing + token waste | Trust the model; provide minimal scaffolding |
-| Contradictions between phases | Claude picks one arbitrarily | Review all phases for consistency |
+| Contradictions between phases | The agent picks one arbitrarily | Review all phases for consistency |
 

@@ -17,7 +17,7 @@ Technical specification for Cursor SKILL.md format, frontmatter, directory struc
 
 ## Frontmatter Fields
 
-The Agent Skills standard, as adopted by Cursor, recognises exactly six frontmatter fields. No other fields are part of the standard.
+The Agent Skills standard defines six frontmatter fields. Cursor adds three of its own (`paths`, `icon`, `color`) and still accepts the legacy `globs` as a fallback for `paths`.
 
 | Field | Required | Constraints |
 |-------|----------|-------------|
@@ -27,8 +27,11 @@ The Agent Skills standard, as adopted by Cursor, recognises exactly six frontmat
 | `compatibility` | No | Environment requirements (system packages, network access, etc.) |
 | `metadata` | No | Arbitrary key-value mapping (author, version, etc.) |
 | `disable-model-invocation` | No | `true` = skill only included when explicitly invoked via `/skill-name` |
+| `paths` | No | Cursor extension. Glob patterns (comma-separated string or list); the skill is only surfaced when the agent works with matching files. Legacy `globs` is a fallback; write `paths` |
+| `icon` | No | Cursor extension. Badge icon when the skill is used as a Custom Mode (e.g. `beaker`, `bug`, `rocket`); unrecognised values fall back to a lightning icon |
+| `color` | No | Cursor extension. Badge color for Custom Mode: `default`, `green`, `cyan`, `blue`, `purple`, `magenta`, `orange`, `yellow`, `red`, `brand` |
 
-Frontmatter fields outside this set are foreign-platform dialect and must not appear in Cursor SKILL.md files.
+Frontmatter fields outside these nine are foreign-platform dialect and must not appear in Cursor SKILL.md files. A skill without a `description` is rarely picked by the agent, though it can still be invoked by name.
 
 
 ---
@@ -110,7 +113,16 @@ Cursor automatically loads skills from these directories:
 |----------|------|-------|
 | Project (open standard) | `.agents/skills/<name>/SKILL.md` | This project — portable across Agent Skills implementations |
 | Project (Cursor-native) | `.cursor/skills/<name>/SKILL.md` | This project — Cursor-specific |
-| User (global) | `~/.cursor/skills/<name>/SKILL.md` | All projects on this machine |
+| User (global) | `~/.cursor/skills/<name>/SKILL.md` | All projects on this machine; local only unless Sync Skills for Cloud Agents is on |
 
-When the same skill name exists in multiple locations, Cursor's own resolution rules apply. For new skills, choose `.cursor/skills/` when the skill is Cursor-specific and `.agents/skills/` when the skill should also be discoverable by other Agent Skills consumers.
+Cursor also loads skills from compatibility directories of other tools and from `~/.agents/skills/` (user-level, local machine only; never synced to Cloud Agents). When the same skill name exists in multiple locations, Cursor's own resolution rules apply. For new skills, choose `.cursor/skills/` when the skill is Cursor-specific and `.agents/skills/` when the skill should also be discoverable by other Agent Skills consumers.
 
+
+---
+
+## Invocation and Distribution
+
+- Agent-decided by default; `/skill-name` invokes manually and attaches the skill to one message. Use a skill as a Custom Mode (Option+Enter on Mac, Alt+Enter on Windows) to keep it on for the whole session.
+- Cursor ships built-in skills (e.g. `/create-skill`, `/create-rule`, `/create-hook`, `/create-subagent`, `/migrate-to-skills`) that appear beside user skills.
+- Cloud Agents see only project skills and skills synced via Settings > Agents > Sync Skills for Cloud Agents (syncs `~/.cursor/skills/` only). Automation runs load project skills only.
+- Skills are not imported from a bare GitHub URL: package them in a plugin and publish through a marketplace.

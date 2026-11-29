@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Governance lint: live files must not lean on superseded ADRs, and every
-rule/instruction ID in the normative source matrix must point at a real file.
+"""Governance lint: live files must not lean on superseded ADRs, every
+rule/instruction ID in the normative source matrix must point at a real file,
+and every docs-drift manifest must match the references on disk and cite
+sources that exist.
 
 A line that cites a superseded ADR passes only when it also names the
 successor ADR or the word "supersed" (it is describing the change, not using
@@ -132,9 +134,69 @@ def _matrix_findings(root):
     return out
 
 
+# Plugins whose references are first-party procedure, not distilled from docs/,
+# so there is no source to drift from and no manifest is required.
+NO_MANIFEST = {"orchestrate"}
+
+REPO_PATH = re.compile(r"`((?:docs|plugins|skills|\.claude|\.github)/[^`\s]+)`")
+
+
+def _manifests(root):
+    for path in [root / "skills/docs-drift-manifest.md", *sorted(root.glob("plugins/*/docs-drift-manifest.md"))]:
+        if path.exists():
+            base = path.parent / "skills" if path.parent.parent.name == "plugins" else path.parent
+            yield path, base
+
+
+def _manifest_findings(root):
+    """Every reference on disk is registered, every row names a real reference, every source exists."""
+    out = []
+    for path, base in _manifests(root):
+        rel = path.relative_to(root).as_posix()
+        skills = {d.name for d in base.iterdir() if d.is_dir()} if base.is_dir() else set()
+        registered, skill = {}, None
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except UnicodeDecodeError as exc:
+            out.append(Finding("manifest-unreadable", rel, 1, f"not valid UTF-8: {exc}"))
+            continue
+        for lineno, line in enumerate(lines, 1):
+            heading = re.match(r"^#{2,4} `?([^\s`]+)`?", line)
+            if heading:
+                skill = heading.group(1) if heading.group(1) in skills else None
+            if not line.startswith("|"):
+                continue
+            cells = line.strip().strip("|").split("|")
+            first = re.findall(r"`([^`]+)`", cells[0])
+            if first and "references/" in first[0] and not first[0].startswith(("docs/", "plugins/", "skills/")):
+                if first[0].startswith("references/") and skill is None:
+                    out.append(Finding("manifest-no-skill-context", rel, lineno, f"{first[0]} sits under no skill heading; use the `<skill>/references/...` form"))
+                    continue
+                ref = f"{skill}/{first[0]}" if first[0].startswith("references/") else first[0]
+                registered[ref] = lineno
+            for source in REPO_PATH.findall(line):
+                if any(ch in source for ch in "*?{["):
+                    continue
+                if not (root / source.rstrip("/")).exists():
+                    out.append(Finding("manifest-missing-source", rel, lineno, f"cites {source}, which does not exist"))
+        ignored = _ignored(root)
+        on_disk = {p.relative_to(base).as_posix() for p in base.glob("*/references/*.md") if p.relative_to(root).as_posix() not in ignored}
+        for ref in sorted(on_disk - registered.keys()):
+            out.append(Finding("manifest-unregistered", rel, 1, f"{ref} is on disk but not registered"))
+        for ref in sorted(registered.keys() - on_disk):
+            out.append(Finding("manifest-orphan-row", rel, registered[ref], f"{ref} is registered but not on disk"))
+    ignored_all = _ignored(root)
+    plugins = sorted(p for p in (root / "plugins").iterdir() if p.is_dir()) if (root / "plugins").is_dir() else []
+    for plugin in plugins:
+        has_refs = any(p.relative_to(root).as_posix() not in ignored_all for p in plugin.glob("skills/*/references/*.md"))
+        if has_refs and plugin.name not in NO_MANIFEST and not (plugin / "docs-drift-manifest.md").exists():
+            out.append(Finding("manifest-absent", plugin.relative_to(root).as_posix(), 1, "plugin has skill references but no docs-drift-manifest.md"))
+    return out
+
+
 def lint(repo_root):
     root = Path(repo_root)
-    return _adr_findings(root) + _matrix_findings(root)
+    return _adr_findings(root) + _matrix_findings(root) + _manifest_findings(root)
 
 
 def main(argv=None):

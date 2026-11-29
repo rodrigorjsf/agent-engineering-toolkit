@@ -59,7 +59,7 @@ For every instruction, line, and reference, ask: **"Would removing this cause th
 | Deprecated or non-Cursor event names | Verify against the Cursor event vocabulary in `hook-events-reference.md` |
 | Invalid tool names in matcher | Check tool-type matcher values against current Cursor tool names |
 | Hardcoded absolute paths to scripts that don't exist | Verify each absolute `command` path; relative paths (not starting with `/`) are plausible and not a staleness indicator *(staleness-evaluation heuristic only; Phase 4 validation uses a stricter existence check — see `hook-validation-criteria.md`)* |
-| Outdated subagent-type matcher values | Verify against documented subagent types (`generalPurpose`, `explore`, `shell`) |
+| Outdated subagent-type matcher values | Verify against documented subagent types (`generalPurpose`, `explore`, `shell`, etc.) |
 | Matcher set on an event that does not support matchers | Cross-check against `hook-events-reference.md` "Matcher Field by Event Type" |
 
 

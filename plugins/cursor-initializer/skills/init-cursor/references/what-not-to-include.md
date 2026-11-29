@@ -55,7 +55,7 @@ If the instruction passes this test, include it. If it fails (agent would do the
 
 **Ball-of-mud growth**: Each time the agent does something wrong, adding a rule feels productive. After hundreds of iterations over months, the rule set becomes unmaintainable and hurts agent performance. Refactor instead.
 
-**Comprehensive-over-restrained mindset**: More content feels safer but performs worse. "Unnecessary requirements from context files make tasks harder." — Industry Research (ETH)
+**Comprehensive-over-restrained mindset**: More content feels safer but does not pay off. In the ETH study (v3), context files did not significantly change task success (LLM-generated: -0.5% / -2%; developer-written: +2.4%) yet raised cost 20-23%; agents followed the extra instructions, which meant more exploration and reasoning. Repository overviews did not help agents find relevant files. — Industry Research (ETH)
 
 ---
 

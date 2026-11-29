@@ -47,7 +47,7 @@ For every instruction, line, and reference, ask: **"Would removing this cause th
 | Multi-thousand-word system prompts | Slower runtime; harder to maintain; obscures the routing signal |
 | Redundant boilerplate paragraphs (warm-ups, polite framing) | Wastes context budget without changing behavior |
 | Aggressive delegation phrasing ("CRITICAL: MUST use") | Overtriggers for unrelated requests; normal language preferred |
-| Duplicate subagent with the same purpose as a built-in role | Built-in subagents already cover exploration / shell / browser; do not recreate |
+| Duplicate subagent with the same purpose as a built-in role | Built-in subagents (Explore, Browser) already cover codebase search and browser work; do not recreate |
 | Vague "use for general tasks" descriptions | Cursor cannot route to the subagent reliably |
 
 

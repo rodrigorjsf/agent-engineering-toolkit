@@ -117,7 +117,7 @@ Section `## Canonical Semantic-Tag Convention Checks`.
 2. Apply checks VA1–VA8. `<TRIGGER>` absence is **silent** — do not record it as a finding.
 3. For any `<RULES>` occurrence, record as informational (same rule as above).
 
-Note: Cursor subagents use `model: inherit` and `readonly: true` frontmatter. The body convention
+Note: this plugin's Cursor subagents use `model: inherit` and `readonly: true` frontmatter (plugin policy; Cursor also accepts a model ID and `is_background`). The body convention
 (semantic tags) is platform-agnostic — the same strictness tiers apply regardless of frontmatter.
 
 **Strictness tiers (apply verbatim):**
@@ -208,7 +208,7 @@ Before declaring the gate complete, confirm the following against
    the correct source path and cited section/range.
 2. **Parity families intact** — if any shared-copy reference or template was changed, verify all
    copies in the parity family remain in sync per the parity matrix in Phase 2.
-3. **Cursor frontmatter posture intact** — every file in `plugins/cursor-customizer/agents/`
+3. **Cursor frontmatter posture intact** (plugin policy, narrower than the platform) — every file in `plugins/cursor-customizer/agents/`
    still uses Cursor-native frontmatter exclusively (`name`, `description`, `model: inherit`,
    `readonly: true`); none has been promoted to include `tools:`, `maxTurns:`, or `paths:`.
 4. **No Claude-Code contamination** — no slice-authored cursor-customizer artifact contains

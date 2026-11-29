@@ -4,6 +4,8 @@ Centralized registry of all reference file → source doc mappings for drift det
 
 base_path: `plugins/cursor-customizer/skills/`
 
+Updated: 2026-11-29 — every Cursor-derived reference re-validated against the 2026-11-11 Cursor mirrors (`git diff 24bbf70 -- docs/cursor/`); the hook validation and evaluation references and `artifact-format-routing.md` registered.
+
 ## Purpose
 
 This manifest maps every per-skill reference file under `plugins/cursor-customizer/skills/*/references/` to the source documents it distills. Source documents are:
@@ -50,11 +52,11 @@ The check runs as part of the plugin's quality gate and may also be invoked manu
 
 ### create-hook
 
-_(populated by the hooks-support slice)_
+_See § Slice D below._
 
 ### improve-hook
 
-_(populated by the hooks-support slice)_
+_See § Slice D below._
 
 ### create-skill
 
@@ -111,20 +113,21 @@ This slice populates the `create-skill` and `improve-skill` reference inventorie
 
 | Reference File | Source Type | Source |
 |----------------|-------------|--------|
-| `references/skill-authoring-guide.md` | Derived (≤200 lines, with attribution) | `docs/cursor/skills/agent-skills-guide.md` |
-| `references/skill-format-reference.md` | Derived | `docs/cursor/skills/agent-skills-guide.md` |
-| `references/skill-validation-criteria.md` | Derived | `docs/cursor/skills/agent-skills-guide.md` |
+| `references/skill-authoring-guide.md` | Derived (≤200 lines) | `docs/cursor/skills/agent-skills-guide.md`; `docs/shared/skills-standard/agentskills-specification.md` |
+| `references/skill-format-reference.md` | Derived | `docs/cursor/skills/agent-skills-guide.md`; `docs/shared/skills-standard/agentskills-specification.md` |
+| `references/skill-validation-criteria.md` | Derived | `docs/cursor/skills/agent-skills-guide.md`; `docs/shared/skills-standard/agentskills-specification.md` |
 | `references/behavioral-guidelines.md` | Verbatim copy | `plugins/agent-customizer/skills/create-skill/references/behavioral-guidelines.md` |
 | `references/prompt-engineering-strategies.md` | Verbatim copy | `plugins/agent-customizer/skills/create-skill/references/prompt-engineering-strategies.md` |
+| `references/artifact-format-routing.md` | Derived | `docs/adr/0007-skill-body-semantic-tag-convention.md`; `docs/html-structure/thariq-html-effectiveness.md` (currency: could not verify) |
 
 ### improve-skill
 
 | Reference File | Source Type | Source |
 |----------------|-------------|--------|
-| `references/skill-authoring-guide.md` | Derived (≤200 lines, with attribution) | `docs/cursor/skills/agent-skills-guide.md` |
-| `references/skill-format-reference.md` | Derived | `docs/cursor/skills/agent-skills-guide.md` |
-| `references/skill-validation-criteria.md` | Derived | `docs/cursor/skills/agent-skills-guide.md` |
-| `references/skill-evaluation-criteria.md` | Derived | `docs/cursor/skills/agent-skills-guide.md`; Industry Research (`docs/general-llm/Evaluating-AGENTS-paper.pdf`, Deletion Test section) |
+| `references/skill-authoring-guide.md` | Derived (≤200 lines) | `docs/cursor/skills/agent-skills-guide.md`; `docs/shared/skills-standard/agentskills-specification.md` |
+| `references/skill-format-reference.md` | Derived | `docs/cursor/skills/agent-skills-guide.md`; `docs/shared/skills-standard/agentskills-specification.md` |
+| `references/skill-validation-criteria.md` | Derived | `docs/cursor/skills/agent-skills-guide.md`; `docs/shared/skills-standard/agentskills-specification.md` |
+| `references/skill-evaluation-criteria.md` | Derived | `docs/cursor/skills/agent-skills-guide.md`; `docs/shared/skills-standard/agentskills-specification.md`; Industry Research (`docs/general-llm/Evaluating-AGENTS-paper.pdf`, Deletion Test section) |
 | `references/behavioral-guidelines.md` | Verbatim copy | `plugins/agent-customizer/skills/create-skill/references/behavioral-guidelines.md` |
 | `references/prompt-engineering-strategies.md` | Verbatim copy | `plugins/agent-customizer/skills/create-skill/references/prompt-engineering-strategies.md` |
 
@@ -132,7 +135,7 @@ The two verbatim files are copied (not symlinked) into both `create-skill/refere
 
 ---
 
-## Slice E: skills
+## Source Doc Index
 
 | Source Doc | Referenced By (count) |
 |------------|----------------------|
@@ -143,6 +146,8 @@ The two verbatim files are copied (not symlinked) into both `create-skill/refere
 | Industry Research: `research-context-engineering-comprehensive.md` | 3 (create-rule: validation-criteria; improve-rule: validation-criteria, evaluation-criteria) |
 | `plugins/agent-customizer/skills/create-rule/references/prompt-engineering-strategies.md` | 2 (create-rule, improve-rule — verbatim copy) |
 | `docs/cursor/skills/agent-skills-guide.md` | 7 |
+| `docs/shared/skills-standard/agentskills-specification.md` | 7 |
+| `docs/cursor/hooks/hooks-guide.md` | 7 |
 | `plugins/agent-customizer/skills/create-skill/references/behavioral-guidelines.md` | 2 |
 | `plugins/agent-customizer/skills/create-skill/references/prompt-engineering-strategies.md` | 2 |
 
@@ -150,7 +155,7 @@ The two verbatim files are copied (not symlinked) into both `create-skill/refere
 
 ## Slice D: hooks
 
-Mappings added by the hooks-support slice. Both `create-hook` and `improve-hook` ship the same two derived references and one verbatim copy.
+Mappings added by the hooks-support slice. Both `create-hook` and `improve-hook` ship the same three derived references and one verbatim copy; `improve-hook` adds an evaluation rubric.
 
 ### Derived references (distilled from a Cursor source doc)
 
@@ -160,6 +165,9 @@ Mappings added by the hooks-support slice. Both `create-hook` and `improve-hook`
 | `improve-hook/references/hook-authoring-guide.md` | `docs/cursor/hooks/hooks-guide.md` | Identical to the `create-hook` copy (intra-plugin shared) |
 | `create-hook/references/hook-events-reference.md` | `docs/cursor/hooks/hooks-guide.md` | Authoritative Cursor-native event vocabulary the orchestration consults during validation |
 | `improve-hook/references/hook-events-reference.md` | `docs/cursor/hooks/hooks-guide.md` | Identical to the `create-hook` copy (intra-plugin shared) |
+| `create-hook/references/hook-validation-criteria.md` | `docs/cursor/hooks/hooks-guide.md` | Structural and semantic checks: events, matchers, exit codes, `failClosed`, `version` |
+| `improve-hook/references/hook-validation-criteria.md` | `docs/cursor/hooks/hooks-guide.md` | Identical to the `create-hook` copy (intra-plugin shared) |
+| `improve-hook/references/hook-evaluation-criteria.md` | `docs/cursor/hooks/hooks-guide.md` | Improve-only scoring rubric |
 
 ### Verbatim copy (from the agent-customizer plugin)
 

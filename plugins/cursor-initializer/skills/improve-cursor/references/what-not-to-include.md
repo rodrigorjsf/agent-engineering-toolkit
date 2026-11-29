@@ -25,7 +25,7 @@ Apply to each candidate line: **"Would removing this cause the agent to make mis
 
 - **Auto-generated files** — never run `/init` or scripts to generate from generic boilerplate; they flood the file with content "useful for most scenarios" instead of restraining to truly-needed instructions.
 - **Ball-of-mud growth** — adding a rule each time the agent errs accumulates into an unmaintainable file. Refactor instead.
-- **Comprehensive-over-restrained mindset** — more content feels safer but performs worse. "Unnecessary requirements from context files make tasks harder." (ETH Zurich abstract)
+- **Comprehensive-over-restrained mindset** — more content feels safer but does not pay off. ETH study v3: context files did not significantly change task success (LLM-generated -0.5% / -2%; developer-written +2.4%) yet raised cost 20-23%; overviews did not help.
 
 ---
 

@@ -96,6 +96,83 @@ class ReviewRegressionTests(unittest.TestCase):
         self.assertEqual(self.repo.codes(), [("superseded-adr", ".claude/rules/z.md")])
 
 
+MANIFEST = """# Docs Drift Manifest
+
+## Reference File Registry
+
+### create-thing
+
+| Reference File | Source Docs |
+|----------------|-------------|
+| `references/guide.md` | `docs/a.md` |
+
+## Slice D: other
+
+| Reference file | Source doc |
+|----------------|------------|
+| `improve-thing/references/rubric.md` | `docs/a.md` |
+"""
+
+
+class DriftManifestTests(unittest.TestCase):
+    def setUp(self):
+        self.repo = Repo()
+        self.repo.put("docs/a.md", "# A\n")
+        self.repo.put("plugins/p/skills/create-thing/references/guide.md", "# Guide\n")
+        self.repo.put("plugins/p/skills/improve-thing/references/rubric.md", "# Rubric\n")
+
+    def tearDown(self):
+        self.repo.close()
+
+    def test_manifest_that_registers_every_reference_passes(self):
+        self.repo.put("plugins/p/docs-drift-manifest.md", MANIFEST)
+        self.assertEqual(self.repo.codes(), [])
+
+    def test_reference_missing_from_its_manifest_fails(self):
+        self.repo.put("plugins/p/docs-drift-manifest.md", MANIFEST)
+        self.repo.put("plugins/p/skills/create-thing/references/new.md", "# New\n")
+        findings = governance_lint.lint(self.repo.root)
+        self.assertEqual([(f.code, f.file) for f in findings], [("manifest-unregistered", "plugins/p/docs-drift-manifest.md")])
+        self.assertIn("create-thing/references/new.md", findings[0].message)
+
+    def test_manifest_source_that_does_not_exist_fails(self):
+        self.repo.put("plugins/p/docs-drift-manifest.md", MANIFEST.replace("`docs/a.md` |\n\n## Slice", "`docs/gone.md` |\n\n## Slice"))
+        findings = governance_lint.lint(self.repo.root)
+        self.assertEqual([f.code for f in findings], ["manifest-missing-source"])
+        self.assertIn("docs/gone.md", findings[0].message)
+
+    def test_plugin_with_references_but_no_manifest_fails(self):
+        self.repo.put("plugins/q/skills/do-thing/references/guide.md", "# Guide\n")
+        self.repo.put("plugins/p/docs-drift-manifest.md", MANIFEST)
+        self.assertEqual(self.repo.codes(), [("manifest-absent", "plugins/q")])
+
+    def test_exempt_plugin_without_manifest_passes(self):
+        self.repo.put("plugins/orchestrate/skills/run/references/procedure.md", "# Procedure\n")
+        self.repo.put("plugins/p/docs-drift-manifest.md", MANIFEST)
+        self.assertEqual(self.repo.codes(), [])
+
+    def test_relative_row_under_a_non_skill_heading_is_not_misattributed(self):
+        text = MANIFEST + "\n## Slice X: notes\n\n| Reference File | Source |\n|---|---|\n| `references/guide.md` | `docs/a.md` |\n"
+        self.repo.put("plugins/p/docs-drift-manifest.md", text)
+        codes = [f.code for f in governance_lint.lint(self.repo.root)]
+        self.assertEqual(codes, ["manifest-no-skill-context"])
+
+    def test_backticked_skill_heading_sets_context(self):
+        self.repo.put("plugins/p/docs-drift-manifest.md", MANIFEST.replace("### create-thing", "### `create-thing`"))
+        self.assertEqual(self.repo.codes(), [])
+
+    def test_glob_patterns_in_tables_are_not_checked_as_sources(self):
+        text = MANIFEST + "\n| Note | Pattern |\n|---|---|\n| scope | `plugins/*/skills/*/references/*.md` |\n"
+        self.repo.put("plugins/p/docs-drift-manifest.md", text)
+        self.assertEqual(self.repo.codes(), [])
+
+    def test_manifest_row_for_a_deleted_reference_fails(self):
+        self.repo.put("plugins/p/docs-drift-manifest.md", MANIFEST)
+        (self.repo.root / "plugins/p/skills/improve-thing/references/rubric.md").unlink()
+        findings = governance_lint.lint(self.repo.root)
+        self.assertEqual([f.code for f in findings], ["manifest-orphan-row"])
+
+
 class GitIgnoreTests(unittest.TestCase):
     def test_gitignored_files_are_not_scanned(self):
         repo = Repo()

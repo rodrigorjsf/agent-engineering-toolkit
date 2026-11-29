@@ -26,7 +26,7 @@ Any skill violating these criteria must be fixed before proceeding:
 | Reference files >100 lines | Must include a `## Contents` table of contents |
 | `description` field | Present, non-empty, ≤ 1024 chars, no XML tags |
 | `name` field | Present, non-empty, lowercase letters/numbers/hyphens only, max 64 chars, matches parent folder |
-| Frontmatter fields | Restricted to `name`, `description`, `license`, `compatibility`, `metadata`, `disable-model-invocation` |
+| Frontmatter fields | Restricted to `name`, `description`, `license`, `compatibility`, `metadata`, `disable-model-invocation`, plus the Cursor-recognised `paths`, `icon`, `color` |
 | Contradictions between phases | 0 |
 
 
@@ -71,9 +71,9 @@ The Cursor distribution is product-strict. The skill tree (SKILL.md, references,
 
 | Check | Allowlist (anything else fails) |
 |-------|---------------------------------|
-| Frontmatter fields | Only the six recognised by the Agent Skills standard: `name`, `description`, `license`, `compatibility`, `metadata`, `disable-model-invocation` |
+| Frontmatter fields | Only the six Agent Skills standard fields (`name`, `description`, `license`, `compatibility`, `metadata`, `disable-model-invocation`) plus the Cursor extensions `paths`, `icon`, `color`; legacy `globs` is accepted by Cursor but flagged as stale |
 | Bundled-path references | Relative paths from the skill root only (e.g., `references/foo.md`, `scripts/deploy.sh`, `assets/templates/foo.yaml`); no string-substitution variables of any form (no `${...}` or `$NAME` forms inside bundled paths) |
-| Discovery-path references | Only `.cursor/`, `.agents/`, and `~/.cursor/` are recognised; no references to discovery directories or memory files belonging to other agent platforms |
+| Discovery-path references | Only `.cursor/`, `.agents/`, `~/.cursor/`, and `~/.agents/` are recognised; no references to discovery directories or memory files belonging to other agent platforms |
 | Documentation citations | Local Cursor docs and vendor-neutral research only; no citations to product documentation for other agent platforms |
 
 ---
