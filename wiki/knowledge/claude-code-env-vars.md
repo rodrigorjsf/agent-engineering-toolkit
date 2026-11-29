@@ -2,7 +2,7 @@
 
 **Summary**: Complete reference for the environment variables that control Claude Code behavior — authentication, model selection, provider routing, feature toggles, timeouts, and observability — with precedence rules and settings-file scoping.
 **Sources**: env-var-ref.md
-**Last updated**: 2026-06-11
+**Last updated**: 2026-11-29
 
 ---
 
@@ -18,6 +18,8 @@ Variables can be set per-invocation in the shell, or durably in a `settings.json
   }
 }
 ```
+
+The values above are illustrative examples, not defaults; the default `BASH_DEFAULT_TIMEOUT_MS` is 120000 (2 minutes) (source: env-var-ref.md).
 
 The settings file you choose controls scope:
 
@@ -43,7 +45,7 @@ Claude Code reads environment variables at startup; changes take effect on the n
 
 ## Variable Reference
 
-Variables are grouped by functional category. A full alphabetical table is in the source document (source: env-var-ref.md).
+Variables are grouped by functional category. A full alphabetical table is in the source document, which as of the 2026-11-29 mirror lists roughly 430 variables (source: env-var-ref.md).
 
 ### Authentication
 
@@ -70,7 +72,9 @@ Variables are grouped by functional category. A full alphabetical table is in th
 | `ANTHROPIC_VERTEX_BASE_URL` | Override Vertex AI endpoint URL |
 | `ANTHROPIC_FOUNDRY_BASE_URL` | Full base URL for Foundry resource |
 | `ANTHROPIC_FOUNDRY_RESOURCE` | Foundry resource name; required when `ANTHROPIC_FOUNDRY_BASE_URL` is not set |
-| `ANTHROPIC_VERTEX_PROJECT_ID` | GCP project ID for Vertex AI; overridden by `GCLOUD_PROJECT` or `GOOGLE_CLOUD_PROJECT` |
+| `ANTHROPIC_VERTEX_PROJECT_ID` | GCP project ID that Google Cloud's Agent Platform requests are addressed to (the earlier `GCLOUD_PROJECT`/`GOOGLE_CLOUD_PROJECT` override note is no longer in the mirrored table) |
+| `ANTHROPIC_GOOGLE_CLOUD_PROJECT` / `ANTHROPIC_GOOGLE_CLOUD_LOCATION` / `ANTHROPIC_GOOGLE_CLOUD_BASE_URL` | Settings for the Anthropic-on-Google-Cloud provider enabled by `CLAUDE_CODE_USE_ANTHROPIC_GOOGLE_CLOUD` |
+| `ANTHROPIC_BEDROCK_MANTLE_BASE_URL` | Override the Bedrock Mantle endpoint URL |
 | `ANTHROPIC_AWS_BASE_URL` | Override Claude Platform on AWS endpoint |
 | `ANTHROPIC_AWS_WORKSPACE_ID` | Required for Claude Platform on AWS; sent as `anthropic-workspace-id` header |
 | `AWS_BEARER_TOKEN_BEDROCK` | Bedrock API key for authentication |
@@ -85,22 +89,25 @@ Skip auth with: `CLAUDE_CODE_SKIP_BEDROCK_AUTH`, `CLAUDE_CODE_SKIP_VERTEX_AUTH`,
 | Variable | Purpose |
 |---|---|
 | `ANTHROPIC_MODEL` | Model to use. Overridden by `--model` and `/model` |
-| `CLAUDE_CODE_SUBAGENT_MODEL` | Model for [[claude-code-subagents]]; see model-config docs |
-| `CLAUDE_CODE_EFFORT_LEVEL` | Effort level: `low`, `medium`, `high`, `xhigh`, `max`, or `auto`. Takes precedence over `/effort` and `effortLevel` setting |
+| `CLAUDE_CODE_SUBAGENT_MODEL` | Default model for [[claude-code-subagents]], agent-team teammates and workflow agents not assigned a model another way |
+| `CLAUDE_CODE_EFFORT_LEVEL` | Effort level: `low`, `medium`, `high`, `xhigh`, `max` (available levels depend on the model); `auto` or `unset` returns control to Claude Code. Takes precedence over `--effort`, `/effort`, and the `modelSettings`/`effortLevel` settings; a `maxEffortLevel` cap still applies |
 | `ANTHROPIC_DEFAULT_SONNET_MODEL` / `ANTHROPIC_DEFAULT_HAIKU_MODEL` / `ANTHROPIC_DEFAULT_OPUS_MODEL` / `ANTHROPIC_DEFAULT_FABLE_MODEL` | Pin default model IDs per tier |
 | `ANTHROPIC_CUSTOM_MODEL_OPTION` | Model ID added as a custom entry in the `/model` picker |
 | `ANTHROPIC_CUSTOM_MODEL_OPTION_NAME` | Display name for the custom model entry (defaults to model ID) |
 | `ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION` | Display description for the custom model entry |
 | `ANTHROPIC_SMALL_FAST_MODEL` | [DEPRECATED] Background Haiku-class model name |
 | `ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION` | Override AWS region for the Haiku-class model on Bedrock |
-| `CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING` | Set to `1` to disable adaptive reasoning on Opus 4.6 / Sonnet 4.6; fall back to fixed `MAX_THINKING_TOKENS` budget |
+| `CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING` | Set to `1` to disable adaptive reasoning on Opus 4.6 / Sonnet 4.6; fall back to fixed `MAX_THINKING_TOKENS` budget. No effect on Fable models, Sonnet 5 and later, Haiku 5.5, or Opus 4.7 and later |
 | `CLAUDE_CODE_DISABLE_LEGACY_MODEL_REMAP` | Prevent automatic remapping of Opus 4.0/4.1 to current Opus on Anthropic API |
-| `MAX_THINKING_TOKENS` | Override extended thinking token budget; `0` disables thinking on Anthropic API (except Fable 5) |
+| `MAX_THINKING_TOKENS` | Override extended thinking token budget; `0` disables thinking on the Anthropic API, except on Opus 5.5, Sonnet 5.5, Haiku 5.5 and the Fable models, which cannot have thinking turned off. Capped one token below max output tokens, never below 1,024 |
 | `CLAUDE_CODE_ALWAYS_ENABLE_EFFORT` | Set `1` to send effort parameter with every request, even for unrecognized model IDs (e.g. gateway aliases) |
 | `CLAUDE_CODE_DISABLE_1M_CONTEXT` | Disable 1M context window variants in the model picker |
 | `CLAUDE_CODE_MAX_OUTPUT_TOKENS` | Maximum output tokens per request |
-| `CLAUDE_CODE_MAX_CONTEXT_TOKENS` | Override assumed context window size; only takes effect when `DISABLE_COMPACT` is also set |
-| `FALLBACK_FOR_ALL_PRIMARY_MODELS` | Make all models stop retrying on repeated overload when no fallback is configured |
+| `CLAUDE_CODE_MAX_CONTEXT_TOKENS` | Override the context window size Claude Code assumes for the active model; as of v2.1.193 how it applies depends on how the model ID resolves (the earlier "only with `DISABLE_COMPACT`" condition is not in the refreshed table) |
+| `CLAUDE_CODE_DISABLE_REFUSAL_FALLBACK` | Set `1` to turn off the automatic model switch when a safety classifier flags a request |
+| `CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK` | Set `1` to stop Claude Code on Bedrock / Google Cloud's Agent Platform instead of falling back when a model is disabled mid-session |
+| `CLAUDE_CODE_SUBAGENT_EFFORT` | Default effort level for subagents and workflow agents (`low` to `max`); does not apply to forks, forked skills or teammates (v2.1.315+) |
+| `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` | Set `1` to force one model onto subagents, teammates and workflow agents |
 
 `VERTEX_REGION_CLAUDE_*` variables override Vertex AI region per model (e.g. `VERTEX_REGION_CLAUDE_4_6_SONNET`). See source for the full list (source: env-var-ref.md).
 
@@ -108,13 +115,14 @@ Skip auth with: `CLAUDE_CODE_SKIP_BEDROCK_AUTH`, `CLAUDE_CODE_SKIP_VERTEX_AUTH`,
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `API_TIMEOUT_MS` | 600000 (10 min) | Timeout for API requests in ms; max 2147483647 |
+| `API_TIMEOUT_MS` | 600000 (10 min) | Time each API request attempt has to receive response headers; does not limit a streaming response afterwards; max 2147483647 |
 | `API_FORCE_IDLE_TIMEOUT` | — | Override 5-minute idle timeout on streaming; `0` = disable, `1` = keep |
 | `BASH_DEFAULT_TIMEOUT_MS` | 120000 (2 min) | Default timeout for long-running Bash commands |
 | `BASH_MAX_TIMEOUT_MS` | 600000 (10 min) | Maximum timeout the model can set for Bash commands |
-| `CLAUDE_CODE_MAX_RETRIES` | 10 | Number of retries for failed API requests |
+| `CLAUDE_CODE_MAX_RETRIES` | 10 | Number of retries for failed API requests; retrying can stop earlier on `529` overloaded errors (e.g. the third `529` with an API key on an Opus model) |
+| `CLAUDE_CODE_OVERLOADED_RETRY_BASE_DELAY_MS` / `_MAX_DELAY_MS` | 500 / 32000 | Backoff start and ceiling for `529` retries |
 | `CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS` | 600000 (10 min) | Stall timeout for background subagents; timer resets on each streaming event |
-| `CLAUDE_STREAM_IDLE_TIMEOUT_MS` | — | Timeout before the streaming idle watchdog closes a stalled connection; minimum 5 min when set explicitly |
+| `CLAUDE_STREAM_IDLE_TIMEOUT_MS` | — | Timeout before the event- and byte-level idle watchdogs close a stalled connection; lower values are clamped to 5 min when set explicitly; `CLAUDE_BYTE_STREAM_IDLE_TIMEOUT_MS` takes precedence for the byte level |
 | `CLAUDE_ENABLE_STREAM_WATCHDOG` | — | Force-enable (`1`) or disable (`0`) the event-level streaming watchdog |
 | `CLAUDE_ENABLE_BYTE_WATCHDOG` | — | Force-enable (`1`) or disable (`0`) the byte-level streaming watchdog |
 | `CLAUDE_ENABLE_BYTE_WATCHDOG_BEDROCK` | off | Enable byte-level watchdog on Bedrock `vnd.amazon.eventstream` responses |
@@ -124,7 +132,7 @@ Skip auth with: `CLAUDE_CODE_SKIP_BEDROCK_AUTH`, `CLAUDE_CODE_SKIP_VERTEX_AUTH`,
 | Variable | Purpose |
 |---|---|
 | `BASH_MAX_OUTPUT_LENGTH` | Max characters in Bash output before saving to file and sending path |
-| `TASK_MAX_OUTPUT_LENGTH` | Max characters in subagent output before truncation (default 32000, max 160000) |
+| `TASK_MAX_OUTPUT_LENGTH` | **Removed in v2.1.277, now a no-op**, together with the `TaskOutput` tool it sized; Claude reads a background task's output file with `Read` |
 | `CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS` | Override token limit for file reads |
 | `CLAUDE_CODE_MAX_OUTPUT_TOKENS` | Max output tokens per request |
 | `MAX_MCP_OUTPUT_TOKENS` | Max tokens in MCP tool responses (default 25000; warning above 10000) |
@@ -146,7 +154,10 @@ Variables beginning with `CLAUDE_CODE_DISABLE_` turn off specific capabilities. 
 | `CLAUDE_CODE_DISABLE_ATTACHMENTS` | `@`-syntax file attachments (sent as plain text instead) |
 | `CLAUDE_CODE_DISABLE_FAST_MODE` | Fast mode |
 | `CLAUDE_CODE_DISABLE_THINKING` | Omits `thinking` parameter from requests (compatibility for proxies that reject it) |
-| `CLAUDE_CODE_DISABLE_ADVISOR_TOOL` | Advisor tool; `/advisor` command and `advisorModel` become unavailable (v2.1.98+) |
+| `CLAUDE_CODE_DISABLE_ADVISOR_TOOL` | Advisor tool; `/advisor` becomes unavailable, `advisorModel` is ignored, and `--advisor` is accepted but has no effect |
+| `CLAUDE_CODE_DISABLE_WEB_FETCH` | The WebFetch tool; WebSearch stays available (v2.1.285+) |
+| `CLAUDE_CODE_DISABLE_ARTIFACT` | The Artifact tool; once set, no settings file turns it back on |
+| `CLAUDE_CODE_DISABLE_EXPLORE_PLAN_AGENTS` | The built-in Explore and Plan subagents; Claude explores with search tools or the general-purpose subagent instead |
 | `CLAUDE_CODE_DISABLE_CRON` | Scheduled tasks; the `/loop` skill becomes unavailable |
 | `CLAUDE_CODE_DISABLE_FILE_CHECKPOINTING` | File checkpointing; `/rewind` cannot restore code changes |
 | `CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY` | "How is Claude doing?" session quality surveys |
@@ -176,12 +187,13 @@ Variables beginning with `CLAUDE_CODE_DISABLE_` turn off specific capabilities. 
 
 | Variable | Purpose |
 |---|---|
-| `CLAUDE_CODE_MAX_TOOL_USE_CONCURRENCY` | Max parallel read-only tools and subagents (default 10) |
+| `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` | Max subagents running in one session before the Agent tool refuses to spawn another (default 20; v2.1.217+) |
+| `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` | Subagent layers allowed below the main conversation (default 3; `1` turns nesting off). The default was 1 in v2.1.217-v2.1.218 and became 3 in v2.1.219 |
+| `CLAUDE_CODE_WORKFLOW_MAX_CONCURRENT_AGENTS` | Agents one workflow run executes at once, `1` to `256` (default up to 16; v2.1.269+) |
 | `CLAUDE_CODE_MAX_TURNS` | Cap agentic turns; overridden by `--max-turns` when both are set |
-| `TASK_MAX_OUTPUT_LENGTH` | Max characters in subagent output before truncation |
 | `CLAUDE_ASYNC_AGENT_STALL_TIMEOUT_MS` | Stall timeout for background subagents |
-| `CLAUDE_CODE_FORK_SUBAGENT` | Set `1` to make forked subagents the model's default; `0` to disable |
-| `CLAUDE_AUTO_BACKGROUND_TASKS` | Set `1` to force-enable automatic backgrounding of long-running tasks |
+| `CLAUDE_CODE_FORK_SUBAGENT` | Fork mode is **on by default** and lets Claude start forks on its own; set `0` to turn it off (the earlier "set `1` to make forks the default" wording is outdated) |
+| `CLAUDE_AUTO_BACKGROUND_TASKS` | Set `1` to force-enable automatic backgrounding: a subagent moves to the background after about two minutes; also backgrounds long MCP tool calls in non-interactive mode (v2.1.212+) |
 | `CLAUDE_AGENT_SDK_DISABLE_BUILTIN_AGENTS` | Set `1` to disable built-in subagent types (Explore, Plan) in `-p` mode |
 | `CLAUDE_AGENT_SDK_MCP_NO_PREFIX` | Set `1` to skip `mcp__<server>__` prefix on SDK-created MCP server tool names |
 | `CLAUDE_CODE_EXIT_AFTER_STOP_DELAY` | Time in ms to wait after query loop becomes idle before auto-exiting (SDK/automated use) |
@@ -197,10 +209,11 @@ These variables are set automatically in hook subprocesses or configure hook beh
 | `CLAUDE_ENV_FILE` | Claude Code / hooks | Path to a shell script run before each Bash command; used by `SessionStart`, `Setup`, `CwdChanged`, and `FileChanged` hooks to persist env vars |
 | `CLAUDE_EFFORT` | Claude Code | Active effort level for the turn: `low`, `medium`, `high`, `xhigh`, `max`; only set when model supports effort parameter |
 | `CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS` | User | Override time budget for `SessionEnd` hooks (default 1.5s, auto-raised to highest per-hook `timeout` up to 60s) |
+| `CLAUDE_CODE_BRIDGE_SESSION_ID` | Claude Code | Remote Control session ID, set in Bash and hook subprocesses while a Remote Control connection is active |
 | `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` | User | Max consecutive `Stop`/`SubagentStop` blocks before override (default 8; `0` = no cap) |
 | `CLAUDE_CODE_SHELL` | User | Override automatic shell detection |
-| `CLAUDE_CODE_SHELL_PREFIX` | User | Command prefix that wraps all shell commands Claude spawns (Bash, hooks, status line, MCP stdio) |
-| `CLAUDE_CODE_BASH_MAINTAIN_PROJECT_WORKING_DIR` | User | Return to original working directory after each Bash/PowerShell command in main session |
+| `CLAUDE_CODE_SHELL_PREFIX` | User | Command prefix that wraps shell commands Claude spawns (Bash, shell-form hooks, status line, MCP stdio startup); PowerShell and exec-form hooks run without it |
+| `CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR` | User | Return to original working directory after each Bash/PowerShell command in main session |
 
 ### Plugin Management
 
@@ -208,6 +221,7 @@ See [[claude-code-plugins]] for plugin structure and distribution documentation.
 
 | Variable | Purpose |
 |---|---|
+| `CLAUDE_CODE_PLUGIN_DIRS` | Plugin directories to load for the session, like repeated `--plugin-dir` flags (`:`/`;` separated, absolute or `~` paths; v2.1.280+) |
 | `CLAUDE_CODE_PLUGIN_CACHE_DIR` | Override plugins root directory (defaults to `~/.claude/plugins`) |
 | `CLAUDE_CODE_PLUGIN_GIT_TIMEOUT_MS` | Timeout for git operations during plugin install/update (default 120000) |
 | `CLAUDE_CODE_PLUGIN_PREFER_HTTPS` | Set `1` to clone GitHub shorthand sources over HTTPS instead of SSH |
@@ -223,7 +237,7 @@ See [[claude-code-plugins]] for plugin structure and distribution documentation.
 
 | Variable | Purpose |
 |---|---|
-| `CLAUDE_CODE_SYNC_SKILLS` | Set `1` to download claude.ai skills before first query and resync every 10 min (non-interactive `-p` mode only) |
+| `CLAUDE_CODE_SYNC_SKILLS` | Set `1` to download the skills enabled for your claude.ai account; in `-p` mode it also waits up to `CLAUDE_CODE_SYNC_SKILLS_WAIT_TIMEOUT_MS` before the first query. Requires claude.ai authentication |
 | `CLAUDE_CODE_SYNC_SKILLS_INSTALL_TIMEOUT_MS` | Timeout for mid-session skills resync (default 30000) |
 | `CLAUDE_CODE_SYNC_SKILLS_WAIT_TIMEOUT_MS` | Timeout for first query to wait on initial skills sync (default 5000) |
 | `SLASH_COMMAND_TOOL_CHAR_BUDGET` | Override character budget for skill metadata shown to the Skill tool |
@@ -235,12 +249,12 @@ See [[claude-code-mcp]] for full MCP integration documentation.
 | Variable | Purpose |
 |---|---|
 | `MCP_TIMEOUT` | MCP server startup timeout (default 30000 ms) |
-| `MCP_TOOL_TIMEOUT` | MCP tool execution timeout (default ~28 hours; per-server `timeout` in `.mcp.json` overrides) |
+| `MCP_TOOL_TIMEOUT` | MCP tool execution timeout (default 100000000 ms, ~28 hours); for HTTP/SSE/claude.ai connector servers each request also times out after 60 s unless this or the per-server `timeout` is above 60000 |
 | `MCP_CONNECT_TIMEOUT_MS` | How long blocking MCP startup waits before snapshotting the tool list (default 5000) |
-| `MCP_CONNECTION_NONBLOCKING` | Controls whether startup waits for MCP servers; default non-blocking since v2.1.142 |
+| `MCP_CONNECTION_NONBLOCKING` | Startup is non-blocking by default; set `0` to wait for servers before the first query. Servers with `alwaysLoad: true` still make startup wait |
 | `MCP_SERVER_CONNECTION_BATCH_SIZE` | Max local (stdio) MCP servers to connect in parallel at startup (default 3) |
 | `MCP_REMOTE_SERVER_CONNECTION_BATCH_SIZE` | Max remote (HTTP/SSE) MCP servers to connect in parallel (default 20) |
-| `ENABLE_TOOL_SEARCH` | Controls MCP tool search / deferred tool loading (`true`, `auto`, `auto:N`, `false`) |
+| `ENABLE_TOOL_SEARCH` | Controls MCP tool search; unset or `true` defers MCP tools, `auto` / `auto:N` turn it on at N% (default 10%) of the context window, `false` loads all upfront |
 | `MAX_MCP_OUTPUT_TOKENS` | Max tokens in MCP tool responses (default 25000) |
 | `CLAUDE_CODE_MCP_ALLOWLIST_ENV` | Set `1` to spawn stdio MCP servers with only a safe baseline env plus the server's configured `env` |
 | `MCP_CLIENT_SECRET` | OAuth client secret for MCP servers requiring pre-configured credentials |
@@ -263,7 +277,7 @@ See [[claude-code-mcp]] for full MCP integration documentation.
 |---|---|
 | `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` | Set `1` to strip credentials from subprocess environments (Bash, hooks, MCP stdio); on Linux also runs Bash in isolated PID namespace |
 | `CLAUDE_CODE_SCRIPT_CAPS` | JSON object limiting how many times specific scripts may be invoked per session (requires `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`) |
-| `CLAUDE_CODE_SAFE_MODE` | Set `1` to start in safe mode: no CLAUDE.md, skills, plugins, hooks, MCP servers, auto memory; equivalent to `--safe-mode` |
+| `CLAUDE_CODE_SAFE_MODE` | Set `1` to start in safe mode: no CLAUDE.md, skills, plugins, hooks, MCP servers, custom commands/agents, output styles, workflows, themes, keybindings, status line, LSP servers, or auto memory; managed settings policy still applies |
 | `CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK` | Disable non-streaming fallback when streaming fails mid-stream (prevents duplicate tool execution via proxy) |
 | `CLAUDE_CODE_PERFORCE_MODE` | Set `1` for Perforce-aware write protection (blocks write if target lacks owner-write bit) |
 | `CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST` | Set by host platforms to prevent user settings from overriding provider routing |
@@ -271,7 +285,7 @@ See [[claude-code-mcp]] for full MCP integration documentation.
 
 ### Observability (OpenTelemetry)
 
-Requires `CLAUDE_CODE_ENABLE_TELEMETRY=1` to activate. Standard OTLP exporter variables (`OTEL_METRICS_EXPORTER`, `OTEL_LOGS_EXPORTER`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_METRIC_EXPORT_INTERVAL`, `OTEL_RESOURCE_ATTRIBUTES`) are also supported (source: env-var-ref.md).
+Requires `CLAUDE_CODE_ENABLE_TELEMETRY=1` to activate. Standard OTLP exporter variables are also used; the 2026-11-29 mirror mentions `OTEL_EXPORTER_OTLP_ENDPOINT` and `OTEL_METRIC_EXPORT_INTERVAL`, and the other standard `OTEL_*` names this page listed earlier (`OTEL_METRICS_EXPORTER`, `OTEL_LOGS_EXPORTER`, `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_EXPORTER_OTLP_HEADERS`, `OTEL_RESOURCE_ATTRIBUTES`) should be checked against the source (source: env-var-ref.md).
 
 | Variable | Purpose |
 |---|---|
@@ -296,7 +310,6 @@ Requires `CLAUDE_CODE_ENABLE_TELEMETRY=1` to activate. Standard OTLP exporter va
 | Variable | Purpose |
 |---|---|
 | `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` | Set `1` to enable experimental agent teams |
-| `CLAUDE_CODE_TEAM_NAME` | Name of the agent team this teammate belongs to; set automatically on team members |
 
 See [[claude-code-agent-teams]] for full documentation.
 
@@ -319,7 +332,7 @@ See [[claude-code-agent-teams]] for full documentation.
 | `DEBUG` | Set `1` to enable debug mode (equivalent to `--debug`); truthy: `1`, `true`, `yes`, `on` only |
 | `CLAUDE_CODE_GLOB_HIDDEN` | Set `false` to exclude dotfiles from Glob tool results |
 | `CLAUDE_CODE_GLOB_NO_IGNORE` | Set `false` to make Glob respect `.gitignore` patterns |
-| `CLAUDE_CODE_GLOB_TIMEOUT_SECONDS` | Glob tool file discovery timeout (default 20s; 60s on WSL) |
+| `CLAUDE_CODE_GLOB_TIMEOUT_SECONDS` | Timeout for Glob and Grep tool searches (default 20s; 60s on WSL) (source: env-var-ref.md) |
 
 ### Developer Experience
 
@@ -353,9 +366,10 @@ See [[claude-code-agent-teams]] for full documentation.
 | Variable | Purpose |
 |---|---|
 | `CLAUDE_CODE_RESUME_INTERRUPTED_TURN` | Set `1` to automatically resume if the previous session ended mid-turn |
+| `CLAUDE_CODE_GOAL_CHECKIN_MINUTES` | Minutes background work can keep an active goal waiting before Claude is asked to check on it (default 30; `0` off; v2.1.234+) |
 | `CLAUDE_CODE_RESUME_PROMPT` | Override the continuation message injected on resume (default: `Continue from where you left off.`) |
 | `CLAUDE_CODE_SKIP_PROMPT_HISTORY` | Set `1` to skip writing prompt history and transcripts; sessions do not appear in `--resume` |
-| `CLAUDE_CODE_ENABLE_AUTO_MODE` | Set `1` to enable auto mode on Bedrock, Vertex AI, and Foundry (v2.1.158+) |
+| `CLAUDE_CODE_ENABLE_AUTO_MODE` | Accepted for compatibility and has **no effect**: auto mode is available by default on every provider (setting `1` was required in v2.1.158 through v2.1.206) |
 | `CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY` | Set `1` to populate `/model` picker from gateway's `/v1/models` endpoint |
 
 ### Deprecations and Removed Variables
@@ -366,7 +380,12 @@ See [[claude-code-agent-teams]] for full documentation.
 | `ENABLE_PROMPT_CACHING_1H_BEDROCK` | Deprecated; use `ENABLE_PROMPT_CACHING_1H` |
 | `CLAUDE_CODE_OPUS_4_6_FAST_MODE_OVERRIDE` | Removed in v2.1.160 (no-op) |
 | `CLAUDE_CODE_ENABLE_OPUS_4_7_FAST_MODE` | Removed in v2.1.142 |
-| `CLAUDE_CODE_FORCE_SESSION_PERSISTENCE` | Removed in v2.1.170 |
+| `CLAUDE_CODE_FORCE_SESSION_PERSISTENCE` | Documented again in the 2026-11-29 mirror: forces transcript persistence, prompt history and `claude agents` registration when launched inside another Claude Code session (earlier page said removed in v2.1.170) |
+| `TASK_MAX_OUTPUT_LENGTH` | Removed in v2.1.277 (no-op) |
+| `CLAUDE_CODE_MAX_SUBAGENTS_PER_SESSION` | Removed in v2.1.224 (no-op) |
+| `CLAUDE_CODE_CONNECT_TIMEOUT_MS` | Removed in v2.1.186; use `API_TIMEOUT_MS` |
+| `CLAUDE_SUBAGENT_BG_SHELL_MAX_MS` | Removed in v2.1.260 (no-op) |
+| `CLAUDE_CODE_AUTO_BACKGROUND_WORKER_CHECKIN_SECONDS` | Removed in v2.1.283; use `CLAUDE_CODE_WORKER_CHECKIN_SCHEDULE` |
 
 ---
 

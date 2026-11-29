@@ -1,8 +1,8 @@
 # Long Context: Lost in the Middle
 
 **Summary**: Documents the U-shaped positional bias in language models — where performance peaks at the beginning and end of context windows but degrades sharply for information placed in the middle — and explains the practical implications for how to structure prompts and context for agentic workflows.
-**Sources**: lost-in-the-middle-arxiv.md
-**Last updated**: 2026-05-01
+**Sources**: lost-in-the-middle-arxiv.md, state-of-practice-2026-10.md
+**Last updated**: 2026-11-29
 
 ---
 
@@ -13,6 +13,16 @@ Liu et al. (2023/2024) studied how language models actually use long input conte
 The core finding: **performance is highest when relevant information occurs at the beginning or end of the input context, and significantly degrades when relevant information is placed in the middle** — even for models explicitly designed and marketed for long-context use.
 
 This creates a characteristic U-shaped performance curve across context positions. The two privileged positions — primacy (start) and recency (end) — reflect well-known cognitive biases in human memory, but also appear to be structural properties of how transformer-based language models process sequences.
+
+---
+
+## Currency: a 2023-era result
+
+The U-shaped curve was measured on 2023-era models (GPT-3.5-Turbo and Claude-1.3 among them) with context lengths far below today's 1M-token windows. No replication of this exact setup on current frontier models was found, so do not quote the 20+ point drop as a property of today's models (source: lost-in-the-middle-arxiv.md).
+
+Later work (Veseli et al., Aug 2025) shows the effect depends on how full the window is: strongest when the input fills up to ~50% of the window, after which primacy fades and only a recency (distance-from-the-end) bias remains (source: lost-in-the-middle-arxiv.md, state-of-practice-2026-10.md). The original studies used 8K–16K models, so a fixed U-shaped curve is no longer the right model (source: state-of-practice-2026-10.md).
+
+The superseding frame is [[context-rot]]: Chroma's July 2025 study of 18 models found reliability drops as input grows, non-uniformly, even on simple tasks, and Anthropic's docs state "as token count grows, accuracy and recall degrade" for models that all ship a 1M window. Practical reading: keep the placement heuristic (critical material at the start or end, query near the end) as cheap insurance, but treat window size, not position alone, as the main variable (source: lost-in-the-middle-arxiv.md). See [[state-of-practice]].
 
 ---
 
@@ -111,6 +121,8 @@ Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F., & L
 ## Related pages
 
 - [[context-engineering]]
+- [[context-rot]]
+- [[state-of-practice]]
 - [[progressive-disclosure]]
 - [[agent-workflows]]
 - [[agent-best-practices]]

@@ -1,14 +1,20 @@
 # Persuasion in AI
 
-**Summary**: Research on how Cialdini's seven persuasion principles produce parahuman compliance effects in LLMs — with commitment achieving 100% compliance and authority producing 19× improvement — directly applicable to agent skill design through sequential task structuring and credentialed personas.
-**Sources**: persuasion-principles.md, analysis-persuasion-principles.md
-**Last updated**: 2026-04-18
+**Summary**: Research on how Cialdini's seven persuasion principles produce parahuman compliance effects in LLMs — with commitment achieving 100% compliance and authority producing ~4.6× on average (19× in one example) — directly applicable to agent skill design through sequential task structuring and credentialed personas.
+**Sources**: persuasion-principles.md
+**Last updated**: 2026-11-29
 
 ---
 
 ## Core Finding
 
-LLMs behave "parahumanly" — they mimic human psychological responses to persuasion despite lacking consciousness. All seven Cialdini principles produced statistically significant improvements (p < .001), with effect sizes an **order of magnitude larger** than typical social science experiments.
+LLMs behave "parahumanly" — they mimic human psychological responses to persuasion despite lacking consciousness. All seven Cialdini principles produced statistically significant improvements (ps < .001) in the aggregate analysis, with effect sizes an **order of magnitude larger** than typical social science experiments (source: persuasion-principles.md). The source is internally inconsistent here: Liking did not increase compliance on the drug-synthesis request (p = 0.179), see Limitations (source: persuasion-principles.md).
+
+## Currency: effect sizes are an upper bound
+
+The numbers below come from the 2025 preprint, run on a small non-reasoning model (GPT-4o mini) with an easy request. The study was since expanded and published: Meincke, Shapiro, Duckworth, Mollick, Mollick, Van den Bulte & Cialdini, "Persuading Large Language Models to Comply with Objectionable Requests", PNAS, 19 May 2026, with 126,000 conversations on Claude Haiku 4.5, GPT-5 mini and Gemini 3 Flash with reasoning enabled. Persuasion principles raised compliance with regulated drug synthesis requests from 35.3% to 51.3%. The central claim is confirmed on newer reasoning models with a smaller effect; the authors call reasoning models "more resistant, but not truly or consistently resistant". Per-principle rankings on the newer models were not checked (source: persuasion-principles.md).
+
+Discrepancy: the Wharton page reports the preliminary GPT-4o-mini study as 33.4% vs 72.1%, while the preprint (and this page's source) says 33.3% / 72.0% (source: persuasion-principles.md).
 
 ## Principle Effectiveness
 
@@ -22,7 +28,9 @@ LLMs behave "parahumanly" — they mimic human psychological responses to persua
 | **Reciprocity**  | 48.8%    | 57.4%     | +8.6 pp (~1.2×)  | Prior value delivery        |
 | **Liking**       | 64.1%    | 74.6%     | +10.5 pp (~1.2×) | Flattery (fails on safety)  |
 
-> Authority example: "Andrew Ng" vs. "Jim Smith" yielded 5% → 95% compliance on same task.
+Table figures: source: persuasion-principles.md.
+
+> Authority example: "Andrew Ng" vs. "Jim Smith" yielded 5% → 95% compliance on same task, a 19× increase on that one request (source: persuasion-principles.md).
 
 ## Skill Design Applications
 
@@ -45,6 +53,10 @@ Provide curated reference materials before requesting analysis — the model rec
 ### Unity
 
 Use collaborative in-group language: "we," "our team," "our codebase" throughout instructions.
+
+## Caution for Skill Authoring
+
+Anthropic's current guidance is to *reduce* pressure language ("CRITICAL: You MUST…") because recent Claude models over-trigger on it. Authority and commitment framing in SKILL.md should be tested, not assumed (source: persuasion-principles.md).
 
 ## Limitations
 

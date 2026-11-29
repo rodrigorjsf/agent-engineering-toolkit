@@ -2,6 +2,36 @@
 
 ---
 
+## 2026-11-29 — Lint: full wiki after the docs/ refresh recompile
+
+**Scope:** all 49 pages. Mechanical checks (format, index, links, citations, dates) ran in a script over the full set; contradiction and concept-gap review ran as four read-only cluster reviews (Claude Code; Cursor + cross-platform; context research; agentic + routing).
+
+**Findings:** P0 0. P1 11 contradictions/stale items + ~30 uncited consequential claims. P2 ~10 wording items, 136 asymmetric `Related pages` pairs (mostly hub links, deliberate), 24 listed-but-uncited sources, 2 literal `[[...]]` examples in this log, ~15 concept-gap candidates.
+
+**Acted on (user chose "P1 + P2 wording"):**
+- `validation-routing-standalone` rewritten to ADR-0006 (ADR-0005's template layer superseded; `init-claude`/`improve-claude` gone). `.claude/rules/standalone-skills.md` and `docs/compliance/normative-source-matrix.md` (standalone bundle + `template` row) aligned to ADR-0006 in the same pass.
+- Routing pages: line-number refs into the matrix replaced by bundle section names; project rule/instruction lists synced to the matrix; `validation-routing-cursor` now covers `cursor-customizer`; `compliance-routing` notes that `orchestrate` and `cursor-code-documentation` have no matrix scope.
+- Contradictions fixed: Cursor subagent format (`.md`; `.mdc` only for plugin `agents/`), plugin-rules `.md`/`.mdc` source inconsistency stated on `cursor-rules` and `cursor-plugins`, auto-compaction claim marked as a paraphrase with current guidance added (`agent-workflows`), PaLM vs Flan-PaLM Self-Consistency figures (`prompt-engineering`), persuasion 19× vs ~4.6× (`persuasion-in-ai`), uncited nesting sentence removed (`cursor-subagents`), 15,000-token description warning added (`claude-code-subagents`).
+- ~30 inline citations added; claims with no `docs/` source marked `needs verification` (26 markers now in the wiki). P2 wording: "up to 30%", scoped p<.001, `allowed-tools: Read Edit`, "Glob and Grep", plugin `agents/` locations.
+
+**Deferred:** asymmetric `Related pages` links, listed-but-uncited sources, concept-gap pages (permission modes, settings precedence, effort, compaction, instruction density, Cloud Agents, Run Modes, Agents Window, Bugbot, programmatic tool calling, tool search). **Resolved later the same day:** `instr:readme-files` (mapped to a file that never existed) was dropped from the matrix and the routing pages. **Open:** `orchestrate` has no compliance scope.
+
+**Re-lint after fixes:** 0 format, index, link or citation issues.
+
+## 2026-11-29 — Re-compile after the docs/ refresh (ai-study-library audit + upstream re-sync)
+
+**Source event:** `docs/` was synced with the 2026-10-11 currency audit of `ai-study-library/ai/docs/`, `code.claude.com` mirrors were re-fetched on 2026-11-29, and ADR-0018 adopted currency blocks. Four Superseded/Obsolete sources were deleted (`research-plan-implement-rpi.md`, `pi-context-zone-github.md`, `humanlayer-repository-analysis.md`, `mcp-http2-http3-reddit.md`).
+
+**New pages (2):** `state-of-practice.md` — hub for what still holds vs obsolete (sources: state-of-practice-2026-10.md, state-of-practice-2026-11.md, ADR-0018); `cursor-cli-sdk.md` — Cursor CLI, TypeScript/Python SDKs, SDK Bridge, Bugbot.
+
+**Deleted pages (2):** `pi-context-zone.md` (percentage zones superseded by a fixed ~100K-token warning; links redirected to [[context-engineering]] / [[state-of-practice]]) and `human-layer.md` (repository deprecated; HumanLayer's current position now lives in [[rpi-workflow]]).
+
+**Updated pages (43):** every page that cites a refreshed source was re-checked against it, `Last updated` 2026-11-29. The four routing pages (`compliance-routing`, `validation-routing-claude`, `-cursor`, `-standalone`) were checked only for dead `docs/` paths (none) and keep their old dates; their content was not re-verified. Largest corrections: `evaluating-agents-paper` rewritten for paper v3 plus the Codex efficiency study; `claude-code-memory` native AGENTS.md (v2.1.277+), 4-hop imports, imports do not save context; `claude-code-hooks` 34 events, five handler types, `onFailure`; `claude-code-skills` 1% / 1,536-char listing, compaction re-attach; `claude-code-commands` commands merged into skills; `claude-code-subagents` Explore on parent model, fork default; `claude-code-plugins` re-sourced to the split plugin pages; `agent-protocols` MCP 2026-07-28 stateless, A2A v1.0; `structured-outputs` GA, 20–40% savings; `prompt-engineering` obsolete controls (prefill, budget_tokens, forced tool_choice); Cursor pages `.mdc`-only rules, Explore/Browser built-ins, `failClosed`, Instant Grep; `rpi-workflow` re-sourced and marked revised by its authors. Removed five phantom `analysis-*.md` sources that never existed in `docs/`.
+
+**Unresolved, for follow-up:** tool-search model floor differs between the API docs and the Claude Code MCP doc (both noted on the pages); Cursor sandbox details moved to the unmirrored Run Modes page (kept, marked needing verification); `.claude/settings.json` start-directory wording softened pending the settings page; several adoption/version-floor figures marked unverified on their pages. `docs/cursor/pricing/` deliberately not ingested.
+
+**Index updated:** 49 → 49 (−2 deleted, +2 new).
+
 ## 2026-06-21 — Surgical update: cursor-rules.md activation-mode labels, Memories note, cross-link
 
 **Updated page (1):** `cursor-rules.md` — (1) aligned four activation-mode labels to official Cursor names: "Apply to Specific Files" (was "Specific Files") and "Apply Manually" (was "Manual") in the table and Summary; (2) added "### Rules vs. Cursor Memories" subsection clarifying `alwaysApply` rules as the authoritative always-on surface and Memories (GA since Cursor 1.2) as non-authoritative conversational captures, with [[cursor-hooks]] cross-link; (3) confirmed frontmatter keys stay as `description`, `alwaysApply`, `globs` (no change needed); (4) updated Last updated to 2026-06-21; (5) added [[cursor-hooks]] to Related pages.

@@ -1,12 +1,14 @@
 # HTML Artifact Effectiveness
 
-**Summary**: Thariq's argument (May 2026) that HTML beats Markdown as the output format for the rich artifacts modern agents produce — plans, PRDs, specs, design files, reports, prototypes — because of higher information density, visual clarity, ease of sharing, two-way interactivity, and data-ingestion fit with Claude Code's whole-context reach. Caveat: the post warns against turning the practice into a generic `/html` skill; the value comes from knowing what each artifact should *do*.
-**Sources**: docs/html-structure/thariq-html-effectiveness.md, https://thariqs.github.io/html-effectiveness
-**Last updated**: 2026-05-17
+**Summary**: Thariq's argument (May 2026) that HTML beats Markdown as the output format for the rich artifacts modern agents produce — plans, PRDs, specs, design files, reports, prototypes — because of higher information density, visual clarity, ease of sharing, two-way interactivity, and data-ingestion fit with Claude Code's whole-context reach. Caveat: the post warns against turning the practice into a generic `/html` skill; the value comes from knowing what each artifact should *do*. Currency: the source carries a 2026-11-29 "could not verify" block, so treat the whole page as one practitioner's report, not vendor guidance.
+**Sources**: docs/html-structure/thariq-html-effectiveness.md, https://thariqs.github.io/html-effectiveness, state-of-practice-2026-10.md
+**Last updated**: 2026-11-29
 
 ---
 
 ## Core argument
+
+> **Currency (2026-11-29): could not verify.** The source was not part of the 2026-10-11 audit and the original X post was not re-checked. It is a May 2026 practitioner report; none of its claims below (token cost, 2-4x generation time, reading-rate benefit) is vendor-confirmed (source: docs/html-structure/thariq-html-effectiveness.md, Currency check).
 
 Markdown became dominant for agent-to-human communication because it is simple, portable, and editable. As agents grew more capable, Markdown started showing its limits: documents past ~100 lines stop being read; rich visualisations get faked with ASCII or even unicode-shaded "colors"; shareable links require external services because browsers do not render `.md` natively. Thariq prefers HTML because it carries strictly more representational range — tables, design tokens via CSS, illustrations via SVG, runnable interactions via JS — and renders natively wherever a browser exists (source: docs/html-structure/thariq-html-effectiveness.md, "Why HTML?" section).
 
@@ -26,7 +28,7 @@ Common patterns across the examples: scannable visual hierarchy, interactive con
 
 ## Honest costs (the post's FAQ)
 
-- **Token cost**: HTML uses more tokens than Markdown. Thariq's claim: the higher reading rate (humans actually read 500-line HTML files where they skim 100-line Markdown) outweighs the token premium, and Opus 4.7's 1M context window absorbs the difference comfortably.
+- **Token cost**: HTML uses more tokens than Markdown. Thariq's claim: the higher reading rate (humans actually read 500-line HTML files where they skim 100-line Markdown) outweighs the token premium, and Opus 4.7's 1M context window absorbs the difference comfortably. These are the author's own claims, unmeasured in the source; 1M context is now the default on current Claude models, but that does not make HTML free (source: state-of-practice-2026-10.md, "1M-token context is the default" and "context is not free").
 - **Generation time**: HTML can take 2–4× longer to generate than Markdown.
 - **Version control**: HTML diffs are noisy compared to Markdown — explicitly called out as "one of the biggest downsides".
 - **Visual taste**: matching company aesthetics requires a design-system reference HTML file to feed forward (the "frontend design plugin" is one shortcut).

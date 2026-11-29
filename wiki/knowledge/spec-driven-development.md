@@ -1,8 +1,8 @@
 # Spec-Driven Development
 
 **Summary**: Covers Spec-Driven Development (SDD) — the practice of writing structured, behavior-oriented specifications before generating code with AI agents — including its three adoption levels, the tools that support it, where it works well and where it breaks down, and how it connects to agentic workflows.
-**Sources**: spec-driven-development-main.md
-**Last updated**: 2026-05-01
+**Sources**: spec-driven-development-main.md, state-of-practice-2026-10.md
+**Last updated**: 2026-11-29
 
 ---
 
@@ -24,7 +24,7 @@ SDD is not an all-or-nothing commitment. Three levels of adoption offer differen
 
 **Spec-anchored** — maintain specs as living documents alongside code. Specs evolve with the codebase and serve as both engineering guidance and documentation. This level creates ongoing maintenance overhead but significantly improves onboarding and long-term consistency.
 
-**Spec-as-source** — specs become the canonical artifact; code is entirely generated from them. Developers maintain only specs, never touching generated code directly. This is the most ambitious level, currently pursued by Tessl Framework (still in closed beta), and represents the ultimate validation of the approach.
+**Spec-as-source** — specs become the canonical artifact; code is entirely generated from them. Developers maintain only specs, never touching generated code directly. This is the most ambitious level, pursued by Tessl Framework when the source was written. That is outdated: Tessl now sells an "agent enablement platform" and registry, and the Framework's status could not be verified (source: spec-driven-development-main.md, state-of-practice-2026-10.md). A related tool, GSD's original repo, was archived 2026-06-26 (source: state-of-practice-2026-10.md).
 
 ---
 
@@ -46,11 +46,11 @@ Where you spend time shifts fundamentally: in vibe coding, you iterate on code a
 
 ## Tools: Three Approaches in 2026
 
-Three major platforms shipped dedicated SDD tooling in early 2026 (source: spec-driven-development-main.md):
+Three major platforms offer dedicated SDD tooling (source: spec-driven-development-main.md). The source's "early 2026" date is wrong: Böckeler's hands-on review of all three is dated 15 Oct 2025, from use in September 2025 (source: spec-driven-development-main.md):
 
 ### GitHub Spec Kit
 
-The most customizable and accessible option. An open-source CLI that integrates with Copilot, Claude Code, and Gemini CLI through slash commands. Four-phase workflow:
+The most customizable and accessible option. Still active (about 141k stars on 2026-10-11) and now framed as "SDD or any other process"; the walkthrough commands were not re-run (source: spec-driven-development-main.md). An open-source CLI that integrates with Copilot, Claude Code, and Gemini CLI through slash commands. Four-phase workflow:
 
 - `/specify` — generates a detailed specification from your description
 - `/plan` — creates a technical implementation plan given your stack and constraints
@@ -61,11 +61,11 @@ Spec Kit enforces architectural rules through what it calls a "constitutional fo
 
 ### AWS Kiro
 
-The simplest entry point. A VS Code extension that produces three markdown documents: requirements, design, and tasks. Linear and lightweight workflow with minimal setup. The tradeoff: Kiro can generate 16 acceptance criteria for a simple bug fix, where overhead can exceed the benefit.
+The simplest entry point. The source calls it a VS Code extension; that is inaccurate: it was a VS Code-based distribution even in 2025, and today it is a Code OSS-based IDE with CLI, web and mobile clients, with spec mode one of three modes (source: spec-driven-development-main.md). It produces three markdown documents: requirements, design, and tasks. Linear and lightweight workflow with minimal setup. The tradeoff: Kiro can generate 16 acceptance criteria for a simple bug fix, where overhead can exceed the benefit.
 
 ### Tessl Framework
 
-The most ambitious approach, still in closed beta. Pursues spec-as-source by reverse-engineering specs from existing code and maintaining a 1:1 mapping between spec files and code files, marking generated code with `// GENERATED FROM SPEC - DO NOT EDIT`. Developers would maintain only specs if this works as intended.
+The most ambitious approach as described by the source (closed beta, now outdated; see above). Pursued spec-as-source by reverse-engineering specs from existing code and maintaining a 1:1 mapping between spec files and code files, marking generated code with `// GENERATED FROM SPEC - DO NOT EDIT`. Developers would maintain only specs if this works as intended.
 
 ---
 
@@ -115,6 +115,8 @@ SDD is not a universal improvement. Several friction points limit its applicabil
 
 **Iteration fits poorly into upfront specification.** Exploratory work — prototyping, UI experiments, data pipeline debugging — benefits from fast, loose iteration. Writing a detailed spec before you know what you are building adds latency to a process that should be cheap and fast.
 
+**One heavy workflow for every size of change.** The critique of spec-driven tooling (review fatigue, one workflow for all sizes) still holds, and Matt Pocock echoes it: "they take away your control" (source: state-of-practice-2026-10.md). HumanLayer's later position is that "spec is the new code" is not enough (source: spec-driven-development-main.md).
+
 **Non-determinism persists.** Even with a detailed spec, agents sometimes ignore directives or over-interpret them. The spec improves consistency but does not solve the fundamental reliability problem. As Vercel's CTO observed: "Software is free now. Free as in puppies." Generation is cheap; maintenance is where the work lives.
 
 ---
@@ -150,6 +152,8 @@ The spec-first workflow also aligns with how [[prompt-engineering]] best practic
 
 ## SDD and the RPI Workflow
 
+See [[rpi-workflow]] for the staged research-plan-implement approach; note that RPI as originally published was revised by HumanLayer. (source: state-of-practice-2026-10.md)
+
 Spec-driven development is most powerful when combined with a red-green testing approach. The spec defines expected behavior; tests encode that behavior as executable assertions; the agent implements until tests pass. This three-way alignment between spec, tests, and implementation creates a closed feedback loop that makes both spec and implementation auditable.
 
 This connects to the test-driven development practices described in [[agent-best-practices]]: write the spec first, then the tests that encode the spec, then let the agent implement to pass those tests.
@@ -163,3 +167,5 @@ This connects to the test-driven development practices described in [[agent-best
 - [[agent-best-practices]]
 - [[agent-configuration-files]]
 - [[claude-code-skills]]
+- [[rpi-workflow]]
+- [[state-of-practice]]

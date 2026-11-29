@@ -7,7 +7,7 @@ Wiki-first lookup is the contract for every agent in this repo (see `.claude/rul
 ## Folder structure
 
 ```text
-docs/                   -- source documents (vendor-doc mirrors are living; all else immutable -- see ADR-0010)
+docs/                   -- source documents (vendor-doc mirrors are living; all else keeps its body + a currency block -- see ADR-0010, ADR-0018)
 wiki/                   -- root wiki folder
 wiki/knowledge          -- markdown pages maintained by Claude
 wiki/knowledge/index.md -- table of contents for the entire wiki
@@ -45,7 +45,7 @@ Link to related concepts using [[knowledge-links]] throughout the text.
 
 ## Rules
 
-- Never modify `docs/` artifacts, except the vendor-documentation mirrors `docs/claude/`, `docs/claude-code/`, `docs/cursor/`, which are re-synced against upstream — see [ADR-0010](../docs/adr/0010-vendor-doc-mirrors-are-living.md)
+- Never rewrite the body of a `docs/` artifact from the wiki side. Vendor-documentation mirrors are re-synced against upstream ([ADR-0010](../docs/adr/0010-vendor-doc-mirrors-are-living.md)); every other source carries a currency block under its H1, and a Superseded or Obsolete source is deleted ([ADR-0018](../docs/adr/0018-docs-snapshots-carry-currency-blocks.md)). Read a source's block before citing it
 - Always update `wiki/knowledge/index.md` and `wiki/knowledge/log.md` after substantive changes
 - Keep page names lowercase with hyphens (e.g. `machine-learning.md`)
 - Write in clear, plain language

@@ -2,7 +2,7 @@
 
 **Summary**: Deterministic automation points in the Claude Code lifecycle that execute shell commands, HTTP requests, MCP tool calls, LLM prompts, or agent-based verification at specific events — enabling formatting, validation, auditing, and control flow without relying on the model's judgment.
 **Sources**: automate-workflow-with-hooks.md, claude-hook-reference-doc.md, analysis-automate-workflow-with-hooks.md, analysis-claude-hook-reference-doc.md, agent-teams.md, goals.md, monorepos-and-large-repos.md, parallel-sessions-worktrees.md
-**Last updated**: 2026-06-11
+**Last updated**: 2026-11-29
 
 ---
 
@@ -22,9 +22,18 @@ There are **five** hook handler types (source: claude-hook-reference-doc.md):
 | **Prompt**   | Single-turn Claude evaluation            | Conditional logic, policy decisions        | 30s             |
 | **Agent**    | Claude with tool access (up to 50 turns) | Complex verification, multi-step checks    | 60s             |
 
-All timeouts are configurable per hook via the `timeout` field (in seconds). `UserPromptSubmit` lowers the `command`/`http`/`mcp_tool` default to 30s. `MessageDisplay` lowers it to 10s. **Agent hooks are experimental** and may change — prefer command hooks for production (source: automate-workflow-with-hooks.md).
+All timeouts are configurable per hook via the `timeout` field (in seconds). `UserPromptSubmit`, `PreModelSwitch` and `PostModelSwitch` lower the `command`/`http`/`mcp_tool` default to 30s. `MessageDisplay` lowers it to 10s. `SessionEnd` hooks share a 1.5s budget, raised to match a longer per-hook `timeout`, up to 60s (source: claude-hook-reference-doc.md). **Agent hooks are experimental** and may change — prefer command hooks for production (source: automate-workflow-with-hooks.md).
 
-**Hook type support by event**: All five types (`command`, `http`, `mcp_tool`, `prompt`, `agent`) are supported on most events. `SessionStart` and `Setup` support only `command` and `mcp_tool`. `MessageDisplay` supports only `command` (source: claude-hook-reference-doc.md).
+**Hook type support by event** (source: claude-hook-reference-doc.md):
+
+- **All five types** on twelve events: `PermissionDenied`, `PostToolBatch`, `PostToolUse`, `PostToolUseFailure`, `PreToolUse`, `Stop`, `SubagentStop`, `TaskCompleted`, `TaskCreated`, `TeammateIdle`, `UserPromptExpansion`, `UserPromptSubmit`.
+- `PermissionRequest` supports `command`, `http`, `mcp_tool` and `prompt` but not `agent`; a configured agent hook is skipped.
+- `command`, `http` and `mcp_tool` only (no `prompt`/`agent`) on the other events, such as `ConfigChange`, `Notification`, `PreCompact`, `SessionEnd`, `SubagentStart`, `WorktreeCreate`, `MessageDisplay`.
+- `SessionStart` supports only `command` and `mcp_tool`. `Setup` supports only `command`; an `mcp_tool` hook on `Setup` is always skipped.
+
+This corrects the earlier claim that `Setup` supports `mcp_tool` and that `MessageDisplay` is command-only; the 2026-10-11 currency check of analysis-claude-hook-reference-doc.md records the same revision (source: analysis-claude-hook-reference-doc.md).
+
+Handlers on one event run in parallel; when more than 12 are prompt or agent hooks, 12 of those run at once and the rest start as running ones finish. The same handler defined in several settings files runs once (source: claude-hook-reference-doc.md). See [[state-of-practice]] for how hooks fit the enforcement layer.
 
 ## Complete Lifecycle Events
 
@@ -39,7 +48,7 @@ Every event in the Claude Code lifecycle has a corresponding hook point. Events 
 | `InstructionsLoaded` | CLAUDE.md or `.claude/rules/*.md` loaded into context | Load reason: `session_start`, `nested_traversal`, `path_glob_match`, `include`, `compact`            | No         |
 | `SessionEnd`         | Session terminates                                    | End reason: `clear`, `resume`, `logout`, `prompt_input_exit`, `bypass_permissions_disabled`, `other` | No         |
 
-`Setup` is one of the seven events added in the May 2026 upstream sync (source: automate-workflow-with-hooks.md).
+`Setup` is one of the seven events added in the May 2026 upstream sync (source: automate-workflow-with-hooks.md). The reference mirrored on 2026-11-29 lists 34 events in its summary table; the 2026-10-11 check counted 33 (source: claude-hook-reference-doc.md); the 2026-10-11 check counts 11 added since the older 22-event description (`Setup`, `UserPromptExpansion`, `PermissionDenied`, `PostToolBatch`, `MessageDisplay`, `TaskCreated`, `CwdChanged`, `DirectoryAdded`, `FileChanged`, `PreModelSwitch`, `PostModelSwitch`), none removed (source: analysis-claude-hook-reference-doc.md). `PreSkillShellCommand` and `DirectoryAdded` are described below.
 
 ### User Interaction Events
 
@@ -55,6 +64,7 @@ Every event in the Claude Code lifecycle has a corresponding hook point. Events 
 | Event                | Triggers When                                       | Matcher Target                            | Can Block?                                                |
 | -------------------- | --------------------------------------------------- | ----------------------------------------- | --------------------------------------------------------- |
 | `PreToolUse`         | Before tool execution                               | Tool name: `Bash`, `Edit`, `mcp__*`, etc. | Yes — blocks the tool call                                |
+| `PreSkillShellCommand` | Before a skill's injected shell command (`` !`cmd` `` or a ` ```! ` block) runs — `PreToolUse` does not fire for these | Tool name: use `Bash|PowerShell` | Yes — blocks the command (v2.1.332+) |
 | `PermissionRequest`  | Permission dialog appears                           | Tool name                                 | Yes — denies the permission                               |
 | `PermissionDenied`   | A tool call is denied by the auto-mode classifier   | Tool name                                 | No — denial already happened; return `{retry: true}` JSON to let the model retry |
 | `PostToolUse`        | After tool succeeds                                 | Tool name                                 | No (tool already ran)                                     |
@@ -88,9 +98,12 @@ Tool events support an optional per-handler `if` field that uses permission-rule
 | `PostCompact`  | After compaction completes                | Trigger: `manual`, `auto`                                                                  | No                             |
 | `ConfigChange` | Configuration file changes during session | Source: `user_settings`, `project_settings`, `local_settings`, `policy_settings`, `skills` | Yes (except `policy_settings`) |
 | `CwdChanged`   | Working directory changes (e.g. Claude runs `cd`) — useful for reactive env management with direnv | No matcher support              | No                             |
+| `DirectoryAdded` | A working directory is added mid-session via `/add-dir` or the SDK `register_repo_root` request (not `--add-dir` at startup, which `SessionStart` covers) | How it was added: `slash_command`, `register_repo_root` | No — runs in the background |
+| `PreModelSwitch` | Before a model switch that you or a client requested (`/model`, picker, `/config`, fast mode, SDK `set_model`); not for automatic fallback or resume | Canonical model name of the target (ignores `[1m]`); runs all hooks if the name cannot be resolved | Yes — blocks the switch (v2.1.251+) |
+| `PostModelSwitch` | After the session's model changes, including fallback and resume restores | Canonical model name switched to | No |
 | `FileChanged`  | A watched file changes on disk            | Literal filenames to watch, `\|`-separated (e.g. `.envrc\|.env`) — split into literal names, not regex | No             |
 
-`CwdChanged` and `FileChanged` are part of the May 2026 sync; both pair with `SessionStart` to keep `CLAUDE_ENV_FILE` current as Claude moves between directories or watched files change (source: automate-workflow-with-hooks.md).
+`CwdChanged` and `FileChanged` are part of the May 2026 sync; both pair with `SessionStart` to keep `CLAUDE_ENV_FILE` current as Claude moves between directories or watched files change (source: automate-workflow-with-hooks.md). `DirectoryAdded`, `PreSkillShellCommand`, `PreModelSwitch` and `PostModelSwitch` are documented in claude-hook-reference-doc.md.
 
 ### Worktree Events
 
@@ -134,10 +147,13 @@ hooks → event name → matcher group array → hooks array → handler
 | Field           | Required | Description                                                                                          |
 | --------------- | -------- | ---------------------------------------------------------------------------------------------------- |
 | `type`          | Yes      | `"command"`, `"http"`, `"mcp_tool"`, `"prompt"`, or `"agent"`                                        |
-| `if`            | No       | Permission-rule filter (`"Bash(git *)"`) — tool events only                                          |
-| `timeout`       | No       | Seconds before canceling (defaults: 600 command/http/mcp_tool, 30 prompt, 60 agent)                  |
+| `if`            | No       | One permission rule (`"Bash(git *)"`); no `&&`/`||`/list syntax. Evaluated only on `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest`, `PermissionDenied`, `PreSkillShellCommand`; on other events a hook with `if` set does not run |
+| `timeout`       | No       | Seconds before canceling (defaults: 600 command/http/mcp_tool, 30 prompt, 60 agent) (source: claude-hook-reference-doc.md) |
 | `statusMessage` | No       | Custom spinner message while hook runs                                                               |
-| `once`          | No       | If `true`, runs only once per session (skill frontmatter only)                                       |
+| `once`          | No       | If `true`, the hook is removed after its first successful run; a failed, blocked or timed-out run leaves it in place. Honored only in skill frontmatter |
+| `onFailure`     | No       | `"continue"` or `"block"` — whether the triggering action goes ahead when the hook fails. Valid on `command`, `http`, `mcp_tool` hooks (v2.1.295+; `mcp_tool` v2.1.328+) |
+
+Prompt and agent hooks also accept `continueOnBlock` (default `false`): on `PreToolUse` and `PostToolUse`, `true` feeds an `ok: false` reason back to Claude and continues instead of ending the turn (source: claude-hook-reference-doc.md).
 
 Command hooks also accept `args` (switches to exec form — no shell tokenization), `async` (background without blocking), `asyncRewake` (background that wakes Claude on exit code 2 — implies `async`; the hook's stderr is shown to Claude as a system reminder so it can react to a background failure), and `shell` (`"bash"` default or `"powershell"`). Exec form is preferred for any hook that references a path placeholder, since each `args` element passes as one argument with no quoting (source: claude-hook-reference-doc.md).
 
@@ -147,7 +163,11 @@ Command hooks also accept `args` (switches to exec form — no shell tokenizatio
 | ----- | ----------------------------------------------------------------------------------------------------------------- |
 | `0`   | Proceed (allow). Stdout parsed for JSON output. For `UserPromptSubmit`/`SessionStart`, stdout is added as context |
 | `2`   | Block with stderr feedback to Claude. JSON on stdout is ignored                                                   |
-| Other | Proceed with stderr logging (visible in verbose mode via `Ctrl+O`)                                                |
+| Other | Non-blocking error: proceed with stderr logging (visible in verbose mode via `Ctrl+O`) — unless `onFailure: "block"` is set (see below) |
+
+### Fail closed with `onFailure: "block"`
+
+On most events a hook that fails or times out lets the action go ahead, so a policy hook with a mistyped path or a crashing script lets everything through. Set `"onFailure": "block"` on a `command`, `http` or `mcp_tool` hook that must fail closed; the error then reads `failed; blocking because onFailure is "block"` (or `timed out`). On `PreToolUse`, a timed-out hook does not block the tool call without it. On Windows without Git Bash, a shell-form `PreToolUse`, `PermissionRequest` or `PreSkillShellCommand` command hook with `onFailure` unset can instead block on failure — set `onFailure` explicitly (source: claude-hook-reference-doc.md; analysis-claude-hook-reference-doc.md).
 
 For structured control, return JSON on exit 0: `{hookSpecificOutput: {hookEventName: "...", decision: {...}}}`
 
@@ -233,8 +253,10 @@ Set `"async": true` on command hooks to run them in the background without block
 - **Cannot block or control behavior** — `decision`, `permissionDecision`, and `continue` fields have no effect since the action already completed
 - If the hook produces `systemMessage` or `additionalContext`, the content is delivered on the next conversation turn
 - Only `type: "command"` hooks support `async` — prompt/agent/http hooks cannot run asynchronously
+- Output reaches Claude on the next turn; an idle session waits until the next interaction, except an `asyncRewake` hook that exits 2, which wakes Claude immediately (source: claude-hook-reference-doc.md)
+- An async hook cannot block, so a blocking event such as `PreSkillShellCommand` needs a non-async hook (source: claude-hook-reference-doc.md)
 - Each execution creates a separate background process with no deduplication
-- Use the same default 10-minute timeout as sync hooks (configurable via `timeout`)
+- Use the same default 10-minute timeout as sync hooks (configurable via `timeout`) (source: claude-hook-reference-doc.md: 600 seconds for command hooks)
 
 ## Matchers
 
@@ -262,7 +284,7 @@ Use `PreToolUse` hooks on `Edit|Write` to check target file paths against protec
 
 ### `stop_hook_active` — Infinite Loop Prevention
 
-`Stop` and `SubagentStop` hooks receive a `stop_hook_active` boolean in their JSON input. When `true`, it means Claude Code is already continuing as a result of a prior stop hook. **Always check this field** and exit 0 early to prevent Claude from running indefinitely:
+`Stop` and `SubagentStop` hooks receive a `stop_hook_active` boolean in their JSON input. When `true`, it means Claude Code is already continuing as a result of a prior stop hook. **Always check this field** and exit 0 early to prevent Claude from running indefinitely. As a backstop, Claude Code overrides a Stop hook after it blocks eight times in a row with no tool call in between; `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` raises the cap (source: automate-workflow-with-hooks.md):
 
 ```bash
 INPUT=$(cat)
@@ -282,11 +304,11 @@ Use for decisions requiring judgment rather than deterministic rules.
 
 ### `/goal` — Productized Session-Scoped Stop Hook
 
-The `/goal` command is a productized wrapper around a session-scoped prompt-based `Stop` hook: it sets a completion condition inline for the current session rather than living in a settings file across all sessions in scope (source: goals.md). After each turn a small fast model (Haiku by default) evaluates the condition and either continues — feeding its reason back as next-turn guidance — or clears the goal once the condition is met (source: goals.md). The evaluator **does not call tools or read files**; it judges only what Claude has already surfaced in the transcript, so an effective condition must be demonstrable in Claude's own output (source: goals.md). `/goal` is unavailable when `disableAllHooks` is set at any level or when `allowManagedHooksOnly` is set in managed settings, and it requires Claude Code v2.1.139+ (source: goals.md). See [[agent-workflows]] for how `/goal` compares with `/loop`, raw Stop hooks, and auto mode as session-continuing autonomous approaches.
+The `/goal` command is a productized wrapper around a session-scoped prompt-based `Stop` hook: it sets a completion condition inline for the current session rather than living in a settings file across all sessions in scope (source: goals.md). After each turn a small fast model (Haiku by default; Claude Code uses your configured small fast model) evaluates the condition and either continues — feeding its reason back as next-turn guidance — or clears the goal once the condition is met or the model judges it impossible (source: goals.md). The evaluator **does not call tools or read files**; it judges only what Claude has already surfaced in the transcript, so an effective condition must be demonstrable in Claude's own output (source: goals.md). `/goal` follows the same workspace-trust rule as settings-file hooks and is unavailable when `disableAllHooks` is `true` after settings precedence applies or when `allowManagedHooksOnly` is set in managed settings (source: goals.md). The earlier "requires v2.1.139+" note is not restated in the refreshed page. See [[agent-workflows]] for how `/goal` compares with `/loop`, raw Stop hooks, and auto mode as session-continuing autonomous approaches.
 
 ## Agent-Based Hooks
 
-`type: "agent"` hooks spawn a subagent with tool access (Read, Grep, Glob, etc.) to verify conditions against the actual state of the codebase. Same `"ok"`/`"reason"` response format as prompt hooks, but supports up to 50 tool-use turns with a longer default timeout of 60 seconds. Use `$ARGUMENTS` as a placeholder for hook input JSON in the prompt.
+`type: "agent"` hooks spawn a subagent with tool access (Read, Grep, Glob, etc.) to verify conditions against the actual state of the codebase. Same `"ok"`/`"reason"` response format as prompt hooks, but supports up to 50 tool-use turns with a longer default timeout of 60 seconds. On `ok: false`, the block is handled like a prompt hook with `continueOnBlock: true`. **Agent hooks are experimental** (source: claude-hook-reference-doc.md). Use `$ARGUMENTS` as a placeholder for hook input JSON in the prompt.
 
 ## Common Patterns
 
@@ -308,11 +330,10 @@ The `/goal` command is a productized wrapper around a session-scoped prompt-base
 
 - **2xx with empty body** → success (equivalent to exit 0 with no output)
 - **2xx with JSON body** → parsed using same JSON output schema as command hooks
-- **Non-2xx / connection failure / timeout** → non-blocking error, execution continues
+- **2xx with plain text body** → non-blocking error, same as a non-2xx status; the text is **not** added to Claude's context (source: claude-hook-reference-doc.md; earlier versions of this page said the text became context)
+- **Non-2xx / connection failure / timeout** → non-blocking error, execution continues — unless `onFailure: "block"` is set
 
-- **2xx with plain text body** → success, the text is added as context
-
-To block a tool call via HTTP, return a 2xx response with appropriate `hookSpecificOutput` fields. Status codes alone cannot block actions. Header values support env var interpolation via `$VAR_NAME`/`${VAR_NAME}` syntax, but only variables listed in `allowedEnvVars` are resolved.
+To block a tool call via HTTP, return a 2xx response with appropriate `hookSpecificOutput` fields. Status codes alone cannot block a tool call; use `onFailure: "block"` to block on a failed request. Header values support env var interpolation via `$VAR_NAME`/`${VAR_NAME}` syntax, but only variables listed in `allowedEnvVars` are resolved.
 
 ## MCP Tool Hooks
 
@@ -321,6 +342,10 @@ To block a tool call via HTTP, return a 2xx response with appropriate `hookSpeci
 ## Windows: PowerShell Tool
 
 On Windows, hooks run via Git Bash by default, or PowerShell when Git Bash is not installed. Set a command hook's `shell` field to `"powershell"` to run that hook through PowerShell explicitly — this does **not** require the `CLAUDE_CODE_USE_POWERSHELL_TOOL` env var, since hooks spawn PowerShell directly (source: claude-hook-reference-doc.md). The `shell` field is ignored when `args` (exec form) is set. In exec form on Windows, `command` must resolve to a real executable: the `.cmd`/`.bat` shims that npm and similar tools install cannot be spawned without a shell — invoke the underlying script with `node` directly, or use shell form to run a shim by name.
+
+## Workspace Trust
+
+In an interactive session Claude Code holds back hooks from every settings file, including `~/.claude/settings.json`, until you accept the workspace trust dialog. `-p` and SDK sessions never show the dialog and treat the folder as trusted, so hooks committed in a repo's `.claude/settings.json` run in a folder you never trusted; review them, use `--bare`, or pass `--settings '{"disableAllHooks": true}'` before scripting `claude -p` over unfamiliar code. Frontmatter hooks in a project subagent follow a stricter rule and run only after the trust dialog is accepted (source: claude-hook-reference-doc.md).
 
 ## Hooks in Skills and Agents
 

@@ -2,13 +2,13 @@
 
 **Summary**: The project-internal contract for how `SKILL.md` and subagent definition files structure their body — markdown body wrapped around a closed canonical vocabulary of semantic XML tags (`<TRIGGER>`, `<BEHAVIOUR>`, `<HARD_RULES>`, `<PROCESS>`/`<PHASE>`, and optional `<PREFLIGHT>`/`<REFERENCES>`/`<EXAMPLE>`/`<ANTI_PATTERN>`/`<OUTPUT>`/`<VALIDATION>`). Meta-skills that generate human-rich artifacts default to HTML files carrying the same tags so the same parse target serves humans and the next agent session.
 **Sources**: docs/adr/0007-skill-body-semantic-tag-convention.md, CONTEXT.md (HTML-structural body convention block), docs/html-structure/thariq-html-effectiveness.md
-**Last updated**: 2026-05-17
+**Last updated**: 2026-11-29
 
 ---
 
 ## Why this exists
 
-Modern agents produce richer artifacts than markdown comfortably handles (per [[html-artifact-effectiveness]]), and in this repo those artifacts feed the *next* LLM session, not just a human reviewer. A closed semantic-tag vocabulary embedded in skill bodies and generated artifacts gives meta-skills, validators, and downstream agents one parse target. See ADR-0007 for the binding decision and rejected alternatives.
+Modern agents produce richer artifacts than markdown comfortably handles (per [[html-artifact-effectiveness]], whose source is a single practitioner's May 2026 report that the 2026-11-29 currency check could not verify; the convention itself rests on ADR-0007, not on that post), and in this repo those artifacts feed the *next* LLM session, not just a human reviewer. A closed semantic-tag vocabulary embedded in skill bodies and generated artifacts gives meta-skills, validators, and downstream agents one parse target. See ADR-0007 for the binding decision and rejected alternatives.
 
 ## File-format contract
 
@@ -163,7 +163,7 @@ Subject to the convention now: `plugins/*/skills/**`, `plugins/*/agents/**`, `sk
 ---
 name: my-skill
 description: Does X when Y. Use when ...
-allowed-tools: [Read, Edit]
+allowed-tools: Read Edit
 model: sonnet
 ---
 
