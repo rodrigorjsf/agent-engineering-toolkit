@@ -53,7 +53,7 @@ Follow these evaluation instructions. Analyze the target SKILL.md file and evalu
 |-----------|---------------|
 | Inlined long reference content | Should be in `references/` subdirectory |
 | Phase instructions over 10 lines | Depth belongs in reference files |
-| Instructions Claude already knows | Wastes attention budget |
+| Instructions the model already knows | Wastes attention budget |
 | Absolute paths used instead of relative `references/` paths | Breaks skill portability |
 
 ## Process

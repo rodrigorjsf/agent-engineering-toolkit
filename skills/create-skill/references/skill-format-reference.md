@@ -1,6 +1,6 @@
 # Skill Format Reference
 
-Technical specification for SKILL.md format, directory structure, variables, and discovery.
+Technical specification for SKILL.md format, directory structure, and progressive disclosure.
 
 ---
 
@@ -8,11 +8,10 @@ Technical specification for SKILL.md format, directory structure, variables, and
 
 - Frontmatter fields (open standard)
 - Name validation rules
-- String substitutions
+- Bundled file references
 - Directory structure
 - Progressive disclosure loading model
-- Skill locations and priority
-- Plugin namespace and installation
+- Skill discovery
 
 ---
 
@@ -29,7 +28,7 @@ Technical specification for SKILL.md format, directory structure, variables, and
 | `metadata` | No | Arbitrary key-value map (author, version, etc.) |
 | `allowed-tools` | No | Space-delimited list of pre-approved tools (experimental) |
 
-*If `name` is omitted, the host tool typically uses the directory name; if `description` is omitted, it uses the first paragraph.*
+*Clients may fall back to the directory name or first paragraph when these are omitted; always provide both.*
 
 ---
 
@@ -39,32 +38,17 @@ Technical specification for SKILL.md format, directory structure, variables, and
 - Only lowercase `a-z`, numbers, and hyphens (`-`)
 - Must NOT start or end with `-`
 - Must NOT contain consecutive `--`
-- Must NOT contain reserved words: `anthropic`, `claude`
 - Must match the parent directory name
 
 
 ---
 
-## String Substitutions
+## Bundled File References
 
-Use these variables inside SKILL.md content:
-
-| Variable | Description |
-|----------|-------------|
-| `$ARGUMENTS` | All arguments passed when invoking the skill |
-| `$ARGUMENTS[N]` or `$N` | Specific argument by 0-based index |
-| `${CLAUDE_SESSION_ID}` | Current session ID (for logging, session-specific files) |
-
-**Critical**: Use relative `references/` paths to reference bundled files (portable across all AI tools); not hardcoded absolute paths:
+**Critical**: Use relative paths from the skill root (e.g. `references/guide.md`) to reference bundled files (portable across all agents); not hardcoded absolute paths. Keep references one level deep from SKILL.md.
 
 ```
-Read the bundled guide material for detailed context.
-```
-
-Dynamic context injection with `!` prefix runs shell commands before skill loads:
-
-```
-- Current branch: !`git branch --show-current`
+Read references/guide.md for detailed context.
 ```
 
 
@@ -98,23 +82,16 @@ my-skill/
 
 | Level | What loads | When |
 |-------|-----------|------|
-| Startup | `name` + `description` (~100 tokens) | Every session, all model-invocable skills |
-| Trigger | Full SKILL.md body | When skill is invoked (user or Claude) |
+| Startup | `name` + `description` (~100 tokens) | At startup, for every available skill |
+| Trigger | Full SKILL.md body | When the skill is activated |
 | On-demand | Supporting files in `references/`, `assets/` | Only when skill phases read them |
 
-Keep SKILL.md under **500 lines**. Move detailed reference material to `references/` subdirectory. Explicitly reference supporting files from SKILL.md so Claude knows what to load and when.
+Keep SKILL.md under **500 lines**. Move detailed reference material to `references/` subdirectory. Explicitly reference supporting files from SKILL.md so the agent knows what to load and when.
 
 
 ---
 
-## Skill Locations and Priority
+## Skill Discovery
 
-| Location | Path | Scope |
-|----------|------|-------|
-| Enterprise | Managed settings | All org users |
-| Personal | `~/.claude/skills/<name>/SKILL.md` | All your projects |
-| Project | `.claude/skills/<name>/SKILL.md` | This project only |
-| Plugin | `<plugin>/skills/<name>/SKILL.md` | Where plugin is enabled |
-
-Priority: enterprise > personal > project. Plugin skills use `plugin-name:skill-name` namespace — no conflicts.
+Clients discover skills from client-defined directories and scan them for subdirectories containing a `SKILL.md`. Each skill is a self-contained directory; the `name` must match its parent directory. Where and in what priority a client searches is defined by the client, not by the standard.
 

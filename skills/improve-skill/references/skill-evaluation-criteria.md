@@ -39,7 +39,7 @@ A skill violating any hard limit is flagged **OVER LIMIT** regardless of content
 | All references loaded in phase 1 (not progressive) | Wastes context budget; load references only in relevant phase |
 | Redundant phase instructions (same guidance repeated) | Dilutes attention; each phase should add distinct value |
 | Over-specified tool restrictions for simple tasks | Correct tool access should be inferred from task type |
-| Explaining standard practices Claude already knows | "Claude is already very smart — add only novel context" |
+| Explaining standard practices the model already knows | "The model is already very smart — add only novel context" |
 | Hardcoded absolute paths (not using relative `references/` paths) | Will go stale; breaks skill portability |
 
 
@@ -51,7 +51,7 @@ A skill violating any hard limit is flagged **OVER LIMIT** regardless of content
 |-----------|---------------|
 | Deprecated frontmatter fields | Check if field names match current specification |
 | References to removed features or tools | Verify tool names and API features are still valid |
-| Outdated model names in `model` field | Compare against current model aliases (`haiku`, `sonnet`, `opus`) |
+| Outdated tool or version claims in `compatibility` | Compare against the current tool versions the skill targets |
 | Hardcoded file paths in SKILL.md body | Check if referenced paths actually exist |
 | `user-invocable: true` (was the default, now explicit) | Remove redundant explicit defaults |
 
@@ -104,7 +104,7 @@ Score each dimension 1–10 based on observed issues:
 - Lines 45-100: Reference content inlined (should be in references/ subdirectory)
 
 **Staleness Issues:**
-- Line 12: `model: claude-3-sonnet` — use alias `sonnet` instead
+- Line 12: `compatibility:` lists a tool version that is no longer current — update or remove it
 
 **Progressive Disclosure Issues:**
 - Phase 1 loads all 5 reference files at once; load per phase

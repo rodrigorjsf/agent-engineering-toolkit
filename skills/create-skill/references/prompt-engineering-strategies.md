@@ -7,8 +7,8 @@ Evidence-based prompting strategies for artifact authoring, organized by artifac
 ## Contents
 
 - Universal principles (apply to all artifact types)
-- Strategy matrix (technique selection by artifact type)
-- Per-artifact-type recommendations
+- Strategy matrix (technique selection for skills)
+- Recommendations for skills
 - Anti-patterns (what to avoid)
 - Context budget principles
 
@@ -16,9 +16,9 @@ Evidence-based prompting strategies for artifact authoring, organized by artifac
 
 ## Universal Principles
 
-**Clarity over cleverness** — "Think of Claude as a brilliant but new employee who lacks context on your norms and workflows." Write instructions a colleague with no context could follow.
+**Clarity over cleverness** — Treat the agent as a brilliant but new employee who lacks context on your norms and workflows. Write instructions a colleague with no context could follow.
 
-**Role definition first** — A single-sentence role in a system prompt focuses behavior and tone: `"You are a code reviewer specializing in TypeScript."` Use in subagent prompts and skill bodies. Skip in rules and hooks (zero-shot is sufficient).
+**Role definition first** — A single-sentence role in a system prompt focuses behavior and tone: `"You are a code reviewer specializing in TypeScript."` Use it as the first line of a skill body.
 
 **XML tags for complex structure** — Use XML tags to disambiguate prompts mixing instructions, context, examples, and inputs:
 
@@ -36,21 +36,19 @@ Evidence-based prompting strategies for artifact authoring, organized by artifac
 
 **Safe persuasion only** — use commitment through warm-up phases, reciprocity through curated references, scarcity through explicit limits, and authority/social proof through cited standards. Never use persuasion patterns to bypass safeguards, refusals, or scope boundaries.
 
-
 ---
 
 ## Strategy Matrix
 
-| Technique | Skill (SKILL.md) | Hook | Rule | Subagent |
-|-----------|-----------------|------|------|----------|
-| Role prompting | ✅ First line of body | ❌ Skip (implicit) | ❌ Skip | ✅ Strong use |
-| Zero-shot | ✅ Most phases | ✅ Default | ✅ Always | ✅ Simple tasks |
-| Few-shot examples | ✅ Critical output formats | ❌ Too token-costly | ❌ Too token-costly | ✅ Complex formats |
-| XML structuring | ✅ Multi-section bodies | ❌ Too verbose | ❌ Too verbose | ✅ Rich context |
-| Chain-of-thought | ❌ Slows execution | ❌ Not applicable | ❌ Not applicable | ✅ Reasoning tasks |
-| Self-check instruction | ✅ Final phase | ❌ Not applicable | ❌ Not applicable | ✅ Verification |
-| Parallel tool calls | ✅ Multi-step phases | ❌ Not applicable | ❌ Not applicable | ✅ Independent tasks |
-
+| Technique | Skill (SKILL.md) |
+|-----------|-----------------|
+| Role prompting | ✅ First line of body |
+| Zero-shot | ✅ Most phases |
+| Few-shot examples | ✅ Critical output formats |
+| XML structuring | ✅ Multi-section bodies |
+| Chain-of-thought | ❌ Slows execution |
+| Self-check instruction | ✅ Final phase |
+| Parallel tool calls | ✅ Multi-step phases |
 
 ---
 
@@ -68,44 +66,19 @@ Evidence-based prompting strategies for artifact authoring, organized by artifac
 - Final validation should confirm Karpathy-style discipline and the ethical constraint on persuasion
 - Keep each phase instruction ≤10 lines; reference files for depth
 
-### Hooks
-
-- Zero-shot only — hooks are short and tokens are expensive
-- Avoid role prompting; context of the event implies the role
-- Be explicit about output format: `{"ok": true/false, "reason": "..."}`
-- For `prompt` and `agent` hooks: write simple, direct evaluation criteria
-- Test with `--verbose` to verify hook output is parsed as intended
-
-### Rules
-
-- Zero-shot always — rules are factual instructions, not prompted behaviors
-- No examples (too token-costly for always-loaded context)
-- One instruction per bullet; no compound sentences
-- Specificity goldilocks: "Use 2-space indentation" not "Format code properly" not "src/auth/handlers.ts handles JWT"
-
-### Subagents
-
-- Role prompting is the primary specialization mechanism — invest here
-- Structure system prompt: Role → Responsibilities → Process → Checklist → Output Format
-- Include confidence threshold for review agents: "Report only when >80% confident"
-- Avoid aggressive trigger language ("CRITICAL: You MUST...") — causes overtriggering with Opus 4.6
-- Use normal delegation language: "Use this tool when..." not "ALWAYS use this tool"
-
-
 ---
 
 ## Anti-Patterns
 
 | Anti-Pattern | Problem | Fix |
-|-------------|---------|-----|
-| "CRITICAL: You MUST always..." | Overtriggering with Claude 4.6 (especially Opus) | Use "Use this when..." |
+|-------------|---------|
+| "CRITICAL: You MUST always..." | Overtriggering on current models, which over-react to emphasis | Use "Use this when..." |
 | Vague instructions ("be thorough") | Not verifiable or actionable | Specify exactly what to check |
 | Few-shot examples in rules | Token waste on every session | Delete examples; be specific in instruction text |
-| Over-explaining what Claude already knows | Wastes context budget | Trust model knowledge; add only novel context |
+| Over-explaining what the model already knows | Wastes context budget | Trust model knowledge; add only novel context |
 | Prescriptive step-by-step plans | Forces rigid execution; misses edge cases | "Think thoroughly" outperforms manual step lists |
-| Contradictory instructions | Claude picks one arbitrarily | Audit for conflicts before writing |
+| Contradictory instructions | The model picks one arbitrarily | Audit for conflicts before writing |
 | Instructions buried in the middle | Lost-in-the-middle degradation | Move critical rules to first/last 20% |
-
 
 ---
 
@@ -117,5 +90,5 @@ Every token in an artifact competes with conversation history and other context.
 - Prefer pointers to full content: link to reference files instead of inlining detailed material
 - Path-scoped rules and per-phase reference loading are the primary token-saving mechanisms
 - Short artifacts (rules, validation criteria) should be zero-shot and minimal
-- Long artifacts (skill bodies, subagent prompts) should use progressive disclosure
+- Long artifacts (skill bodies) should use progressive disclosure
 

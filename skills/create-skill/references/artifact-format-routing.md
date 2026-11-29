@@ -5,6 +5,14 @@ should default to HTML or Markdown.
 
 ---
 
+## Contents
+
+- Routing Table
+- How to classify
+- HTML skeleton location
+- Canonical semantic tags in HTML artifacts
+- Why HTML for human-rich artifacts
+
 ## Routing Table
 
 When `create-skill` generates a new skill, the new skill's output format is

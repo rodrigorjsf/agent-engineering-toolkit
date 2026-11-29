@@ -109,7 +109,7 @@ Result: PASS
 - [ ] Canonical semantic tags present in their canonical positions: `<TRIGGER>` after the title, `<BEHAVIOUR>`, `<HARD_RULES>`, then `<PROCESS>` containing one or more `<PHASE id="N" name="X">`
 - [ ] All semantic tags balanced and use only the closed attribute set (`avoid`, `always`, `when`, `name`, `id`, `priority`); every `<PHASE>` carries an `id=`
 - [ ] YAML frontmatter untouched by the convention — the `<TRIGGER>` cue is not duplicated into the `description` field
-- [ ] Skill does not author hooks, subagents, path-scoped rules, or CLAUDE.md hierarchy
+- [ ] Skill does not author hooks, subagents, path-scoped rules, or project-level agent context files
 
 ---
 
