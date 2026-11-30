@@ -50,7 +50,7 @@ sufficient:
 
 1. **Context analysis phase**: Does the skill delegate to `artifact-analyzer` (for create skills) or to the correct Cursor-native type-specific evaluator (`skill-evaluator`, `hook-evaluator`, `rule-evaluator`, `subagent-evaluator`) for improve skills? Are agent instructions adequate for this project type?
 2. **Generation / improvement phase**: Do templates contain the right Cursor-native structure? Do references provide sufficient guidance to produce a Cursor-native output?
-3. **Validation phase**: Does the `*-validation-criteria.md` reference contain criteria that would catch errors in the output, including rejection of foreign-platform fields per ADR-0002?
+3. **Validation** (only when the skill validates its own output): Does the `*-validation-criteria.md` reference contain criteria that would catch errors in the output, including rejection of foreign-platform fields per ADR-0002?
 
 ### Step 4: Artifact-Specific Smoke Checks
 

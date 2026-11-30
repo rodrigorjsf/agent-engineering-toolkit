@@ -15,10 +15,8 @@ Flag any SKILL.md missing frontmatter or violating these constraints.
 ## Structure Requirements
 
 - Body must be under 500 lines total
-- Must define a clear phase-based workflow (Phase 1, Phase 2, etc.)
-- Skills MUST encode the behavioral discipline defined in `.github/instructions/karpathy-guidelines.instructions.md` (assumptions-first, simplest path, surgical changes, validation targets).
-- If persuasion patterns are used, they must be framed only as support for legitimate, beneficial, well-scoped work — never to bypass safeguards or refusals
-- Must include a self-validation phase that reads the relevant `references/*validation-criteria.md` file for that skill
+- Must define a clear ordered workflow (phases or numbered steps)
+- Body is plain Markdown with headings (ADR-0019); do not flag a body for lacking, or for using, semantic tags
 - Reference files must be loaded conditionally using the platform-appropriate skill-root path convention
 - Sibling directories `references/` and `assets/templates/` must exist alongside SKILL.md; validator-type or report-only skills that generate no templated artifacts MAY omit `assets/templates/`
 
@@ -57,9 +55,6 @@ Check the file path to determine distribution:
 ## Common Issues to Flag
 
 - Mixing delegation patterns (inline bash in plugin skills, agent references in standalone)
-- Missing self-validation phase
-- Missing behavioral-guidance section or equivalent behavioral constraints
-- Persuasion framing without an explicit ethical guardrail
 - References to files outside the skill's own directory
 - Phase instructions that are vague rather than actionable
 - Cross-platform contamination (Claude references in Cursor skills or vice versa)

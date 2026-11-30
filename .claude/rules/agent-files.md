@@ -11,4 +11,5 @@ paths:
 - `tools:` default to read-only (`Read, Grep, Glob, Bash`) — new agent types may require additional tools when justified
 - `maxTurns:` defaults: 15 for codebase/scope agents, 20 for evaluator agents — adjust per agent when justified
 - Prompt must request structured output format
-- Agents cannot spawn other agents (Task tool unavailable in agent context)
+- Agent body is plain Markdown with headings (ADR-0019); tags are allowed and not checked
+- Agents do not spawn other agents: project policy, kept by leaving `Agent` out of `tools` (the platform allows nested subagents)

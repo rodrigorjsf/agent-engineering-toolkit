@@ -32,7 +32,6 @@ Inspect all 2 files in `plugins/cursor-initializer/skills/*/SKILL.md`:
 | Body < 500 lines total | Size limit | `wc -l` on file |
 | Uses relative paths for bundled files (`references/...`, `assets/templates/...`) | Cursor path convention | Check for `${CLAUDE_SKILL_DIR}` — must NOT be present; paths must be relative |
 | No inline bash analysis blocks for codebase scanning | Plugin convention | Check for code blocks with shell commands doing analysis |
-| References `validation-criteria.md` in a phase | Self-validation required | `grep validation-criteria` |
 | `references/` directory exists alongside | Directory required | `ls` check |
 | `assets/templates/` directory exists alongside | Directory required | `ls` check |
 | No nested `references/references/` paths | One level deep only | Scan for nested patterns |
@@ -120,5 +119,5 @@ For each violation:
 
 **Severity guide:**
 - CRITICAL: hard limit violation (file > 200 lines, `tools:` in Cursor agent, missing required directory)
-- MAJOR: structural convention violated (missing self-validation, inline analysis, `${CLAUDE_SKILL_DIR}` in cursor skill, `paths:` in .mdc template)
+- MAJOR: structural convention violated (inline analysis, `${CLAUDE_SKILL_DIR}` in cursor skill, `paths:` in .mdc template)
 - MINOR: quality convention violated (missing source attribution, missing TOC on long file)

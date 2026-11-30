@@ -35,7 +35,6 @@ Inspect all 8 files in `plugins/agent-customizer/skills/*/SKILL.md`:
 | Create skills (`create-*`) delegate to `artifact-analyzer` | Agent delegation | `grep artifact-analyzer` |
 | Improve skills (`improve-*`) delegate to type-specific evaluator | Agent delegation | `grep -E "skill-evaluator\|hook-evaluator\|rule-evaluator\|subagent-evaluator"` |
 | No inline bash analysis blocks | Prohibited | Check for shell code blocks doing codebase scanning |
-| Self-validation phase references `*-validation-criteria.md` | Required | `grep "validation-criteria"` |
 | `references/` directory exists alongside | Directory required | `ls` check |
 | `assets/templates/` directory exists alongside | Directory required | `ls` check |
 | References loaded per-phase (not all upfront) | Conditional loading | Check that references are inside phase instructions |
@@ -126,5 +125,5 @@ For each violation:
 
 **Severity guide:**
 - CRITICAL: hard limit violation (file > 200 lines, wrong model, missing directory, wrong/missing agent delegation)
-- MAJOR: structural convention violated (missing self-validation, inline bash in plugin skill, wrong maxTurns)
+- MAJOR: structural convention violated (inline bash in plugin skill, wrong maxTurns)
 - MINOR: quality convention violated (missing source attribution, missing TOC on long file)

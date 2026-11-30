@@ -6,9 +6,8 @@ Source: `.claude/rules/plugin-skills.md`, `.claude/rules/standalone-skills.md`, 
 ## Contents
 
 1. [Expected Results Checklist](#expected-results-checklist)
-2. [Canonical Semantic-Tag Convention Checks](#canonical-semantic-tag-convention-checks)
-3. [Severity Classification](#severity-classification)
-4. [Report Template](#report-template)
+2. [Severity Classification](#severity-classification)
+3. [Report Template](#report-template)
 
 ---
 
@@ -26,7 +25,6 @@ Source: `.claude/rules/plugin-skills.md`, `.claude/rules/standalone-skills.md`, 
 | P6 | Delegates to `scope-detector` (init skills) | Required | CRITICAL |
 | P7 | Delegates to `file-evaluator` (improve skills) | Required | CRITICAL |
 | P8 | No inline bash analysis blocks for codebase scanning | Prohibited | MAJOR |
-| P9 | Self-validation phase references `validation-criteria.md` | Required | MAJOR |
 | P10 | `references/` directory exists | Required | CRITICAL |
 | P11 | `assets/templates/` directory exists | Required | CRITICAL |
 | P12 | References one level deep (no nested paths) | Required | MAJOR |
@@ -43,7 +41,6 @@ Source: `.claude/rules/plugin-skills.md`, `.claude/rules/standalone-skills.md`, 
 | S6 | Reads `codebase-analyzer.md` reference (init) | Required | MAJOR |
 | S7 | Reads `file-evaluator.md` reference (improve) | Required | MAJOR |
 | S8 | No cross-directory references or symlinks | Required | MAJOR |
-| S9 | Self-validation phase references `validation-criteria.md` | Required | MAJOR |
 | S10 | `references/` directory exists | Required | CRITICAL |
 | S11 | `assets/templates/` directory exists | Required | CRITICAL |
 
@@ -93,43 +90,6 @@ Source: `.claude/rules/plugin-skills.md`, `.claude/rules/standalone-skills.md`, 
 
 ---
 
-## Canonical Semantic-Tag Convention Checks
-
-Applies to all SKILL.md bodies under `plugins/agents-initializer/skills/**/SKILL.md` and
-`skills/**/SKILL.md` (standalone distribution).
-Source: `wiki/knowledge/skill-body-convention.md`, `docs/adr/0007-skill-body-semantic-tag-convention.md`
-
-Both plugin skills (agents-initializer) and standalone skills use the same mandatory tag
-vocabulary. There are no subagent flows checked by this gate.
-
-Mandatory tags for skills: `<TRIGGER>`, `<BEHAVIOUR>`, `<HARD_RULES>` (or legacy `<RULES>` alias),
-`<PROCESS>` containing at least one `<PHASE id="N" name="X">`.
-
-| # | Check | Tier | Severity |
-|---|-------|------|----------|
-| V1 | `<TRIGGER>` present in body | Hard-fail if absent | CRITICAL |
-| V2 | `<BEHAVIOUR>` present in body | Hard-fail if absent | CRITICAL |
-| V3 | `<HARD_RULES>` or `<RULES>` alias present in body | Hard-fail if absent | CRITICAL |
-| V4 | `<PROCESS>` present in body | Hard-fail if absent | CRITICAL |
-| V5 | `<PROCESS>` contains at least one `<PHASE>` | Hard-fail if zero `<PHASE>` | CRITICAL |
-| V6 | Every `<PHASE>` carries a mandatory `id=` attribute | Hard-fail if `id=` absent | CRITICAL |
-| V7 | All opened tags have a matching closing tag (no unbalanced open/close) | Hard-fail if unbalanced | CRITICAL |
-| V8 | All attribute values are properly quoted (no bare `=`, no unterminated quotes) | Hard-fail if malformed | CRITICAL |
-| V9 | All attribute names belong to the closed set: `avoid`, `always`, `when`, `name`, `id`, `priority` | Warn if non-canonical | MAJOR |
-| V10 | `<RULES>` occurrences reported as informational `<HARD_RULES>` alias candidates | Informational (not a fail or warn) | — |
-
-Apply checks V1–V10 to both plugin skill bodies and standalone skill bodies.
-
-### Fixture corpus
-
-The golden fixture corpus for skill-body checks is the shared corpus at:
-`.claude/skills/agent-customizer-quality-gate/assets/fixtures/skill/`
-
-See the MANIFEST.md at that path for the 10 fixtures and their expected verdicts.
-A redirect stub lives at `.claude/skills/quality-gate/assets/fixtures/MANIFEST.md`.
-
----
-
 ## Severity Classification
 
 | Severity | Meaning | Must Fix Before Release? |
@@ -156,7 +116,6 @@ Use this structure for `.specs/reports/quality-gate-[YYYY-MM-DD]-findings.md`:
 | Static Artifact Compliance | [N] | [N] | [N] | FAIL |
 | Cross-Distribution Parity | [N] | [N] | [N] | PASS/FAIL |
 | Red-Green Test Coverage | 4 | [N] | [N] | PASS/FAIL |
-| Canonical Semantic-Tag Convention | [N] | [N] | [N] | PASS/FAIL |
 | **OVERALL** | [N] | [N] | [N] | **FAIL** |
 
 ---

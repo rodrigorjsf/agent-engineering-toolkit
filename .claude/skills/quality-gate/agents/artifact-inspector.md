@@ -35,7 +35,6 @@ Inspect all 4 files in `plugins/agents-initializer/skills/*/SKILL.md`:
 | Delegates to `scope-detector` (init skills) | Agent delegation required | `grep scope-detector` |
 | Delegates to `file-evaluator` (improve skills) | Agent delegation required | `grep file-evaluator` |
 | No inline bash analysis blocks | No shell commands for scanning | Check for code blocks with shell commands doing analysis |
-| References `validation-criteria.md` in a phase | Self-validation required | `grep validation-criteria` |
 | `references/` directory exists alongside | Directory required | `ls` check |
 | `assets/templates/` directory exists alongside | Directory required | `ls` check |
 | No nested `references/references/` paths | One level deep only | Scan for nested patterns |
@@ -54,7 +53,6 @@ Inspect all 4 files in `skills/*/SKILL.md`:
 | Reads `codebase-analyzer.md` reference (init) | Uses converted reference | `grep codebase-analyzer.md` |
 | Reads `file-evaluator.md` reference (improve) | Uses converted reference | `grep file-evaluator.md` |
 | Self-contained (no symlinks, no cross-dir refs) | Fully independent | Check for absolute paths or `../` references |
-| References `validation-criteria.md` in a phase | Self-validation required | `grep validation-criteria` |
 | `references/` directory exists alongside | Directory required | `ls` check |
 | `assets/templates/` directory exists alongside | Directory required | `ls` check |
 
@@ -141,5 +139,5 @@ For each violation:
 
 **Severity guide:**
 - CRITICAL: hard limit violation (file > 200 lines, agent using wrong model, missing required directory)
-- MAJOR: structural convention violated (missing self-validation, inline analysis in plugin skill, wrong agent delegation)
+- MAJOR: structural convention violated (inline analysis in plugin skill, wrong agent delegation)
 - MINOR: quality convention violated (missing source attribution, missing TOC on long file)

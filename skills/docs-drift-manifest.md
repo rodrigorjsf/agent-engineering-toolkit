@@ -44,7 +44,7 @@ or manually.
 | `improve-agents/references/what-not-to-include.md` | `docs/general-llm/research-context-engineering-comprehensive.md` (§ Confidence Assessment), `docs/general-llm/Evaluating-AGENTS-paper.md` (abstract) | hook-enforced behaviors row replaced with tooling-enforced; exclusion actions table de-duplicated and updated for AGENTS.md mechanisms; Claude-aware variant lives in plugin distribution per ADR-0006; drifted (2026-11-29): `Evaluating-AGENTS-paper.md`, `research-context-engineering-comprehensive.md` changed |
 | `create-skill/references/artifact-analyzer.md` | self-contained — stripped to generic SKILL.md inventory using open Agent Skills standard; no external source dependency | updated (#116) |
 | `create-skill/references/behavioral-guidelines.md` | self-contained — no external source documents; all content is inline with ✅/❌ examples | baseline |
-| `create-skill/references/artifact-format-routing.md` | `docs/adr/0007-skill-body-semantic-tag-convention.md`, `docs/html-structure/thariq-html-effectiveness.md` (currency: could not verify) | registered 2026-11-29 |
+| `create-skill/references/artifact-format-routing.md` | `docs/adr/0007-skill-body-semantic-tag-convention.md` (superseded by `docs/adr/0019-plugin-component-bodies-are-plain-markdown.md`), `docs/html-structure/thariq-html-effectiveness.md` (currency: could not verify) | registered 2026-11-29 |
 | `create-skill/references/prompt-engineering-strategies.md` | `docs/general-llm/prompt-engineering-guide.md` (§ Cost constraints and optimization), `.github/instructions/karpathy-guidelines.instructions.md`, `docs/general-llm/persuasion-principles.md` | baseline; re-sourced to docs/shared 2026-11-29 (ADR-0006); Claude-only content removed |
 | `create-skill/references/skill-authoring-guide.md` | `docs/shared/skills-standard/agentskills-specification.md`, `docs/shared/skills-standard/agentskills-best-practices.md`, `docs/shared/skill-authoring-best-practices.md`, `.github/instructions/karpathy-guidelines.instructions.md`, `docs/general-llm/persuasion-principles.md` | baseline; re-sourced to docs/shared 2026-11-29 (ADR-0006); Claude-only content removed |
 | `create-skill/references/skill-format-reference.md` | `docs/shared/skills-standard/agentskills-specification.md` | updated (#116); re-sourced to docs/shared 2026-11-29 (ADR-0006); Claude-only content removed |
@@ -66,7 +66,7 @@ or manually.
 |------------|----------------------|
 | `.claude/PRPs/prds/completed/context-aware-improve-optimization.prd.md` | 1 |
 | `.github/instructions/karpathy-guidelines.instructions.md` | 6 |
-| `docs/adr/0007-skill-body-semantic-tag-convention.md` | 1 |
+| `docs/adr/0007-skill-body-semantic-tag-convention.md` (superseded by `docs/adr/0019-plugin-component-bodies-are-plain-markdown.md`) | 1 |
 | `docs/analysis/analysis-how-claude-remembers-a-project.md` | 1 |
 | `docs/analysis/analysis-skill-authoring-best-practices.md` | 1 |
 | `docs/general-llm/Evaluating-AGENTS-paper.md` | 3 |
