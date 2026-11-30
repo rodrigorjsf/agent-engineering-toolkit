@@ -263,10 +263,10 @@ def _unreferenced_findings(ws):
     return out
 
 
-def _subdirectories(directory):
+def _entry_names(directory, directories_only=False):
     if not directory.is_dir():
         return []
-    return sorted(p.name for p in directory.iterdir() if p.is_dir())
+    return sorted(p.name for p in directory.iterdir() if p.is_dir() or not directories_only)
 
 
 def _alternation(names):
@@ -279,10 +279,10 @@ def _repository_only_patterns(root):
         (re.compile(r"(?i)\b(?:docs|documentation) corpus\b"), "docs corpus"),
     ]
     for corpus_root in CORPUS_ROOTS:
-        names = _subdirectories(root / corpus_root)
+        names = _entry_names(root / corpus_root)
         if names:
             patterns.append((re.compile(rf"(?<![\w-])(?<!\w/){corpus_root}/(?:{_alternation(names)})(?![\w-])"), f"{corpus_root} path"))
-    meta_skills = _subdirectories(root / META_SKILLS_DIR)
+    meta_skills = _entry_names(root / META_SKILLS_DIR, directories_only=True)
     if meta_skills:
         names = _alternation(meta_skills)
         patterns.append((re.compile(rf"{re.escape(META_SKILLS_DIR.as_posix())}/(?:{names})(?![\w-])"), "maintainer meta-skill"))
@@ -465,49 +465,52 @@ def _field_problem(key, value, type_name, expected_name, in_template):
     return None
 
 
-def _frontmatter_findings(ws):
+def _frontmatter_kind(ws, component):
+    if component.kind == "template":
+        return ws.config.get("template_kinds", {}).get(component.path.name)
+    return "skill" if component.kind == "skill" else "subagent"
+
+
+def _field_findings(component, schema, fields, start):
+    dist = component.distribution
+    in_template = component.kind == "template"
+    expected_name = component.skill_dir.name if component.kind == "skill" else None
     out = []
-    template_kinds = ws.config.get("template_kinds", {})
-    for component in ws.components:
-        dist = component.distribution
-        if component.kind == "reference":
-            continue
-        in_template = component.kind == "template"
-        if in_template:
-            kind = template_kinds.get(component.path.name)
-        else:
-            kind = "skill" if component.kind == "skill" else "subagent"
-        block = _frontmatter_block(component.text, in_template)
-        if kind is None:
-            if block is not None:
-                out.append(Finding("frontmatter-unmapped-template", component.rel, block[0] - 1, "template has frontmatter but no kind in template_kinds", dist.name))
-            continue
-        schema = SCHEMAS.get(dist.platform, {}).get(kind)
-        if schema is None:
-            out.append(Finding("frontmatter-unmapped-template", component.rel, 1, f"no {kind} frontmatter schema for platform {dist.platform}", dist.name))
-            continue
-        if block is None:
-            out.append(Finding("frontmatter-missing", component.rel, 1, f"{kind} needs frontmatter opening on its first line", dist.name))
-            continue
-        start, body = block
-        if body is None:
-            out.append(Finding("frontmatter-unparseable", component.rel, start - 1, "frontmatter is never closed by a '---' line", dist.name))
-            continue
-        fields, problems = _parse_frontmatter(body, start)
-        for lineno, message in problems:
-            out.append(Finding("frontmatter-unparseable", component.rel, lineno, message, dist.name))
-        if problems:
-            continue
-        expected_name = component.skill_dir.name if component.kind == "skill" else None
-        for key in schema["required"]:
-            if key not in fields:
-                out.append(Finding("frontmatter-field", component.rel, start - 1, f"missing required field {key!r}", dist.name))
-        for key, type_name in schema["types"].items():
-            if key in fields:
-                problem = _field_problem(key, fields[key], type_name, expected_name if key == "name" else None, in_template)
-                if problem:
-                    out.append(Finding("frontmatter-field", component.rel, fields[key].line, problem, dist.name))
+    for key in schema["required"]:
+        if key not in fields:
+            out.append(Finding("frontmatter-field", component.rel, start - 1, f"missing required field {key!r}", dist.name))
+    for key, type_name in schema["types"].items():
+        if key in fields:
+            problem = _field_problem(key, fields[key], type_name, expected_name if key == "name" else None, in_template)
+            if problem:
+                out.append(Finding("frontmatter-field", component.rel, fields[key].line, problem, dist.name))
     return out
+
+
+def _component_frontmatter_findings(ws, component):
+    dist = component.distribution
+    kind = _frontmatter_kind(ws, component)
+    block = _frontmatter_block(component.text, component.kind == "template")
+    if kind is None:
+        if block is None:
+            return []
+        return [Finding("frontmatter-unmapped-template", component.rel, block[0] - 1, "template has frontmatter but no kind in template_kinds", dist.name)]
+    schema = SCHEMAS.get(dist.platform, {}).get(kind)
+    if schema is None:
+        return [Finding("frontmatter-unmapped-template", component.rel, 1, f"no {kind} frontmatter schema for platform {dist.platform}", dist.name)]
+    if block is None:
+        return [Finding("frontmatter-missing", component.rel, 1, f"{kind} needs frontmatter opening on its first line", dist.name)]
+    start, body = block
+    if body is None:
+        return [Finding("frontmatter-unparseable", component.rel, start - 1, "frontmatter is never closed by a '---' line", dist.name)]
+    fields, problems = _parse_frontmatter(body, start)
+    if problems:
+        return [Finding("frontmatter-unparseable", component.rel, lineno, message, dist.name) for lineno, message in problems]
+    return _field_findings(component, schema, fields, start)
+
+
+def _frontmatter_findings(ws):
+    return [f for c in ws.components if c.kind != "reference" for f in _component_frontmatter_findings(ws, c)]
 
 
 def _read_config(path):
@@ -527,11 +530,10 @@ def lint(root, config=None):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Mechanical lint over the shipped plugin components")
     parser.add_argument("--root", default=".", help="repository root")
-    parser.add_argument("--config", help=f"lint configuration (default: <root>/{CONFIG_PATH.as_posix()})")
     parser.add_argument("--pending", help="comma-separated distributions whose findings are warnings; overrides the configuration")
     args = parser.parse_args(argv)
     root = Path(args.root).resolve()
-    config_path = Path(args.config) if args.config else root / CONFIG_PATH
+    config_path = root / CONFIG_PATH
     if not config_path.is_file():
         parser.error(f"configuration not found: {config_path}")
     config = _read_config(config_path)

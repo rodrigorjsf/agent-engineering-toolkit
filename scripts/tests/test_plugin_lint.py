@@ -121,8 +121,8 @@ class PointerFileTests(RepoTestCase):
         self.assertEqual(self.repo.codes(), [("pointer-dead-file", "plugins/beta/agents/checker.md")])
 
     def test_pointer_resolving_outside_the_distribution_fails_even_when_the_file_exists(self):
-        self.repo.put("docs/outside.md", "# Outside\n")
-        self.repo.put("plugins/alpha/skills/make/references/guide.md", GUIDE + "\nSee [outside](../../../../docs/outside.md).\n")
+        self.repo.put("notes/outside.md", "# Outside\n")
+        self.repo.put("plugins/alpha/skills/make/references/guide.md", GUIDE + "\nSee [outside](../../../../notes/outside.md).\n")
         self.assertEqual(self.repo.codes(), [("pointer-dead-file", "plugins/alpha/skills/make/references/guide.md")])
 
     def test_tokens_that_are_not_pointers_to_a_file_are_ignored(self):
@@ -256,6 +256,7 @@ class RepositoryOnlyNameTests(RepoTestCase):
         self.repo.put("docs/adr/0001-first.md", "# First\n")
         self.repo.put("docs/README.md", "# Docs\n")
         self.repo.put("wiki/knowledge/page.md", "# Page\n")
+        self.repo.put("wiki/Welcome.md", "# Welcome\n")
         self.repo.put(".claude/skills/wiki-lint/SKILL.md", "# Wiki lint\n")
 
     def flag(self, line, rel="plugins/alpha/skills/make/references/guide.md"):
@@ -271,8 +272,8 @@ class RepositoryOnlyNameTests(RepoTestCase):
     def test_a_docs_path_that_the_repository_does_not_have_is_a_project_example(self):
         self.assertEqual(self.flag("Put notes in `docs/TESTING.md` or `docs/` or `src/docs/adr/x.md`."), [])
 
-    def test_a_docs_file_at_the_top_of_the_corpus_is_not_a_corpus_directory(self):
-        self.assertEqual(self.flag("Read `docs/README.md`."), [])
+    def test_a_file_at_the_top_of_a_corpus_root_fails_too(self):
+        self.assertEqual(len(self.flag("Read `docs/README.md` and `wiki/Welcome.md`.")), 2)
 
     def test_an_adr_identifier_fails(self):
         self.assertEqual(len(self.flag("Decided in ADR-0007.")), 1)
@@ -675,18 +676,6 @@ class CliTests(RepoTestCase):
         self.assertEqual(self.run_cli().returncode, 0)
         self.assertEqual(self.run_cli("--pending", "").returncode, 1)
         self.assertEqual(self.run_cli("--pending", "alpha,beta").returncode, 0)
-
-    def test_config_option_points_at_another_file(self):
-        self.repo.put("plugins/alpha/skills/make/SKILL.md", SKILL + "\nRead `references/gone.md`.\n")
-        self.repo.config["pending"] = ["alpha"]
-        self.repo.put("elsewhere.json", json.dumps(self.repo.config))
-        result = subprocess.run(
-            [sys.executable, str(SCRIPTS / "plugin_lint.py"), "--root", str(self.repo.root), "--config", str(self.repo.root / "elsewhere.json")],
-            capture_output=True,
-            text=True,
-        )
-        self.assertEqual(result.returncode, 0)
-        self.assertIn("WARNING", result.stdout)
 
     def test_lint_reads_the_repository_configuration_when_none_is_passed(self):
         self.repo.put("plugins/alpha/skills/make/SKILL.md", SKILL + "\nRead `references/gone.md`.\n")
