@@ -146,10 +146,12 @@ Delegated to `plugins/cursor-customizer/agents/docs-drift-checker.md` using
 
 | # | Scenario | Threshold | Severity |
 |---|----------|-----------|----------|
-| G1 | Create simple: all 4 artifact types produce valid Cursor-native output | GREEN required | MAJOR |
-| G2 | Create complex: all 4 artifact types handle monorepo context | GREEN required | MAJOR |
-| G3 | Improve bloated: all planted violations detected per artifact type | GREEN required | MAJOR |
-| G4 | Improve reasonable: surgical changes only; no over-correction | GREEN required | MAJOR |
+| G1 | Create simple: all 4 artifact types produce valid Cursor-native output | Every cell GREEN (`.claude/PRPs/tests/executed-runs.md`) | MAJOR |
+| G2 | Create complex: all 4 artifact types handle monorepo context | Every cell GREEN (`.claude/PRPs/tests/executed-runs.md`) | MAJOR |
+| G3 | Improve bloated: all planted violations detected per artifact type | Every cell GREEN (`.claude/PRPs/tests/executed-runs.md`) | MAJOR |
+| G4 | Improve reasonable: surgical changes only; no over-correction | Every cell GREEN (`.claude/PRPs/tests/executed-runs.md`) | MAJOR |
+
+`NOT RUN` cells are reported with their reason and never counted as passed.
 
 ---
 

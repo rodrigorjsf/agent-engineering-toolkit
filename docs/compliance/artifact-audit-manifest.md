@@ -87,8 +87,8 @@ Defines the reproducible filesystem scan rules for verifying manifest completene
 | cursor-initializer | 2 | 3 | 12 | 10 | 1 | 3 | — | 31 |
 | cursor-customizer | 8 | 6 | 36 | 12 | 1 | 3 | — | 66 |
 | standalone | 12 | — | 76 | 25 | — | 1 | — | 114 |
-| repository-global | 4 | 6 | 13 | — | 2 | 15 | 59 | 99 |
-| **TOTAL** | **38** | **24** | **193** | **74** | **6** | **27** | **59** | **421** |
+| repository-global | 4 | 4 | 13 | — | 2 | 15 | 59 | 97 |
+| **TOTAL** | **38** | **22** | **193** | **74** | **6** | **27** | **59** | **419** |
 
 > repository-global "Refs" = 4 quality-gate + dev-skill reference files; "Config/README" = rules (9) + instructions (9) + hooks (2) + root files (3) = 23, plus 2 marketplace manifests = 25... see Section 10 for per-artifact classification.
 
@@ -571,12 +571,10 @@ Type taxonomy and validator code legend used in all inventory tables.
 | `.claude/skills/quality-gate/README.md` | quality-gate-skill | — | — | 9 | no |
 | `.claude/skills/quality-gate/agents/artifact-inspector.md` | quality-gate-agent | — | — | 9 | no |
 | `.claude/skills/quality-gate/agents/parity-checker.md` | quality-gate-agent | — | — | 9 | no |
-| `.claude/skills/quality-gate/agents/scenario-evaluator.md` | quality-gate-agent | — | — | 9 | no |
 | `.claude/skills/quality-gate/references/quality-gate-criteria.md` | quality-gate-reference | — | — | 9 | no |
 | `.claude/skills/agent-customizer-quality-gate/SKILL.md` | quality-gate-skill | — | — | 9 | no |
 | `.claude/skills/agent-customizer-quality-gate/agents/artifact-inspector.md` | quality-gate-agent | — | — | 9 | no |
 | `.claude/skills/agent-customizer-quality-gate/agents/parity-checker.md` | quality-gate-agent | — | — | 9 | no |
-| `.claude/skills/agent-customizer-quality-gate/agents/scenario-evaluator.md` | quality-gate-agent | — | — | 9 | no |
 | `.claude/skills/agent-customizer-quality-gate/references/quality-gate-criteria.md` | quality-gate-reference | — | — | 9 | no |
 | `.claude/skills/receiving-code-review/SKILL.md` | dev-skill | — | — | 9 | no |
 | `.claude/skills/update-review-instructions/SKILL.md` | dev-skill | — | — | 9 | no |

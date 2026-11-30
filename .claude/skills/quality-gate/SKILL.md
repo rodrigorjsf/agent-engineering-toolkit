@@ -1,11 +1,11 @@
 ---
 name: quality-gate
-description: "Performs a complete quality gate analysis of the agents-initializer project. Validates all artifacts against documented conventions, checks cross-distribution parity, runs docs drift detection, evaluates red-green test scenario coverage, and generates a structured findings report compatible with /prp-core:prp-prd when issues are found."
+description: "Performs a complete quality gate analysis of the agents-initializer project. Validates all artifacts against documented conventions, checks cross-distribution parity, runs docs drift detection, executes red-green test scenarios, and generates a structured findings report compatible with /prp-core:prp-prd when issues are found."
 ---
 
 # Quality Gate Analysis
 
-Perform a complete quality gate of the agents-initializer project. This meta-skill validates every artifact against documented conventions, verifies cross-distribution consistency, and evaluates whether skills are structurally capable of passing all test scenarios.
+Perform a complete quality gate of the agents-initializer project. This meta-skill validates every artifact against documented conventions, verifies cross-distribution consistency, and runs the test scenarios against the real skills.
 
 **Distributions checked:**
 - Plugin: `plugins/agents-initializer/` — SKILL.md files, agent files, references, templates
@@ -60,26 +60,20 @@ agent via the Task tool, with this appended instruction:
 
 ---
 
-## Phase 4: Red-Green Test Evaluation
+## Phase 4: Executed Scenario Runs
 
-Read `.claude/skills/quality-gate/agents/scenario-evaluator.md`. Skip the YAML frontmatter block. Use the remaining content as the base evaluator instructions.
+Run every cell of the scenarios below with the procedure in `.claude/PRPs/tests/executed-runs.md`: the skill executes against the fixture with scripted answers, and the blind Opus judge scores the output with `.claude/PRPs/tests/rubric.md`. Do not read the skills and reason about whether they would pass.
 
-**Spawn all 4 agents simultaneously in a single response** using the Task tool (one call per scenario — do not wait between them). For each agent, combine the scenario-evaluator instructions with this appended instruction:
+| Scenario | Scenario Path | Cells |
+|----------|---------------|-------|
+| S1 | `.claude/PRPs/tests/scenarios/init-simple-project.md` | `init-agents`, `init-claude` of the plugin |
+| S2 | `.claude/PRPs/tests/scenarios/init-complex-monorepo.md` | `init-agents`, `init-claude` of the plugin |
+| S4 | `.claude/PRPs/tests/scenarios/improve-reasonable-file.md` | `improve-agents`, `improve-claude` of the plugin |
+| S3 | `.claude/PRPs/tests/scenarios/improve-bloated-file.md` | `improve-agents`, `improve-claude` of the plugin |
 
-> **Your scenario to evaluate:** Read the scenario file at `[SCENARIO_PATH]` and evaluate both the plugin and standalone versions of the target skill.
+Report every standalone cell `NOT RUN: the runner loads plugins only`, and every `init-cursor` or `improve-cursor` cell `NOT RUN: no Cursor harness`.
 
-| Agent | Scenario Path |
-|-------|--------------|
-| Agent 1 | `.claude/PRPs/tests/scenarios/init-simple-project.md` |
-| Agent 2 | `.claude/PRPs/tests/scenarios/init-complex-monorepo.md` |
-| Agent 3 | `.claude/PRPs/tests/scenarios/improve-reasonable-file.md` |
-| Agent 4 | `.claude/PRPs/tests/scenarios/improve-bloated-file.md` |
-
-**Wait for all 4 to complete.** Collect outputs as `scenario_reports[1..4]`. Each contains:
-- Scenario ID, target skill(s), RED baseline description
-- GREEN assessment: does the skill handle this scenario correctly?
-- PASS/FAIL verdict with evidence
-- Gaps: guidance missing from skill that would cause a failure
+The cells are independent, so run them one after another or side by side. Mark each cell GREEN or RED as "Using a run as a gate" in the procedure says. Collect the outcome of each scenario as `scenario_reports[1..4]`, each with the cells, their verdicts, the failing items and the path of each `score.json`.
 
 ---
 

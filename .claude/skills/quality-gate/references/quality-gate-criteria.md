@@ -83,10 +83,12 @@ Source: `.claude/rules/plugin-skills.md`, `.claude/rules/standalone-skills.md`, 
 
 | # | Check | Threshold | Severity if Violated |
 |---|-------|-----------|---------------------|
-| G1 | S1: init simple project — both distributions pass | GREEN required | MAJOR |
-| G2 | S2: init complex monorepo — both distributions pass | GREEN required | MAJOR |
-| G3 | S3: improve bloated file — all planted violations caught | GREEN required | MAJOR |
-| G4 | S4: improve reasonable file — surgical changes only | GREEN required | MAJOR |
+| G1 | S1: init simple project — plugin cells pass; standalone cells reported | Every cell GREEN (`.claude/PRPs/tests/executed-runs.md`) | MAJOR |
+| G2 | S2: init complex monorepo — plugin cells pass; standalone cells reported | Every cell GREEN (`.claude/PRPs/tests/executed-runs.md`) | MAJOR |
+| G3 | S3: improve bloated file — all planted violations caught | Every cell GREEN (`.claude/PRPs/tests/executed-runs.md`) | MAJOR |
+| G4 | S4: improve reasonable file — surgical changes only | Every cell GREEN (`.claude/PRPs/tests/executed-runs.md`) | MAJOR |
+
+`NOT RUN` cells are reported with their reason and never counted as passed.
 
 ---
 

@@ -125,10 +125,12 @@ Delegated to `plugins/agent-customizer/agents/docs-drift-checker.md` using
 
 | # | Scenario | Threshold | Severity |
 |---|---------|-----------|----------|
-| G1 | S5 create-simple: all 4 artifact types produce valid output | GREEN required | MAJOR |
-| G2 | S6 create-complex: all 4 artifact types handle monorepo context | GREEN required | MAJOR |
-| G3 | S7 improve-bloated: all planted violations detected per artifact type | GREEN required | MAJOR |
-| G4 | S8 improve-reasonable: surgical changes only; ≤ 2 MEDIUM per type | GREEN required | MAJOR |
+| G1 | S5 create-simple: all 4 artifact types produce valid output | Every cell GREEN (`.claude/PRPs/tests/executed-runs.md`) | MAJOR |
+| G2 | S6 create-complex: all 4 artifact types handle monorepo context | Every cell GREEN (`.claude/PRPs/tests/executed-runs.md`) | MAJOR |
+| G3 | S7 improve-bloated: all planted violations detected per artifact type | Every cell GREEN (`.claude/PRPs/tests/executed-runs.md`) | MAJOR |
+| G4 | S8 improve-reasonable: surgical changes only; ≤ 2 suggestions per type | Every cell GREEN (`.claude/PRPs/tests/executed-runs.md`) | MAJOR |
+
+`NOT RUN` cells are reported with their reason and never counted as passed.
 
 ---
 

@@ -1,13 +1,13 @@
 ---
 name: agent-customizer-quality-gate
-description: "Performs a complete quality gate analysis of the agent-customizer plugin. Validates all artifacts against documented conventions, checks intra-plugin shared-copy parity, runs docs drift detection, evaluates red-green test scenarios, and generates a structured findings report compatible with /prp-core:prp-prd when issues are found."
+description: "Performs a complete quality gate analysis of the agent-customizer plugin. Validates all artifacts against documented conventions, checks intra-plugin shared-copy parity, runs docs drift detection, executes red-green test scenarios, and generates a structured findings report compatible with /prp-core:prp-prd when issues are found."
 ---
 
 # Quality Gate Analysis — agent-customizer Plugin
 
 Perform a complete quality gate of the agent-customizer plugin. This meta-skill validates every
 artifact against documented conventions, verifies intra-plugin shared-copy consistency, detects
-docs drift, and evaluates whether all 8 skills are structurally capable of passing all test scenarios.
+docs drift, and runs the test scenarios against the real skills.
 
 **Scope:** `plugins/agent-customizer/` — 8 SKILL.md files, 6 agent files, 34+ reference files,
 8 template directories, plugin manifest
@@ -63,25 +63,20 @@ agent via the Task tool, with this appended instruction:
 
 ---
 
-## Phase 4: Red-Green Scenario Evaluation
+## Phase 4: Executed Scenario Runs
 
-Read `.claude/skills/agent-customizer-quality-gate/agents/scenario-evaluator.md`. Skip the YAML
-frontmatter block. Use the remaining content as base evaluator instructions.
+Run every cell of the scenarios below with the procedure in `.claude/PRPs/tests/executed-runs.md`: the skill executes against the fixture with scripted answers, and the blind Opus judge scores the output with `.claude/PRPs/tests/rubric.md`. Do not read the skills and reason about whether they would pass.
 
-**Spawn all 4 agents simultaneously in a single response** (one call per scenario). For each,
-combine the evaluator instructions with this appended instruction:
+| Scenario | Scenario Path | Cells |
+|----------|---------------|-------|
+| S5 | `.claude/PRPs/tests/scenarios/create-simple-artifact.md` | `create-skill`, `create-hook`, `create-rule`, `create-subagent` |
+| S6 | `.claude/PRPs/tests/scenarios/create-complex-artifact.md` | `create-skill`, `create-hook`, `create-rule`, `create-subagent` |
+| S7 | `.claude/PRPs/tests/scenarios/improve-bloated-artifact.md` | `improve-skill`, `improve-hook`, `improve-rule`, `improve-subagent` |
+| S8 | `.claude/PRPs/tests/scenarios/improve-reasonable-artifact.md` | `improve-skill`, `improve-hook`, `improve-rule`, `improve-subagent` |
 
-> **Your scenario to evaluate:** Read the scenario file at `[SCENARIO_PATH]` and evaluate all
-> 4 artifact types within it.
+A create cell needs a fixture project that the scenario describes only in prose. Report it `NOT RUN: no fixture project` until one exists.
 
-| Agent | Scenario Path |
-|-------|--------------|
-| Agent 1 | `.claude/PRPs/tests/scenarios/create-simple-artifact.md` |
-| Agent 2 | `.claude/PRPs/tests/scenarios/create-complex-artifact.md` |
-| Agent 3 | `.claude/PRPs/tests/scenarios/improve-bloated-artifact.md` |
-| Agent 4 | `.claude/PRPs/tests/scenarios/improve-reasonable-artifact.md` |
-
-**Wait for all 4 to complete.** Collect outputs as `scenario_reports[1..4]`.
+The cells are independent, so run them one after another or side by side. Mark each cell GREEN or RED as "Using a run as a gate" in the procedure says. Collect the outcome of each scenario as `scenario_reports[1..4]`, each with the cells, their verdicts, the failing items and the path of each `score.json`.
 
 ---
 
