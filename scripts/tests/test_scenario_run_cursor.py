@@ -34,6 +34,10 @@ FAKE_NODE = textwrap.dedent(
         with open(os.environ["FAKE_LOG"], "w") as handle:
             json.dump(log, handle)
 
+    log["files"] = sorted(
+        os.path.relpath(os.path.join(root, name), os.getcwd())
+        for root, _, names in os.walk(os.getcwd()) for name in names
+    )
     save()
     if os.environ.get("FAKE_EXIT"):
         sys.exit(int(os.environ["FAKE_EXIT"]))
@@ -134,6 +138,9 @@ class CursorBench:
     def launched(self):
         return json.loads(self.log.read_text())
 
+    def launched_files(self):
+        return self.launched()["files"]
+
     def local_plugins(self):
         return sorted(os.listdir(self.cursor_home / "plugins" / "local"))
 
@@ -227,12 +234,63 @@ class LaunchTests(CursorBenchCase):
         self.assertNotIn("shell", self.argv_values("--disallow-tool"))
         self.assertIn("askQuestion", self.argv_values("--disallow-tool"))
 
+    def test_setting_source_replaces_the_default_sources(self):
+        self.assertEqual(self.bench.run(extra=["--setting-source", "project", "--setting-source", "team"]).returncode, 0)
+        self.assertEqual(sorted(self.argv_values("--setting-source")), ["project", "team"])
+
     def test_scripted_answers_follow_the_request_one_per_turn(self):
         self.assertEqual(self.bench.run().returncode, 0)
         self.assertEqual(
             self.bench.launched()["messages"],
             ["Use the improve-rule skill on .cursor/rules/conventions.mdc", "approve", "skip"],
         )
+
+
+class PlacementTests(CursorBenchCase):
+    def test_a_fixture_directory_can_be_placed_at_the_project_root(self):
+        tree = self.bench.root / "tree"
+        (tree / "src").mkdir(parents=True)
+        (tree / "src" / "app.py").write_text("print(1)\n")
+        (tree / "pyproject.toml").write_text("[project]\n")
+        command = [
+            sys.executable, str(SCRIPT), "run", "--harness", "cursor", "--plugin", str(self.bench.plugin),
+            "--place", f"{tree}=.", "--request", "x", "--out", str(self.bench.root / "runs/root"),
+            "--cursor-home", str(self.bench.cursor_home), "--node", str(self.bench.node),
+        ]
+        result = subprocess.run(command, capture_output=True, text=True, env={**self.bench.env, "FAKE_CREATE": "1"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        diff = (self.bench.record("runs/root") / "changes.diff").read_text()
+        self.assertIn("b/.cursor/rules/made.mdc", diff)
+        self.assertNotIn("pyproject.toml", diff)
+        self.assertIn("src/app.py", self.bench.launched_files())
+
+
+class WithoutPluginTests(CursorBenchCase):
+    def run_without_plugin(self, harness, extra=()):
+        command = [
+            sys.executable, str(SCRIPT), "run", "--harness", harness,
+            "--request", "Use the create-rule skill", "--out", str(self.bench.root / "runs/none"),
+            "--cursor-home", str(self.bench.cursor_home), "--node", str(self.bench.node), *extra,
+        ]
+        return subprocess.run(command, capture_output=True, text=True, env=self.bench.env)
+
+    def test_the_cursor_harness_can_run_with_no_plugin_and_installs_nothing(self):
+        result = self.run_without_plugin("cursor", extra=["--setting-source", "project", "--setting-source", "team"])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.bench.launched()["local_at_launch"], ["someone-elses-plugin"])
+        meta = json.loads((self.bench.record("runs/none") / "meta.json").read_text())
+        self.assertIsNone(meta["plugin"])
+        self.assertIsNone(meta["plugin_version"])
+
+    def test_the_claude_harness_still_needs_a_plugin(self):
+        result = self.run_without_plugin("claude")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--plugin", result.stderr)
+
+    def test_setting_source_is_refused_for_the_claude_harness(self):
+        result = self.run_without_plugin("claude", extra=["--plugin", str(self.bench.plugin), "--setting-source", "team"])
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--setting-source", result.stderr)
 
 
 class RecordTests(CursorBenchCase):

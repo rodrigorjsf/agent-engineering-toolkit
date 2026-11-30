@@ -71,7 +71,7 @@ def _copy_into(root, source, destination):
     target = root / destination
     target.parent.mkdir(parents=True, exist_ok=True)
     if source.is_dir():
-        shutil.copytree(source, target)
+        shutil.copytree(source, target, dirs_exist_ok=True)
     else:
         shutil.copy2(source, target)
 
@@ -202,6 +202,8 @@ def _conversation(request, answers, sent, turns):
 
 
 def _plugin_version(plugin, harness):
+    if plugin is None:
+        return None
     manifest = plugin / MANIFESTS[harness]
     try:
         return json.loads(manifest.read_text()).get("version")
@@ -229,7 +231,7 @@ def _claude_command(args, plugin, model):
 def _cursor_command(args, model):
     disallowed = [tool for tool in CURSOR_DISALLOWED_TOOLS if tool not in args.allow_tool]
     command = [args.node, str(CURSOR_DRIVER), "--sdk", str(args.cursor_sdk), "--model", model]
-    for source in CURSOR_SETTING_SOURCES:
+    for source in args.setting_source or CURSOR_SETTING_SOURCES:
         command += ["--setting-source", source]
     for tool in disallowed:
         command += ["--disallow-tool", tool]
@@ -280,8 +282,12 @@ def _exit_status(outcome, timeout):
 
 def run(args):
     harness = args.harness
-    plugin = Path(args.plugin).resolve()
-    if not (plugin / MANIFESTS[harness]).is_file():
+    if harness == "claude" and not args.plugin:
+        raise UsageError("--plugin is required for the claude harness")
+    if harness == "claude" and args.setting_source:
+        raise UsageError("--setting-source applies to the cursor harness only")
+    plugin = Path(args.plugin).resolve() if args.plugin else None
+    if plugin and not (plugin / MANIFESTS[harness]).is_file():
         raise UsageError(f"plugin directory has no {MANIFESTS[harness].as_posix()}: {args.plugin}")
     model = args.model or DEFAULT_MODELS[harness]
     placements = [_parse_place(spec) for spec in args.place]
@@ -301,11 +307,11 @@ def run(args):
         for source, destination in placements:
             _copy_into(project, source, destination)
             _copy_into(original, source, destination)
-        installed = _install_cursor_plugin(plugin, args.cursor_home) if harness == "cursor" else None
+        installed = _install_cursor_plugin(plugin, args.cursor_home) if harness == "cursor" and plugin else None
         try:
             command = _cursor_command(args, model) if harness == "cursor" else _claude_command(args, plugin, model)
             outcome = _drive(command, project, args.request, answers, args.timeout, out / "transcript.jsonl")
-            scrubbed = [plugin] + ([installed] if installed else [])
+            scrubbed = [path for path in (plugin, installed) if path]
             _write_record(out, args, harness, model, plugin, scrubbed, answers, outcome, project, original)
         finally:
             if installed:
@@ -424,7 +430,7 @@ def main(argv=None):
 
     runner = commands.add_parser("run", help="run a skill with scripted user answers and store the outcome")
     runner.add_argument("--harness", choices=sorted(MANIFESTS), default="claude", help="agent harness that loads the plugin")
-    runner.add_argument("--plugin", required=True, help="plugin directory in the working tree")
+    runner.add_argument("--plugin", help="plugin directory in the working tree; the cursor harness may run without one")
     runner.add_argument("--place", action="append", default=[], metavar="SRC=DEST", help="copy a fixture file or directory into the project")
     runner.add_argument("--request", required=True, help="first user message")
     runner.add_argument("--answers", help="JSON list of user messages sent one per finished turn")
@@ -436,6 +442,7 @@ def main(argv=None):
     runner.add_argument("--claude", default="claude", help="claude executable")
     runner.add_argument("--node", default="node", help="node executable that runs the cursor driver")
     runner.add_argument("--cursor-home", default=str(Path.home() / ".cursor"), help="folder whose plugins/local receives the plugin copy for the run")
+    runner.add_argument("--setting-source", action="append", default=[], metavar="SOURCE", help="cursor: setting source of the agent, repeatable, replaces project and plugins")
     runner.add_argument("--cursor-sdk", default=str(CURSOR_SDK), help="entry module of @cursor/sdk")
     runner.set_defaults(handler=run)
 
