@@ -37,19 +37,14 @@
         "plugins/agent-customizer/skills/*/assets/templates"
       ],
       "names": [
-        "skill-validation-criteria.md",
         "hook-validation-criteria.md",
         "rule-validation-criteria.md",
         "subagent-validation-criteria.md",
-        "skill-authoring-guide.md",
         "hook-authoring-guide.md",
         "rule-authoring-guide.md",
         "subagent-authoring-guide.md",
-        "skill-format-reference.md",
         "hook-events-reference.md",
         "subagent-config-reference.md",
-        "behavioral-guidelines.md",
-        "skill-md.md",
         "subagent-definition.md"
       ]
     },
