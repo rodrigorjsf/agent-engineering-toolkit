@@ -1,6 +1,6 @@
 # Skill Body Convention
 
-**Summary**: Retired on 2026-11-29. The project once required every `SKILL.md` and subagent body to wrap its blocks in a closed vocabulary of semantic XML tags, and routed generated artifacts to HTML. ADR-0019 ended both for plugin components: a body is plain Markdown with headings, and nothing validates tags. ADR-0007's default of HTML for this repository's own PRDs and plans stands.
+**Summary**: Retired 2026-11-29: ADR-0019 made plugin component bodies plain Markdown and ended tag validation. ADR-0007's HTML default for this repository's own PRDs and plans stands.
 **Sources**: docs/adr/0019-plugin-component-bodies-are-plain-markdown.md, docs/adr/0007-skill-body-semantic-tag-convention.md
 **Last updated**: 2026-11-29
 
