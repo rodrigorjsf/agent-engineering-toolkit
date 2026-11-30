@@ -1,7 +1,12 @@
 import os
 import re
+import sys
 import unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from corpus_parsing import planted_violations, rubric_planted_ids  # noqa: E402
 
 ROOT = Path(os.environ.get("CORPUS_ROOT", Path(__file__).resolve().parents[2]))
 TESTS = ROOT / ".claude/PRPs/tests"
@@ -20,17 +25,6 @@ RETIRED_CONVENTIONS = {
     "an inline-analysis ban applied to user artifacts": re.compile(r"artifact-analyzer"),
     "the retired scoring sheet": re.compile(r"evaluation-template|5-dimension", re.I),
 }
-PLANTED_ROW = re.compile(r"^\| (V\d+) \|", re.M)
-ARTIFACT_SECTION = re.compile(r"^### (skill|hook|rule|subagent) ", re.M)
-
-
-def planted_violations(text):
-    found = {}
-    sections = list(ARTIFACT_SECTION.finditer(text))
-    for index, section in enumerate(sections):
-        end = sections[index + 1].start() if index + 1 < len(sections) else len(text)
-        found[section.group(1)] = PLANTED_ROW.findall(text[section.end():end])
-    return found
 
 
 class FixtureTests(unittest.TestCase):
@@ -68,17 +62,9 @@ class ScenarioTests(unittest.TestCase):
 
 
 class RubricTests(unittest.TestCase):
-    def rubric_ids(self):
-        text = (TESTS / "rubric.md").read_text()
-        block = re.search(r"Planted violations of scenario S7, .*?\n\n(\|.*?)\n\n", text, re.S)
-        table = {}
-        for kind, ids in re.findall(r"^\| (skill|hook|rule|subagent) \| ([V0-9 ]+) \|$", block.group(1), re.M):
-            table[kind] = ids.split()
-        return table
-
     def test_the_rubric_lists_exactly_the_planted_violations_of_the_improve_scenario(self):
         scenario = (TESTS / "scenarios/improve-bloated-artifact.md").read_text()
-        self.assertEqual(self.rubric_ids(), planted_violations(scenario))
+        self.assertEqual(rubric_planted_ids((TESTS / "rubric.md").read_text(), "S7"), planted_violations(scenario))
 
     def test_the_rubric_marks_capability_preservation_items(self):
         text = (TESTS / "rubric.md").read_text()

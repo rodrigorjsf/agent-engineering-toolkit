@@ -1,8 +1,13 @@
 import json
 import os
 import re
+import sys
 import unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from corpus_parsing import planted_violations, rubric_planted_ids  # noqa: E402
 
 ROOT = Path(os.environ.get("CORPUS_ROOT", Path(__file__).resolve().parents[2]))
 TESTS = ROOT / ".claude/PRPs/tests"
@@ -36,8 +41,6 @@ RETIRED_CONVENTIONS = {
     "option cards or token estimates": re.compile(r"3-option|options? A/B|token impact", re.I),
     "the retired scoring sheet": re.compile(r"evaluation-template|5-dimension", re.I),
 }
-PLANTED_ROW = re.compile(r"^\| (V\d+) \|", re.M)
-ARTIFACT_SECTION = re.compile(r"^### (skill|hook|rule|subagent) ", re.M)
 
 
 def frontmatter(text):
@@ -59,15 +62,6 @@ def section(text, heading):
 
 def scenario_files():
     return sorted(SCENARIOS.glob("*.md"))
-
-
-def planted_violations(text):
-    found = {}
-    sections = list(ARTIFACT_SECTION.finditer(text))
-    for index, part in enumerate(sections):
-        end = sections[index + 1].start() if index + 1 < len(sections) else len(text)
-        found[part.group(1)] = PLANTED_ROW.findall(text[part.end():end])
-    return found
 
 
 class FixtureTests(unittest.TestCase):
@@ -286,12 +280,7 @@ class PlantedViolationTests(unittest.TestCase):
 
     def test_the_rubric_lists_exactly_the_planted_violations_of_the_cursor_improve_scenario(self):
         rubric = (TESTS / "rubric.md").read_text()
-        table = {}
-        block = re.search(r"Planted violations of scenario S7-cursor.*?\n\n(\|.*?)\n\n", rubric, re.S)
-        self.assertIsNotNone(block)
-        for kind, ids in re.findall(r"^\| (skill|hook|rule|subagent) \| ([V0-9 ]+) \|$", block.group(1), re.M):
-            table[kind] = ids.split()
-        self.assertEqual(table, planted_violations(self.scenario()))
+        self.assertEqual(rubric_planted_ids(rubric, "S7-cursor"), planted_violations(self.scenario()))
 
     def test_the_reasonable_scenario_inverts_every_planted_type(self):
         for path in scenario_files():

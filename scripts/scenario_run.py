@@ -43,6 +43,14 @@ class UsageError(Exception):
 
 
 @dataclass
+class Setup:
+    harness: str
+    model: str
+    plugin: Path
+    scrubbed: list
+
+
+@dataclass
 class Outcome:
     turns: list
     sent: int
@@ -246,16 +254,16 @@ def _install_cursor_plugin(plugin, cursor_home):
     return installed
 
 
-def _write_record(out, args, harness, model, plugin, scrubbed, answers, outcome, project, original):
-    scrub = _scrubber([(project, "<project>"), *[(path, "<plugin>") for path in scrubbed]])
+def _write_record(out, args, setup, answers, outcome, project, original):
+    scrub = _scrubber([(project, "<project>"), *[(path, "<plugin>") for path in setup.scrubbed]])
     (out / "conversation.txt").write_text(scrub(_conversation(args.request, answers, outcome.sent, outcome.turns)))
     (out / "changes.diff").write_text(scrub(_diff(_snapshot(original), _snapshot(project))))
     meta = {
         "label": args.label,
-        "harness": harness,
-        "model": model,
+        "harness": setup.harness,
+        "model": setup.model,
         "plugin": args.plugin,
-        "plugin_version": _plugin_version(plugin, harness),
+        "plugin_version": _plugin_version(setup.plugin, setup.harness),
         "request": args.request,
         "answers_total": len(answers),
         "answers_used": outcome.sent,
@@ -265,7 +273,7 @@ def _write_record(out, args, harness, model, plugin, scrubbed, answers, outcome,
         "exit_code": outcome.exit_code,
         "timed_out": outcome.timed_out,
     }
-    if harness == "cursor":
+    if setup.harness == "cursor":
         meta["tokens"] = outcome.usage
     (out / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
 
@@ -311,8 +319,8 @@ def run(args):
         try:
             command = _cursor_command(args, model) if harness == "cursor" else _claude_command(args, plugin, model)
             outcome = _drive(command, project, args.request, answers, args.timeout, out / "transcript.jsonl")
-            scrubbed = [path for path in (plugin, installed) if path]
-            _write_record(out, args, harness, model, plugin, scrubbed, answers, outcome, project, original)
+            setup = Setup(harness, model, plugin, [path for path in (plugin, installed) if path])
+            _write_record(out, args, setup, answers, outcome, project, original)
         finally:
             if installed:
                 shutil.rmtree(installed, ignore_errors=True)

@@ -1,20 +1,22 @@
 #!/usr/bin/env node
 import { createInterface } from "node:readline";
-import { homedir } from "node:os";
-import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
-const DEFAULT_SDK = join(homedir(), ".cursor-workflows/kit/node_modules/@cursor/sdk/dist/esm/index.js");
-
 const { values } = parseArgs({
   options: {
-    sdk: { type: "string", default: DEFAULT_SDK },
-    model: { type: "string", default: "composer-2.5" },
-    "setting-source": { type: "string", multiple: true, default: ["project", "plugins"] },
+    sdk: { type: "string" },
+    model: { type: "string" },
+    "setting-source": { type: "string", multiple: true, default: [] },
     "disallow-tool": { type: "string", multiple: true, default: [] },
   },
 });
+
+const missing = ["sdk", "model", "setting-source"].filter((name) => !values[name]?.length);
+if (missing.length) {
+  process.stderr.write(`cursor_agent_driver: missing --${missing.join(", --")}\n`);
+  process.exit(2);
+}
 
 const emit = (event) => process.stdout.write(`${JSON.stringify(event)}\n`);
 

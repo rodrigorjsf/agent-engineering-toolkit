@@ -360,10 +360,14 @@ class DriverTests(unittest.TestCase):
         self.project = self.root / "project"
         self.project.mkdir()
 
-    def drive(self, messages, extra=(), env=None):
-        stdin = "".join(json.dumps({"type": "user", "message": {"role": "user", "content": m}}) + "\n" for m in messages)
+    def drive(self, messages, extra=(), env=None, stdin=None):
+        if stdin is None:
+            stdin = "".join(json.dumps({"type": "user", "message": {"role": "user", "content": m}}) + "\n" for m in messages)
+        required = [] if "--model" in extra else ["--model", "composer-2.5"]
+        if "--setting-source" not in extra:
+            required += ["--setting-source", "project"]
         return subprocess.run(
-            ["node", str(DRIVER), "--sdk", str(self.sdk), *extra],
+            ["node", str(DRIVER), "--sdk", str(self.sdk), *required, *extra],
             input=stdin, capture_output=True, text=True, cwd=self.project,
             env={**os.environ, "STUB_LOG": str(self.log), **(env or {})},
         )
@@ -396,10 +400,14 @@ class DriverTests(unittest.TestCase):
         self.assertEqual(options["local"]["settingSources"], ["user"])
         self.assertIn({"disposed": True}, self.events())
 
-    def test_default_setting_sources_are_project_and_plugins(self):
-        self.drive(["one"])
-        created = [e["created"] for e in self.events() if "created" in e][0]
-        self.assertEqual(created["local"]["settingSources"], ["project", "plugins"])
+    def test_the_sdk_the_model_and_the_setting_sources_are_required(self):
+        for omitted in ("--sdk", "--model", "--setting-source"):
+            options = {"--sdk": str(self.sdk), "--model": "composer-2.5", "--setting-source": "project"}
+            del options[omitted]
+            command = ["node", str(DRIVER), *[part for pair in options.items() for part in pair]]
+            completed = subprocess.run(command, input="", capture_output=True, text=True, cwd=self.project)
+            self.assertEqual(completed.returncode, 2, omitted)
+            self.assertIn(omitted, completed.stderr)
 
     def test_tokens_accumulate_and_failed_tool_calls_are_reported_per_turn(self):
         results = self.results(self.drive(["one", "two"]))
@@ -416,9 +424,10 @@ class DriverTests(unittest.TestCase):
         self.assertTrue(result["is_error"])
         self.assertIn("run error: boom", result["result"])
 
-    def test_blank_lines_are_ignored(self):
-        completed = self.drive(["one"])
-        self.assertEqual(len(self.results(completed)), 1)
+    def test_blank_lines_between_messages_are_ignored(self):
+        message = json.dumps({"type": "user", "message": {"role": "user", "content": "one"}})
+        completed = self.drive([], stdin=f"\n{message}\n\n   \n")
+        self.assertEqual([r["result"] for r in self.results(completed)], ["echo:one"])
 
 
 if __name__ == "__main__":
