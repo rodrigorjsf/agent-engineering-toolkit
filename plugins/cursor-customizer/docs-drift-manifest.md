@@ -118,7 +118,7 @@ This slice populates the `create-skill` and `improve-skill` reference inventorie
 | `references/skill-validation-criteria.md` | Derived | `docs/cursor/skills/agent-skills-guide.md`; `docs/shared/skills-standard/agentskills-specification.md` |
 | `references/behavioral-guidelines.md` | Verbatim copy | `plugins/agent-customizer/skills/create-skill/references/behavioral-guidelines.md` |
 | `references/prompt-engineering-strategies.md` | Verbatim copy | `plugins/agent-customizer/skills/create-skill/references/prompt-engineering-strategies.md` |
-| `references/artifact-format-routing.md` | Derived | `docs/adr/0007-skill-body-semantic-tag-convention.md`; `docs/html-structure/thariq-html-effectiveness.md` (currency: could not verify) |
+| `references/artifact-format-routing.md` | Derived | `docs/adr/0007-skill-body-semantic-tag-convention.md` (superseded by `docs/adr/0019-plugin-component-bodies-are-plain-markdown.md`); `docs/html-structure/thariq-html-effectiveness.md` (currency: could not verify) |
 
 ### improve-skill
 

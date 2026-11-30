@@ -41,7 +41,7 @@ The point is artifact-shape literacy, not a workflow command. The trick is knowi
 
 ## How this repo applies the lesson
 
-This project extends Thariq's reading in one direction he did not address: in our pipeline, generated artifacts are *also* agent-targets — the next LLM session executes the plan, parses the PRD, or follows the spec. So HTML must serve two consumers: humans (CSS, layout, diagrams) and agents (parseable structure). The [[skill-body-convention]] page documents the resulting canonical semantic-tag vocabulary embedded inside both `SKILL.md` bodies (markdown) and generated HTML artifacts. ADR-0007 records the binding decision. The Artifact format routing rule (`CONTEXT.md`) determines per-artifact whether HTML or Markdown is the default.
+This project extends Thariq's reading in one direction he did not address: in our pipeline, generated artifacts are *also* agent-targets — the next LLM session executes the plan, parses the PRD, or follows the spec. So HTML must serve two consumers: humans (CSS, layout, diagrams) and agents (parseable structure). ADR-0007 recorded the first answer, a semantic-tag vocabulary embedded in `SKILL.md` bodies and in generated HTML artifacts; ADR-0019 retired that vocabulary and the HTML routing inside distributed skills, as [[skill-body-convention]] records. What remains is the Artifact format routing rule (`CONTEXT.md`): this repository's own PRDs and plans default to HTML.
 
 ## Related pages
 

@@ -2,6 +2,16 @@
 
 ---
 
+## 2026-11-29 — Update: skill-body-convention retired (ADR-0019)
+
+**Reason:** ADR-0019 retired the semantic-tag convention of ADR-0007 and its Artifact format routing inside distributed skills. ADR-0007's status line now reads superseded; its default of HTML for this repository's own PRDs and plans stands.
+
+**Updated pages (2):** `skill-body-convention.md` rewritten as a short retirement record (what ended, why, what applies now; the tag vocabulary, HTML baseline, validation strictness and retrofit tiers are removed); `html-artifact-effectiveness.md` — the "How this repo applies the lesson" paragraph no longer presents the tag vocabulary as current.
+
+**Index updated:** `skill-body-convention` summary now says retired; page count unchanged at 49.
+
+**Same change, outside the wiki:** path-scoped rules, review instructions, glossary and quality gates stop requiring tags, the behaviour block, the persuasion constraint and a self-validation phase.
+
 ## 2026-11-29 — Lint: full wiki after the docs/ refresh recompile
 
 **Scope:** all 49 pages. Mechanical checks (format, index, links, citations, dates) ran in a script over the full set; contradiction and concept-gap review ran as four read-only cluster reviews (Claude Code; Cursor + cross-platform; context research; agentic + routing).
