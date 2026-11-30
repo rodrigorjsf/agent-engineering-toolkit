@@ -25,11 +25,10 @@ and root `README.md` for parity.
 **Convention sources:** `.claude/rules/plugin-versioning.md`,
 `.claude/rules/readme-files.md`,
 `docs/adr/0016-cursor-code-documentation-rule-not-hook.md`. The two manual-only
-skills are authored per the `/writing-great-skills` methodology and are an
-explicit, recorded exception to the ADR-0007 semantic-tag convention (see
-ADR-0016 and the "Recorded exceptions" note in
-`wiki/knowledge/skill-body-convention.md`) — this gate validates them against the
-writing-great-skills authoring bar, **not** the semantic-tag vocabulary.
+skills are authored per the `/writing-great-skills` methodology in plain Markdown
+(ADR-0016; ADR-0019 retired the tag convention for every plugin component) — this
+gate validates them against the writing-great-skills authoring bar and requires no
+tag vocabulary.
 
 **Do NOT apply generator-skill checks.** The `references/` directory,
 `assets/templates/` directory, `validation-criteria.md` reference, delegate-to-analyzer
@@ -56,7 +55,7 @@ stays within the ≤30-line budget naming the language→format mapping.
 **Each skill** — `plugins/cursor-code-documentation/skills/{code-explain,doc-generate}/SKILL.md`:
 apply checks S1–S7. Confirm `name` equals the folder name, `disable-model-invocation: true`
 is present, and the frontmatter is valid. These skills are authored per
-`/writing-great-skills` (ADR-0016 exception to ADR-0007), so validate the body
+`/writing-great-skills` (ADR-0016) in plain Markdown, so validate the body
 against the **writing-great-skills authoring bar — NOT semantic tags**: a
 human-facing `description` (a one-line summary with no trigger lists, since the
 skill is user-invoked), an ordered process whose steps each carry a checkable
@@ -194,7 +193,7 @@ Before declaring the gate complete, confirm:
       (human-facing description, ordered process with checkable completion criteria,
       role boundary), NOT the semantic-tag vocabulary — no skill was flagged for
       lacking `<TRIGGER>`/`<BEHAVIOUR>`/`<HARD_RULES>`/`<PROCESS>`/`<PHASE>` tags
-      (ADR-0016 exception to ADR-0007).
+      (ADR-0019 retired the tag convention).
 - [ ] No Claude-specific field (`paths:`) was required of, or found in, any Cursor artifact.
 - [ ] The version-cascade check asserted the RULE, not fixed numbers — `metadata.version`
       reflects the `plugins[]` addition and `plugin.json` advances per the ladder for

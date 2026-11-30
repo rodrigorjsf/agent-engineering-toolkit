@@ -6,10 +6,9 @@ GREEN-expected state for the shipped plugin.
 
 Source: `.claude/rules/plugin-versioning.md`, `.claude/rules/readme-files.md`,
 `docs/adr/0016-cursor-code-documentation-rule-not-hook.md`. The two manual-only
-skills are authored per the `/writing-great-skills` methodology — an explicit,
-recorded exception to the ADR-0007 semantic-tag convention (see ADR-0016 and the
-"Recorded exceptions" note in `wiki/knowledge/skill-body-convention.md`); the
-per-skill checks below validate that authoring bar, not the tag vocabulary.
+skills are authored per the `/writing-great-skills` methodology in plain Markdown
+(ADR-0016; ADR-0019 retired the tag convention for every plugin component); the
+per-skill checks below validate that authoring bar, not a tag vocabulary.
 
 ## Contents
 
@@ -51,7 +50,7 @@ Targets: `plugins/cursor-code-documentation/skills/code-explain/SKILL.md`,
 | S4 | `description` is a human-facing one-line summary — ≤ 1024 chars, non-empty, no XML tags, and NO trigger lists / "invoked via …" phrasing (user-invoked skills strip triggers from the description; `disable-model-invocation` already enforces manual-only) | Exact | MAJOR |
 | S5 | Body is authored per `/writing-great-skills`: an identity line naming the explain↔generate role boundary once (single source of truth), and an ordered process (numbered steps or `## Process`) | Required | CRITICAL |
 | S6 | Each process step carries a checkable completion criterion (e.g. a *Done when …* clause) | Required | MAJOR |
-| S7 | No semantic-tag scaffold required — `<TRIGGER>`/`<BEHAVIOUR>`/`<HARD_RULES>`/`<PROCESS>`/`<PHASE>` are an ADR-0016 exception here; do NOT flag their absence. No Claude-Code constructs (`paths:`/`tools:`/`maxTurns:`, `.claude/`/`CLAUDE.md` refs) | Well-formed | CRITICAL |
+| S7 | No tag vocabulary required — do NOT flag a body for lacking or carrying tags (ADR-0019). No Claude-Code constructs (`paths:`/`tools:`/`maxTurns:`, `.claude/`/`CLAUDE.md` refs) | Well-formed | CRITICAL |
 
 > **Do NOT apply generator checks** to these skills: no `references/` dir, no
 > `assets/templates/` dir, no `validation-criteria.md` reference, no
@@ -59,10 +58,10 @@ Targets: `plugins/cursor-code-documentation/skills/code-explain/SKILL.md`,
 > cursor-initializer / cursor-customizer generators. These are manual-only,
 > deployable-behavior skills with none of those surfaces by design.
 >
-> **Do NOT require semantic tags.** Per ADR-0016 (an explicit exception to the
-> ADR-0007 / `skill-body-convention.md` universal convention) these skills are
-> authored per `/writing-great-skills` in plain Markdown. Judge the authoring
-> quality (S4–S7), never the presence of the tag vocabulary.
+> **Do NOT require semantic tags.** Per ADR-0016 these skills are authored per
+> `/writing-great-skills` in plain Markdown, and ADR-0019 retired the tag
+> convention for every plugin component. Judge the authoring quality (S4–S7),
+> never the presence of a tag vocabulary.
 
 ---
 

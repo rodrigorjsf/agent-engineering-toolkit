@@ -79,7 +79,7 @@ For the cursor skill, trace each phase:
 4. **File evaluation** (improve-cursor, via `file-evaluator`): Would the evaluator correctly identify all planted `.mdc` violations? When the scenario includes a target-project `AGENTS.md`, would the evaluator also produce a complete block-by-block classification (each block tagged `alwaysApply: true`, `globs: [...]`, `description: "..."`, or `discard` with a reason)?
 5. **Generation phase**: Do the three activation-mode templates (`cursor-rule-always.mdc`, `cursor-rule-globs.mdc`, `cursor-rule-description.mdc`) produce correct `.mdc` file structure for each suggested rule? Are the references sufficient for correct rules-first output?
 6. **AGENTS.md migration sub-flow** (improve-cursor, conditional on `has_agents_md`): Does the sub-flow validate the classification schema, group blocks by destination, generate one new rule file per group, and explicitly leave the original AGENTS.md intact with the manual-removal notification?
-7. **Validation phase**: Does `validation-criteria.md` contain criteria that would catch errors in the generated output, including (for improve-cursor) the migration-sub-flow schema rules and preservation rules?
+7. **Validation** (only when the skill validates its own output): Does `validation-criteria.md` contain criteria that would catch errors in the generated output, including (for improve-cursor) the migration-sub-flow schema rules and preservation rules?
 
 ### Step 5: GREEN Assessment
 

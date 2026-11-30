@@ -38,8 +38,8 @@ The skill runs in 5 sequential phases. Phases 1–3 spawn specialized subagents.
 
 Spawns an `artifact-inspector` agent that reads all project files and checks each against the rules in `.claude/rules/`. The agent verifies:
 
-- Plugin SKILL.md files (12 checks × 4 files): YAML frontmatter, naming, line count, agent delegation, self-validation, directories
-- Standalone SKILL.md files (11 checks × 4 files): same structure, different agent-delegation rules
+- Plugin SKILL.md files (11 checks × 4 files): YAML frontmatter, naming, line count, agent delegation, directories
+- Standalone SKILL.md files (10 checks × 4 files): same structure, different agent-delegation rules
 - Reference files: line count ≤ 200, TOC if > 100 lines, source attribution, no executable blocks
 - Plugin agent files: YAML frontmatter, read-only tool constraint, model = sonnet, maxTurns 15–20
 - Template files: all required templates present in all 8 skill directories

@@ -60,7 +60,7 @@ For the **plugin version**, trace each phase:
 3. **Scope detection** (init skills, via `scope-detector`): Would scope detection correctly identify the scopes described in the scenario (or correctly identify zero scopes for simple projects)?
 4. **File evaluation** (improve skills, via `file-evaluator`): Would the evaluator correctly identify all planted violations?
 5. **Generation phase**: Do the templates contain the right structure? Are the references sufficient to guide correct generation?
-6. **Validation phase**: Does `validation-criteria.md` contain criteria that would catch any errors in the generated output?
+6. **Validation** (only when the skill validates its own output): Does `validation-criteria.md` contain criteria that would catch any errors in the generated output?
 
 For the **standalone version**, trace the same phases but via inline reference docs instead of agents.
 

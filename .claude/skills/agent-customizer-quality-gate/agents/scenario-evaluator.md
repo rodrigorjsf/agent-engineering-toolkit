@@ -43,8 +43,8 @@ For each artifact type in the scenario:
    correct type-specific evaluator (improve)? Are agent instructions adequate for this project type?
 2. **Generation / improvement phase**: Do templates contain the right structure? Are references
    sufficient to guide correct output?
-3. **Validation phase**: Does the `*-validation-criteria.md` reference contain criteria that
-   would catch errors in the output?
+3. **Validation** (only when the skill validates its own output): Does the
+   `*-validation-criteria.md` reference contain criteria that would catch errors in the output?
 
 ### Step 4: Artifact-Specific Smoke Checks
 
