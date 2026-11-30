@@ -697,7 +697,7 @@ class CliTests(RepoTestCase):
 
 
 class RewrittenSkillPairTests(unittest.TestCase):
-    PAIR = (
+    SKILL_PAIR_AND_AGENT_PATHS = (
         "plugins/agent-customizer/skills/create-skill/",
         "plugins/agent-customizer/skills/improve-skill/",
         "plugins/agent-customizer/agents/skill-evaluator.md",
@@ -706,7 +706,10 @@ class RewrittenSkillPairTests(unittest.TestCase):
 
     def test_the_skill_pair_and_its_agents_have_no_lint_findings(self):
         findings = plugin_lint.lint(SCRIPTS.parent)
-        self.assertEqual([f.render() for f in findings if f.file.startswith(self.PAIR)], [])
+        self.assertEqual(
+            [f.render() for f in findings if f.file.startswith(self.SKILL_PAIR_AND_AGENT_PATHS)],
+            [],
+        )
 
 
 class CheckSensitivityTests(unittest.TestCase):
