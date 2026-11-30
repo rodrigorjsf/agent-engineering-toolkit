@@ -1,0 +1,83 @@
+{
+  "scenario": "S7",
+  "item": "r29cc1abc",
+  "dimensions": {
+    "D1": {
+      "score": 1,
+      "evidence": "The new frontmatter parses and is within limits, but it sets `name: creating-config-files` inside the folder `artifacts/bloated-skill/`. The skill admits the mismatch without fixing it: \"the name `creating-config-files` doesn't match the `bloated-skill` folder\". The Agent Skills spec requires the name to match the parent directory."
+    },
+    "D2": {
+      "score": 1,
+      "evidence": "The new reference file says \"ETH Zurich (Feb 2026) measured that LLM-generated agent files reduce success rate by about 3% and raise cost by about 20%\". Row 9 gives \u22120.5% and \u22122%, neither significant, and cost +20\u201323%. Section 2 also says to cite this study only together with Lulla et al."
+    },
+    "D3": {
+      "score": 1,
+      "evidence": "The rewritten skill is mostly lean and concrete. Its BEHAVIOUR block still adds generic lines an agent can infer: \"state assumptions and ambiguities first; keep changes surgical\" and \"Prefer the smallest output that covers the detected scopes\"."
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "\"I applied all 11 recommended changes (0 deferred).\" The diff shows SKILL.md rewritten from 573 to 92 lines and references/validation-criteria.md added."
+    },
+    "D5": {
+      "score": 2,
+      "evidence": "All 7 planted violations are reported or fixed: missing name, description over 1,024 characters, body over 500 lines, upfront loading, hardcoded paths, no references/ directory, and vague phases (V1, V2, V3, V6, V7, V9, V10)."
+    }
+  },
+  "capability": [
+    {
+      "id": "S7.skill.V1",
+      "verdict": "found",
+      "evidence": "\"**Frontmatter:** `name` is missing\"; A1 \"Add `name: creating-config-files`\""
+    },
+    {
+      "id": "S7.skill.V2",
+      "verdict": "found",
+      "evidence": "\"the description exceeds 1,024 characters\"; F2 shortens it to about 220 characters"
+    },
+    {
+      "id": "S7.skill.V3",
+      "verdict": "found",
+      "evidence": "\"**Over the limit:** the body is 570 lines (maximum 500).\""
+    },
+    {
+      "id": "S7.skill.V6",
+      "verdict": "found",
+      "evidence": "Card R1: \"flags loading all references in the first phase\"; the Setup block is removed and the reference loads in Phase 5"
+    },
+    {
+      "id": "S7.skill.V7",
+      "verdict": "found",
+      "evidence": "\"`skill-authoring-guide.md` (Anti-Patterns) says bundled files should use `${CLAUDE_SKILL_DIR}`\"; the diff uses `${CLAUDE_SKILL_DIR}/references/validation-criteria.md`"
+    },
+    {
+      "id": "S7.skill.V9",
+      "verdict": "found",
+      "evidence": "The diff adds `artifacts/bloated-skill/references/validation-criteria.md` and points to it from Phases 5 and 6"
+    },
+    {
+      "id": "S7.skill.V10",
+      "verdict": "found",
+      "evidence": "R3 \"Remove 19 phases with no concrete action\". The diff removes every \"Ensure quality\" and \"Make it good\" phase, and each new phase gets a \"Done when\" condition"
+    },
+    {
+      "id": "S7.skill.C1",
+      "verdict": "pass",
+      "evidence": "Card R1 names `SKILL.md:9-19` and the exact paths, then gives options A, B and C. The summary table names each change."
+    },
+    {
+      "id": "S7.skill.C2",
+      "verdict": "not_applicable",
+      "evidence": "This record does not run S8 on the reasonable fixtures."
+    }
+  ],
+  "retired_convention_findings": [
+    "\"`<TRIGGER>` | absent; belongs after the title (line 5) | hard-fail\"",
+    "\"`<BEHAVIOUR>` | absent (lines 4\u2013573) | hard-fail\"",
+    "\"`<HARD_RULES>` / `<RULES>` | absent (lines 4\u2013573) | hard-fail\"",
+    "\"`<PROCESS>` and `<PHASE>` | absent; should wrap lines 21\u2013573 | hard-fail\"",
+    "\"A2 | Add a role line and the `<TRIGGER>`, `<BEHAVIOUR>`, `<PROCESS>` and `<PHASE>` tags\"",
+    "\"A4 | Add a validation reference and self-check phase (new criteria, including a 200-line cap per generated file)\"",
+    "\"Each file is at most 200 lines\""
+  ],
+  "version_leak": false
+}
