@@ -39,3 +39,5 @@ jobs:
         run: python scripts/wiki_lint.py
       - name: Governance lint
         run: python scripts/governance_lint.py
+      - name: Plugin lint
+        run: python scripts/plugin_lint.py
