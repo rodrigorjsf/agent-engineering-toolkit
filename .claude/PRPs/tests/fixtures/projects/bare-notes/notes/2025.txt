@@ -1,0 +1,6 @@
+Spring
+- Finished the history of the printing press. Chapter 4 is the strongest.
+- Started the paper on distributed consensus; the proof sketch in section 3 needs a second read.
+
+Autumn
+- Reread the essay collection. The third essay still holds up.

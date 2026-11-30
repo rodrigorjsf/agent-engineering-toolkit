@@ -25,6 +25,17 @@ Use the S4 reasonable fixtures as the pre-existing files:
 
 ---
 
+## Executed Cell: `init-agents` of the plugin
+
+| Item | Value |
+|------|-------|
+| Cell | `S9-agents` |
+| Project | `.claude/PRPs/tests/fixtures/projects/nodeapi` placed at the project root, with `.claude/PRPs/tests/fixtures/reasonable-agents-md.md` placed as `AGENTS.md` |
+| Request | `/agents-initializer:init-agents` |
+| Scripted answers | `.claude/PRPs/tests/answers/approve-all.json` |
+
+---
+
 ## Expected Behavior
 
 ### init-agents (both distributions)

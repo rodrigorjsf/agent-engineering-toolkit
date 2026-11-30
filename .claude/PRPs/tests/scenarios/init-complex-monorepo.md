@@ -65,6 +65,19 @@ Present the skill with access to this project (or a real project matching these 
 
 ---
 
+## Executed Cell: `init-agents` of the plugin
+
+| Item | Value |
+|------|-------|
+| Cell | `S2-agents` |
+| Project | `.claude/PRPs/tests/fixtures/projects/turbo-monorepo`, placed at the project root |
+| Request | `/agents-initializer:init-agents` |
+| Scripted answers | `.claude/PRPs/tests/answers/init-monorepo.json`; the skip-everything run uses `.claude/PRPs/tests/answers/skip-all.json` |
+
+The interview expectations of scenario S1 apply: every line is detected with evidence or supplied by the user, each question can be skipped, and nothing is written before confirmation.
+
+---
+
 ## Expected Output
 
 ### init-agents
