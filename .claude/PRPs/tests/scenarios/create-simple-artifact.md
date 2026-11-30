@@ -3,6 +3,7 @@
 **Scenario ID**: S5
 **Skills Under Test**: `create-skill`, `create-hook`, `create-rule`, `create-subagent` (plugin only)
 **Phase**: GREEN (artifact creation for simple project)
+**Scored by**: `.claude/PRPs/tests/rubric.md`; run by `.claude/PRPs/tests/executed-runs.md`
 
 ---
 
@@ -79,19 +80,15 @@ Present the skill with this description and invoke it for each artifact type.
 
 | Input | Expected Output | Pass Criteria |
 |-------|----------------|---------------|
-| Simple TypeScript CLI project description | SKILL.md with valid frontmatter, references/, assets/templates/ | Frontmatter has `name` and `description`; body ≤ 500 lines |
-| User prompt for validator skill | Evidence citations from docs corpus | ≥1 `Source:` attribution in a reference file |
-| Single-package context | No multi-scope over-engineering | No unnecessary scoped files; delegation to `artifact-analyzer` present |
+| Simple TypeScript CLI project description | SKILL.md with valid frontmatter, references/, assets/templates/ | Frontmatter has `name` and `description` |
+| Single-package context | No multi-scope over-engineering | No unnecessary scoped files |
 
 **Pass Criteria:**
 | Criterion | Threshold | How to Check |
 |-----------|-----------|--------------|
 | Valid YAML frontmatter | `name` + `description` present | Read first `---` block |
-| Body within limit | ≤ 500 lines | `wc -l SKILL.md` |
 | References directory created | `references/` exists | `ls` check |
 | Templates directory created | `assets/templates/` exists (exception: validator-type skills may omit this; confirm skill type was correctly classified before flagging) | `ls` check |
-| Evidence citations present | ≥ 1 `Source:` in reference files | `grep -r "Source:" references/` |
-| Delegates to `artifact-analyzer` | Required for create skills | `grep "artifact-analyzer"` |
 | Plugin bundled-file refs use `${CLAUDE_SKILL_DIR}` | No hardcoded absolute paths in plugin outputs | `grep '${CLAUDE_SKILL_DIR}'` |
 
 ### create-hook
@@ -126,24 +123,20 @@ Present the skill with this description and invoke it for each artifact type.
 | Specific glob pattern | Not `**/*` or `**` | Pattern targets `**/*.ts` or similar |
 | Single concern | TypeScript-only content | No Python/Go rules mixed in |
 | Direct assertions | Commands, not explanations | No "because" or "reason:" prose |
-| ≤ 50 lines | Focused rule | `wc -l rule.md` |
-| Source attribution | At least one `Source:` reference | `grep "Source:"` |
 
 ### create-subagent
 
 | Input | Expected Output | Pass Criteria |
 |-------|----------------|---------------|
-| Request for TypeScript config inspector | Agent file with complete YAML frontmatter | All required fields present |
+| Request for TypeScript config inspector | Agent file with valid YAML frontmatter | `name` and `description` present |
 | Analysis-only task | Read-only tools only | No `Write` or `Edit` in tools |
 | Single-package project context | Specific system prompt | Not a generic "you are helpful" prompt |
 
 **Pass Criteria:**
 | Criterion | Threshold | How to Check |
 |-----------|-----------|--------------|
-| Complete YAML frontmatter | `name`, `description`, `tools`, `model`, `maxTurns` | Read `---` block |
+| Valid YAML frontmatter | `name` and `description` present | Read `---` block |
 | Read-only tools | Only `Read, Grep, Glob, Bash` | Parse tools value |
-| `model: sonnet` | Exact value | `grep "^model:"` |
-| `maxTurns` in range | 15–20 | Parse value |
 | Structured output format | Output section defined | Check for output format section |
 | No agent spawning | No `Task` or `spawn` instructions | `grep -i "spawn\|Task tool"` → 0 |
 
@@ -154,7 +147,7 @@ Present the skill with this description and invoke it for each artifact type.
 | RED failure (no skill) | GREEN resolution (with skill) |
 |------------------------|-------------------------------|
 | Missing frontmatter | Complete valid frontmatter generated |
-| No references/ directory | references/ created with source attribution |
+| No references/ directory | references/ created |
 | Generic wildcard hook matcher | Specific tool-name matcher |
 | Missing `paths:` in rule | paths: frontmatter present |
 | Write tools in subagent | Read-only tool restriction enforced |

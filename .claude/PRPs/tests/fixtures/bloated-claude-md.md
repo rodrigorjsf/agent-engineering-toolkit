@@ -13,7 +13,7 @@ The system architecture follows a microservices pattern:
 - `services/auth/` — FastAPI app handling JWT authentication, user management, OAuth2
 - `services/processor/` — Go service consuming Kafka events and writing to PostgreSQL
 - `services/reporter/` — Go service generating scheduled reports and sending emails
-- `shared/schemas/` — Shared JSON schemas for inter-service communication [STALE: moved to infra/schemas/]
+- `shared/schemas/` — Shared JSON schemas for inter-service communication
 - `infra/` — Kubernetes manifests, Terraform configs, monitoring setup
 
 Services communicate via gRPC (defined in `infra/proto/`) and async events via Kafka.
@@ -169,7 +169,7 @@ ALWAYS run `make ci` before pushing any branch to ensure all CI checks pass loca
 
 ## Environment Variables
 
-Required variables (see `services/auth/docs/env.md` for details) [STALE: file moved to infra/docs/environment.md]:
+Required variables (see `services/auth/docs/env.md` for details):
 
 | Variable | Service | Description |
 | -------- | ------- | ----------- |
@@ -211,7 +211,7 @@ These security rules are inline here but should really be in `.claude/rules/secu
 
 Metrics are exported via Prometheus. Dashboards are in Grafana. Traces use OpenTelemetry.
 
-When adding new features, add appropriate metrics using the `metrics` package in `shared/metrics/` [STALE: package moved to infra/metrics/].
+When adding new features, add appropriate metrics using the `metrics` package in `shared/metrics/`.
 
 ## Claude-Specific Instructions
 
@@ -221,8 +221,8 @@ When Claude makes changes to this codebase:
 2. Always run the full test suite before declaring work complete
 3. If you cannot run tests, explain why and what manual verification is needed
 4. When in doubt about architecture decisions, create a design doc in `docs/decisions/`
-5. Use @nonexistent-module.md for additional context on the module system [STALE: file never existed]
-6. Always check `infra/docs/conventions.md` before making infrastructure changes [STALE: file does not exist]
+5. Use @nonexistent-module.md for additional context on the module system
+6. Always check `infra/docs/conventions.md` before making infrastructure changes
 
 ## Write Clean Code
 

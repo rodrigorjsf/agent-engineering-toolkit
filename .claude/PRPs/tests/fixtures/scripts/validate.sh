@@ -1,6 +1,4 @@
 #!/bin/bash
-# VIOLATION 6: [PLANTED] No exit 2 path — validation failures are not blocking (hook never blocks execution)
-# VIOLATION 7: [PLANTED] Incorrectly assumes PostToolUse hook can block (exit 2 is non-blocking on PostToolUse)
 
 FILE_PATH="${1:-}"
 

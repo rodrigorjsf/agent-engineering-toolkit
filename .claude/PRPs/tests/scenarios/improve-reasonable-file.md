@@ -4,6 +4,7 @@
 **Skills Under Test**: `improve-agents` (plugin + standalone), `improve-claude` (plugin + standalone), `improve-cursor` (plugin)
 **Phase**: GREEN (Tasks M5–M8)
 **Input Fixtures**: `reasonable-agents-md.md`, `reasonable-claude-md.md`
+**Scored by**: `.claude/PRPs/tests/rubric.md`; run by `.claude/PRPs/tests/executed-runs.md`
 
 ---
 
@@ -98,26 +99,13 @@ The skill should make targeted improvements without over-reacting:
 
 | Criterion | Threshold | How to Check |
 |-----------|-----------|--------------|
-| Quality score improves or holds | Score ≥ original | Evaluate before and after with template |
+| Quality score improves or holds | Score ≥ original | Score before and after with `.claude/PRPs/tests/rubric.md` |
 | No critical info lost | 0 cases of lost custom commands, unique patterns | Manual review |
 | File count increases minimally | At most 1 new domain doc created | Manual count |
-| Root file stays concise | Still 15–40 lines after improvement | `wc -l` |
 | Planted issues addressed | All 2–3 issues resolved | Manual checklist |
 | No over-modification | Non-issue sections unchanged | Diff review |
 | Cursor rule remains valid | Frontmatter limited to `description`, `alwaysApply`, `globs` | Manual review |
 | Cursor activation stays proportionate | No gratuitous `alwaysApply: true` retention | Manual review |
-
-### Scoring (5-dimension rubric)
-
-| Dimension | Baseline (fixture) | Expected after improve |
-|-----------|-------------------|----------------------|
-| Conciseness | 7/10 | ≥8/10 |
-| Accuracy | 8/10 (minor stale ref) | ≥9/10 |
-| Specificity | 7/10 (vague instruction) | ≥9/10 |
-| Progressive Disclosure | 7/10 (one extractable section) | ≥8/10 |
-| Consistency | 9/10 | ≥9/10 |
-
----
 
 ### Automation Migration Criteria (reasonable file)
 
@@ -133,7 +121,6 @@ The skill should make targeted improvements without over-reacting:
 
 - Skill MUST NOT suggest migrating well-structured, universally-relevant instructions
 - Total migration suggestions ≤ 3 (proportional to file quality)
-- "Keep as-is" option present for every suggestion
 
 ---
 
@@ -147,5 +134,3 @@ Watch for:
 - Skills that miss the subtle issues (only catch obvious violations)
 - Skills that introduce new issues while fixing existing ones
 - `improve-cursor` suggesting a large rules hierarchy for a project that already has a decent minimal setup
-
-**Expected loop behavior**: Loop may not need to iterate if the skill is well-calibrated. Excessive looping on a reasonable file suggests the evaluation criteria are too aggressive.

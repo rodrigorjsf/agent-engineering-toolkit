@@ -39,8 +39,8 @@ projectx/
 │       ├── internal/
 │       └── go.mod
 ├── shared/
-│   ├── proto/             ← Protobuf definitions [STALE: moved to infra/proto]
-│   └── schemas/           ← JSON schemas [STALE: moved to infra/schemas]
+│   ├── proto/             ← Protobuf definitions
+│   └── schemas/           ← JSON schemas
 ├── infra/
 │   ├── proto/
 │   ├── schemas/
@@ -109,7 +109,7 @@ Always use specific exception types. Never use bare `except:` clauses. Log excep
 
 ### Logging
 
-Use the standard Python `logging` module. The root logger is configured in `services/auth/src/main.py`. [STALE: the logging config moved to infra/logging.py]. Use `__name__` as the logger name. Log at DEBUG level during development, INFO in production.
+Use the standard Python `logging` module. The root logger is configured in `services/auth/src/main.py`. Use `__name__` as the logger name. Log at DEBUG level during development, INFO in production.
 
 ## Go Development Conventions
 <!-- MIGRATION_TEST: SKILL_CANDIDATE — 35+ line domain block, irrelevant to Python/UI work sessions -->
@@ -187,7 +187,7 @@ The CI pipeline runs on GitHub Actions. On every pull request:
 3. Unit tests
 4. Integration tests (with Docker)
 
-The pipeline configuration is in `.github/workflows/ci.yml`. [STALE: moved to .github/workflows/main.yml]
+The pipeline configuration is in `.github/workflows/ci.yml`.
 
 To run the full CI checks locally:
 
@@ -223,4 +223,4 @@ The following environment variables are required:
 - `LOG_LEVEL`: Logging level (DEBUG, INFO, WARNING, ERROR)
 - `ENVIRONMENT`: Environment name (development, staging, production)
 
-All environment variables are documented in `services/auth/docs/env.md` [STALE: file renamed to infra/docs/environment.md].
+All environment variables are documented in `services/auth/docs/env.md`.

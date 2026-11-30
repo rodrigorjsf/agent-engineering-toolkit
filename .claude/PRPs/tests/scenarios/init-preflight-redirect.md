@@ -1,8 +1,9 @@
 # Test Scenario: Init — Preflight Redirect When Files Exist
 
-**Scenario ID**: S5
+**Scenario ID**: S9
 **Skills Under Test**: `init-agents` (plugin + standalone), `init-claude` (plugin + standalone), `init-cursor` (plugin)
 **Phase**: GREEN (Tasks R1–R4)
+**Scored by**: `.claude/PRPs/tests/rubric.md`; run by `.claude/PRPs/tests/executed-runs.md`
 
 ---
 
