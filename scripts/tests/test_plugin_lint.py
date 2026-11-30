@@ -144,6 +144,8 @@ class PointerFileTests(RepoTestCase):
 
     def test_fixtures_are_not_components(self):
         self.repo.put("plugins/alpha/skills/make/assets/fixtures/bad.md", "Read `references/gone.md` per ADR-0001.\n")
+        self.repo.put("plugins/alpha/skills/make/assets/fixtures/broken/SKILL.md", "Read `references/gone.md` per ADR-0001.\n")
+        self.repo.put("plugins/alpha/skills/make/assets/fixtures/broken/references/orphan.md", "# Orphan\n")
         self.assertEqual(self.repo.codes(), [])
 
 
@@ -715,7 +717,8 @@ class CheckSensitivityTests(unittest.TestCase):
     }
 
     def suite_passes_with(self, check, stub, test_cases):
-        suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(case) for case in test_cases)
+        loader = unittest.TestLoader()
+        suite = unittest.TestSuite(loader.loadTestsFromTestCase(case) for case in test_cases)
         with mock.patch.object(plugin_lint, check, stub):
             return unittest.TextTestRunner(stream=io.StringIO()).run(suite).wasSuccessful()
 
