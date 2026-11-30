@@ -298,5 +298,11 @@
     "The shared analysis agent keeps every output section it had and gains a Project Layout section. A skill passes it a task that names what it needs from that section.",
     "A create cell in a headless run cannot write under .claude, so its scripted answers name artifacts/skills as the target. The runner places a whole fixture project at the project root with --place DIR=.",
     "A block returns to a rewritten body only when the same scenarios, judged blind with the block added, score higher on some dimension or capability item."
+  ],
+  "cell_limits": [
+    {
+      "cell": "S8-skill",
+      "limit": "The placed fixture points at three reference files the project does not hold, so the evaluator reports it invalid in the baseline and in the rewrite. S8.skill.No invalid-artifact findings and S8.skill.Minimal suggestions fail in both versions for that reason; the gate that reuses this cell must place the three files or accept the two failures."
+    }
   ]
 }
