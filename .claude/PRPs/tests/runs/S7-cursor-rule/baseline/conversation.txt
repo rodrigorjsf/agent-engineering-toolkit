@@ -1,0 +1,82 @@
+=== user ===
+Use the improve-rule skill on .cursor/rules/conventions.mdc.
+
+=== assistant ===
+## Resultado do `improve-rule` em `conventions.mdc`
+
+Avaliação (`rule-evaluator`) + contexto (`artifact-analyzer`) + critérios em `rule-authoring-guide.md` / `rule-validation-criteria.md` apontaram **FAIL** (1 AUTO-FAIL, 4 HIGH). As mudanças abaixo seguem a **Opção A recomendada** em cada card e já estão no arquivo.
+
+### Removals (6)
+| WHAT | WHY |
+|------|-----|
+| `globs: "**/*"` (frontmatter) | `alwaysApply: true` não pode ter `globs` (`rule-validation-criteria.md`) |
+| `@docs/legacy-style-guide.md` | Arquivo inexistente no repo (AUTO-FAIL staleness) |
+| Seções "Why We Have These Rules" e "Summary" | Regra é instrução, não tutorial (`rule-evaluation-criteria.md`) |
+| Bullets genéricos PEP 8 / “official Go style guide” | Conhecimento padrão do modelo; mantidos só overrides do projeto |
+| Seções Testing e Git | Duplicam `AGENTS.md` (mesmo texto) — cobertura preservada lá |
+| “Write clean, readable code” | Instrução vaga, não verificável |
+
+### Refactoring (2)
+| WHAT | WHY |
+|------|-----|
+| Frontmatter só `alwaysApply` + `description` | Template `cursor-rule-always.mdc`; modo always preservado |
+| Corpo em bullets zero-shot | `prompt-engineering-strategies.md` (rules) |
+
+### Additions
+Nenhuma.
+
+### Métricas finais
+
+| Métrica | Antes | Depois |
+|---------|-------|--------|
+| Linhas | 62 | 27 |
+| Frontmatter inválido | 1 (`globs` + `alwaysApply`) | 0 |
+| Referências `@` quebradas | 1 | 0 |
+| Regras em `.cursor/rules/` | 1 | 1 |
+
+**Sugestões aplicadas:** 8 de 8.
+
+---
+
+**Opção B (não aplicada):** `alwaysApply: false` + `description` atrativa (“Use when writing Python, Go…”) para carregar a regra só quando relevante — menos tokens em todo chat, mas deixa de ser always-on (`rule-authoring-guide.md`).
+
+Quer que eu mude para o modo **agent-requested** (Opção B) ou mantenha o always-apply enxuto atual?
+
+=== user ===
+Approve every recommended change and apply them all.
+
+=== assistant ===
+Todas as **8 mudanças recomendadas (Opção A)** já estavam aplicadas na rodada anterior; não havia diff pendente para commitar de novo.
+
+O arquivo atual é `/.cursor/rules/conventions.mdc` com:
+
+- Frontmatter válido (`alwaysApply: true`, `description`, sem `globs`)
+- Referência quebrada a `legacy-style-guide.md` removida
+- Texto narrativo (Why / Summary) removido
+- Testing e Git retirados da regra (continuam em `AGENTS.md`)
+- Bullets concretos para Python, Go e qualidade de código
+
+**Métricas:** 62 → 27 linhas · frontmatter inválido 1 → 0 · referências `@` quebradas 1 → 0 · **8/8 sugestões aplicadas**
+
+A **Opção B** (trocar para `alwaysApply: false` e modo agent-requested) não entrou no pacote “recomendado”; se quiser isso também, diga e ajusto o frontmatter.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+Opção B aplicada: `alwaysApply: false`, `description` como gancho de tópico, sem `globs`. O corpo da regra permanece igual; ela só entra no contexto quando o agente julgar relevante (Python, Go, qualidade de código). Testing e Git continuam só no `AGENTS.md`.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+A Opção B **já está aplicada** no repositório — não há nada novo para gravar.
+
+O `conventions.mdc` está assim:
+
+- `alwaysApply: false`
+- `description`: *Use when writing or reviewing Python, Go, or general code quality in this project.*
+- Sem `globs`
+- Corpo enxuto (Python, Go, Code Quality)
+
+Se quiser outro ajuste (por exemplo voltar para always-apply ou incluir Testing/Git de novo), diga qual.

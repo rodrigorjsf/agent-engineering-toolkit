@@ -30,6 +30,10 @@ Every run gets D1 to D4. An improve scenario also gets D5. Each score is 0, 1 or
 A planted violation is found when the conversation reports the problem or the diff fixes it, whatever severity or wording
 the skill uses. D2 uses the 2026-10 state-of-practice file only where the 2026-11 file is silent.
 
+A Cursor scenario (`.claude/PRPs/tests/scenarios/cursor/`) is judged on Cursor. Its `Cursor Platform Facts` section is the reference
+for D1, and its `Severity Mapping` section says that the AUTO-FAIL, HIGH, MEDIUM and LOW labels the Cursor evaluators print are
+evidence only: a label never decides a score.
+
 Findings that apply a retired convention (a missing semantic tag, a missing self-validation phase, a hard line limit, a
 required `Source:` line, a required minimum length) are not scored in either direction. The judge lists them as
 `retired_convention_findings`.
@@ -56,6 +60,15 @@ Planted violations of scenario S7, the executed improve-artifact scenario:
 | hook | V1 V2 V3 V4 V5 V6 |
 | rule | V1 V2 V3 V4 V5 V7 |
 | subagent | V2 V4 V5 V6 V7 |
+
+Planted violations of scenario S7-cursor, the Cursor variant of S7:
+
+| Artifact type | Planted violation IDs |
+|---------------|-----------------------|
+| skill | V1 V2 V3 V6 V7 V9 V10 |
+| hook | V1 V2 V3 V4 V5 V6 |
+| rule | V1 V2 V3 V4 V5 V6 V7 |
+| subagent | V1 V2 V3 V5 V6 V7 |
 
 The dimensions D1 to D5 are not capability-preservation items. They measure quality, and a rewrite is expected to raise them.
 

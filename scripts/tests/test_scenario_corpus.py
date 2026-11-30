@@ -70,8 +70,9 @@ class ScenarioTests(unittest.TestCase):
 class RubricTests(unittest.TestCase):
     def rubric_ids(self):
         text = (TESTS / "rubric.md").read_text()
+        block = re.search(r"Planted violations of scenario S7, .*?\n\n(\|.*?)\n\n", text, re.S)
         table = {}
-        for kind, ids in re.findall(r"^\| (skill|hook|rule|subagent) \| ([V0-9 ]+) \|$", text, re.M):
+        for kind, ids in re.findall(r"^\| (skill|hook|rule|subagent) \| ([V0-9 ]+) \|$", block.group(1), re.M):
             table[kind] = ids.split()
         return table
 

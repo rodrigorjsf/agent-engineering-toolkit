@@ -19,9 +19,9 @@ the test scenarios against the real skills.
 `docs/adr/0002-product-strict-research-foundation.md`,
 `docs/adr/0003-cursor-skills-default-path.md`.
 
-**Test scenarios:** `.claude/PRPs/tests/scenarios/` — `create-simple-artifact.md`,
+**Test scenarios:** `.claude/PRPs/tests/scenarios/cursor/` — `create-simple-artifact.md`,
 `create-complex-artifact.md`, `improve-bloated-artifact.md`, `improve-reasonable-artifact.md`
-(four families × four artifact types each).
+(four families × four artifact types each, in the dialect Cursor accepts).
 
 **Report output:** `.specs/reports/cursor-customizer-quality-gate-[YYYY-MM-DD]-findings.md`
 (only generated when issues are found).
@@ -74,16 +74,16 @@ Task tool, with this appended instruction:
 
 ## Phase 4: Executed Scenario Runs
 
-Run every cell of the scenarios below with the procedure in `.claude/PRPs/tests/executed-runs.md`: the skill executes against the fixture with scripted answers, and the blind Opus judge scores the output with `.claude/PRPs/tests/rubric.md`. Do not read the skills and reason about whether they would pass.
+Run every cell of the scenarios below with the procedure in `.claude/PRPs/tests/executed-runs.md`, section "Cursor plugins": `scripts/scenario_run.py run --harness cursor --plugin plugins/cursor-customizer` executes the skill in the real Cursor agent harness against the Cursor-dialect fixtures with scripted answers, and the blind Opus judge scores the output with `.claude/PRPs/tests/rubric.md`. Do not read the skills and reason about whether they would pass.
 
 | Scenario | Scenario Path | Cells |
 |----------|---------------|-------|
-| S5 | `.claude/PRPs/tests/scenarios/create-simple-artifact.md` | `create-skill`, `create-hook`, `create-rule`, `create-subagent` |
-| S6 | `.claude/PRPs/tests/scenarios/create-complex-artifact.md` | `create-skill`, `create-hook`, `create-rule`, `create-subagent` |
-| S7 | `.claude/PRPs/tests/scenarios/improve-bloated-artifact.md` | `improve-skill`, `improve-hook`, `improve-rule`, `improve-subagent` |
-| S8 | `.claude/PRPs/tests/scenarios/improve-reasonable-artifact.md` | `improve-skill`, `improve-hook`, `improve-rule`, `improve-subagent` |
+| S5-cursor | `.claude/PRPs/tests/scenarios/cursor/create-simple-artifact.md` | `create-skill`, `create-hook`, `create-rule`, `create-subagent` |
+| S6-cursor | `.claude/PRPs/tests/scenarios/cursor/create-complex-artifact.md` | `create-skill`, `create-hook`, `create-rule`, `create-subagent` |
+| S7-cursor | `.claude/PRPs/tests/scenarios/cursor/improve-bloated-artifact.md` | `improve-skill`, `improve-hook`, `improve-rule`, `improve-subagent` |
+| S8-cursor | `.claude/PRPs/tests/scenarios/cursor/improve-reasonable-artifact.md` | `improve-skill`, `improve-hook`, `improve-rule`, `improve-subagent` |
 
-Report every cell `NOT RUN: no Cursor harness`. The procedure runs Claude Code plugins, and these scenarios carry Claude-dialect fixtures.
+A cell that the scenario's `Cells` table marks `NOT RUN` is reported `NOT RUN` with the reason written there, and is never counted as passed. Every create cell is in that state until a project fixture exists.
 
 The cells are independent, so run them one after another or side by side. Mark each cell GREEN or RED as "Using a run as a gate" in the procedure says. Collect the outcome of each scenario as `scenario_reports[1..4]`, each with the cells, their verdicts, the failing items and the path of each `score.json`.
 

@@ -1,0 +1,9 @@
+---
+description: API route conventions
+globs: src/routes/**/*.ts
+alwaysApply: false
+---
+
+- Route handlers live under `src/routes/`, one file per resource
+- Validate request bodies with zod before they reach a service
+- Read `@src/routes/health.ts` for the handler shape

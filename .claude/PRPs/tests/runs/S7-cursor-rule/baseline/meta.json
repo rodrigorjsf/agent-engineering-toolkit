@@ -1,0 +1,21 @@
+{
+  "label": "baseline",
+  "harness": "cursor",
+  "model": "composer-2.5",
+  "plugin": "plugins/cursor-customizer",
+  "plugin_version": "1.2.0",
+  "request": "Use the improve-rule skill on .cursor/rules/conventions.mdc.",
+  "answers_total": 3,
+  "answers_used": 3,
+  "turns": 4,
+  "cost_usd": 0.0,
+  "permission_denials": [],
+  "exit_code": 0,
+  "timed_out": false,
+  "tokens": {
+    "inputTokens": 358209,
+    "outputTokens": 6657,
+    "cacheReadTokens": 270080,
+    "cacheWriteTokens": 0
+  }
+}

@@ -17,7 +17,7 @@ produced an output, and you must not try to find out.
 | File | Content |
 |------|---------|
 | `rubric.md` | The dimensions D1 to D5, the capability-preservation items and the output fields |
-| `scenario.md` | The scenario: its fixtures and the answer key of planted violations and pass criteria |
+| `scenario.md` | The scenario: its fixtures and the answer key of planted violations and pass criteria. A Cursor scenario also holds a `Cursor Platform Facts` section: apply it to D1 for every Cursor artifact |
 | `state-of-practice.md` | The reference for platform facts and current practice |
 | `items/<name>/conversation.txt` | The user's messages and the skill's answers, turn by turn |
 | `items/<name>/changes.diff` | The changes the skill made in the project. An empty file means it made none |

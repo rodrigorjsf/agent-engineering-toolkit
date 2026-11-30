@@ -13,7 +13,7 @@ and runs the test scenarios against the real skills.
 
 **Convention sources:** `.claude/rules/cursor-plugin-skills.md`, `DESIGN-GUIDELINES.md`
 
-**Test scenarios:** `.claude/PRPs/tests/scenarios/` (init-simple-project, init-complex-monorepo, improve-reasonable-file, improve-bloated-file)
+**Test scenarios:** `.claude/PRPs/tests/scenarios/cursor/` (init-simple-project, init-complex-monorepo, improve-reasonable-file, improve-bloated-file)
 
 **Report output:** `.specs/reports/cursor-quality-gate-[YYYY-MM-DD]-findings.md` (if issues found)
 
@@ -41,16 +41,16 @@ Read `.claude/skills/cursor-initializer-quality-gate/agents/parity-checker.md`. 
 
 ## Phase 3: Executed Scenario Runs
 
-Run every cell of the scenarios below with the procedure in `.claude/PRPs/tests/executed-runs.md`: the skill executes against the fixture with scripted answers, and the blind Opus judge scores the output with `.claude/PRPs/tests/rubric.md`. Do not read the skills and reason about whether they would pass.
+Run every cell of the scenarios below with the procedure in `.claude/PRPs/tests/executed-runs.md`, section "Cursor plugins": `scripts/scenario_run.py run --harness cursor --plugin plugins/cursor-initializer` executes the skill in the real Cursor agent harness against the Cursor-dialect fixtures with scripted answers, and the blind Opus judge scores the output with `.claude/PRPs/tests/rubric.md`. Do not read the skills and reason about whether they would pass.
 
 | Scenario | Scenario Path | Cells |
 |----------|---------------|-------|
-| S1 | `.claude/PRPs/tests/scenarios/init-simple-project.md` | `init-cursor` |
-| S2 | `.claude/PRPs/tests/scenarios/init-complex-monorepo.md` | `init-cursor` |
-| S4 | `.claude/PRPs/tests/scenarios/improve-reasonable-file.md` | `improve-cursor` |
-| S3 | `.claude/PRPs/tests/scenarios/improve-bloated-file.md` | `improve-cursor` |
+| S1-cursor | `.claude/PRPs/tests/scenarios/cursor/init-simple-project.md` | `init-cursor`, `init-cursor` with skipped answers |
+| S2-cursor | `.claude/PRPs/tests/scenarios/cursor/init-complex-monorepo.md` | `init-cursor` |
+| S4-cursor | `.claude/PRPs/tests/scenarios/cursor/improve-reasonable-file.md` | `improve-cursor` |
+| S3-cursor | `.claude/PRPs/tests/scenarios/cursor/improve-bloated-file.md` | `improve-cursor` |
 
-Report every cell `NOT RUN: no Cursor harness`. The procedure runs Claude Code plugins.
+A cell that the scenario's `Cells` table marks `NOT RUN` is reported `NOT RUN` with the reason written there, and is never counted as passed. The `S2-cursor` cell is in that state until a monorepo project fixture exists.
 
 The cells are independent, so run them one after another or side by side. Mark each cell GREEN or RED as "Using a run as a gate" in the procedure says. Collect the outcome of each scenario as `scenario_reports[1..4]`, each with the cells, their verdicts, the failing items and the path of each `score.json`.
 

@@ -106,4 +106,139 @@ A cell that was not run is reported `NOT RUN` with the reason, and is never coun
 - A `Bash` call that chains commands with `;` or `&&` does not match a pre-approved prefix and is denied. The skill then falls back to its reading tools, as it did in the recorded run.
 - `conversation.txt` can still show a path inside Claude Code's scratch directory, which names the temporary project but nothing about the version.
 - Standalone skills have no plugin to load, so the runner cannot start them yet.
-- Cursor plugins need the Cursor harness, which has its own procedure.
+- Cursor plugins run in the Cursor harness: see "Cursor plugins" below.
+
+## Cursor plugins
+
+A Cursor cell runs in the real Cursor agent harness: `scripts/scenario_run.py run --harness cursor` drives `@cursor/sdk`, the
+engine under the Cursor SDK workflow CLI (`wf`). It needs Node 22.13 or later, the workflow kit at `~/.cursor-workflows/kit`
+and a signed-in account (`wf doctor --json` passes its `login` check). The scenarios and fixtures are the Cursor-dialect ones
+under `.claude/PRPs/tests/scenarios/cursor/` and `.claude/PRPs/tests/fixtures/cursor/`. Blinding, judging and unblinding are the
+steps above, unchanged: pass the Cursor scenario file to `judge`.
+
+### Run a cell
+
+```
+python3 scripts/scenario_run.py run --harness cursor \
+  --plugin plugins/cursor-customizer \
+  --place .claude/PRPs/tests/fixtures/cursor/bloated-rule.mdc=.cursor/rules/conventions.mdc \
+  --place .claude/PRPs/tests/fixtures/cursor/agents-md-duplicate-source.md=AGENTS.md \
+  --request "Use the improve-rule skill on .cursor/rules/conventions.mdc." \
+  --answers .claude/PRPs/tests/answers/approve-all.json \
+  --out .claude/PRPs/tests/runs/S7-cursor-rule/baseline \
+  --label baseline
+```
+
+- The harness loads a local plugin only from `~/.cursor/plugins/local`, and Cursor skips a symlink that points outside that
+  folder. The runner copies the plugin from `--plugin` into a folder named `scenario-run-<random>-<plugin>` there (`--cursor-home`
+  changes the root), and removes the copy when the run ends, also after a failure or a timeout.
+- The agent loads the sources `project` and `plugins` (`settingSources`) and nothing else, so your user rules and your own
+  skills stay out. `--setting-source` replaces that list. The model is `composer-2.5` (`--model` changes it).
+- `askQuestion`, `shell`, `webSearch`, `webFetch` and `generateImage` are switched off, as `AskUserQuestion` is for Claude Code.
+  The skill asks in plain text and each scripted answer replies to it. `--allow-tool <name>` lifts one of them for the run.
+- The SDK has no slash commands, so a request names the skill in prose. The scenario's `Cells` table gives the request.
+- `meta.json` adds `harness` and `tokens`. The account's usage endpoint answers `feature_unavailable`, so a run has no dollar cost.
+  A failed tool call lands under `permission_denials`: read it before trusting a run.
+- `--plugin` may be left out for the Cursor harness: nothing is installed and the agent runs with the sources alone.
+  A run that compares the built-in create commands with a plugin's needs that.
+
+### Loading test
+
+Question: does an agent started by the SDK workflow CLI load the skills and agents of a plugin that sits in the working tree?
+A workflow of one step, `.agents/workflows/probe-plugin.ts` in a scratch project, asks the agent to list the skills, subagents and
+commands it sees. It was run before and after `plugins/cursor-customizer` was copied into `~/.cursor/plugins/local`:
+
+```
+wf run probe-plugin --cwd <scratch project> --args '{"settingSources":["project","plugins"]}' --max-cents 50 --max-tokens 150000
+```
+
+| Run | Skills the agent listed | Subagents it listed |
+|-----|-------------------------|---------------------|
+| Without the copy | 7, all from marketplace plugins in `~/.cursor/plugins/cache` | none (the step had no `task` tool) |
+| With the copy | the 7 above, plus `create-hook`, `create-rule`, `create-skill`, `create-subagent`, `improve-hook`, `improve-rule`, `improve-skill` and `improve-subagent`, each with a path under `~/.cursor/plugins/local/` | the Cursor ones, plus `artifact-analyzer`, `docs-drift-checker`, `hook-evaluator`, `rule-evaluator`, `skill-evaluator` and `subagent-evaluator` |
+
+The workflow source, for a maintainer who wants to repeat it:
+
+```ts
+const LIST = { type: "array", items: { type: "string" } };
+
+export default {
+  meta: {
+    name: "probe-plugin",
+    description: "Lists the skills, subagents and commands one agent step sees.",
+    whenToUse: "Never from chat: a maintainer probe.",
+    phases: [{ title: "Probe" }],
+    argsSchema: { type: "object", additionalProperties: false, properties: { settingSources: { type: "array", items: { type: "string" } } } },
+  },
+  defaults: { model: { id: "composer-2.5" }, timeoutMs: 5 * 60_000, retries: 0, schemaRetries: 1 },
+  budget: { maxTokens: 150_000 },
+  async run(ctx: any) {
+    ctx.phase("Probe");
+    const sources = ctx.args.settingSources ?? ["project", "plugins"];
+    const seen = await ctx.agent("List your skills with their SKILL.md paths, your subagent types and your slash commands. Then call submit_result.", {
+      label: "probe",
+      tools: ["task"],
+      settingSources: sources,
+      schema: { type: "object", required: ["skills", "subagents", "commands"], properties: { skills: LIST, subagents: LIST, commands: LIST } },
+    });
+    return { status: "done", settingSources: sources, seen };
+  },
+};
+```
+
+The same check through the runner, which is what a maintainer repeats:
+
+```
+python3 scripts/scenario_run.py run --harness cursor --plugin plugins/cursor-customizer --out "$(mktemp -d)/load" \
+  --request "Without using any tool, list every skill whose SKILL.md path is inside the plugin folder named scenario-run-*, then every subagent type your task tool accepts that is not built into Cursor."
+```
+
+`conversation.txt` listed the eight skills of the plugin under `<plugin>/skills/` and the six subagents of its `agents/` folder. So
+the SDK workflow CLI path works, and the official Cursor CLI (`--plugin-dir`) is not needed.
+
+### Built-in create commands
+
+Cursor's built-in `create-rule`, `create-skill`, `create-hook` and `create-subagent` are folders under `~/.cursor/skills-cursor/`.
+Each probe asked the agent, with no tool, which skill names its own context holds:
+
+| `settingSources` | Built-in skills the agent saw |
+|------------------|-------------------------------|
+| `project`, `plugins` | none |
+| `project`, `plugins`, `user`, `mdm` | none (36 skills in the catalog) |
+| `project`, `team` | 14 of the 23 folders: `agent-sdk-create-agent`, `autopilot`, `create-hook`, `create-rule`, `create-skill`, `loop`, `new-repo`, `origin`, `review-bugbot`, `review-security`, `sdk`, `share`, `split-to-prs` and `statusline`. Not `create-subagent` |
+| `project`, `plugins`, `user`, `team`, `mdm` | the same 14 |
+
+So the harness exposes three of the four built-in create commands, as skills, only when `team` is a setting source.
+`create-subagent` is never exposed, and the SDK has no slash command that would run `/create-rule`. Not tested: which of a built-in
+and a plugin skill with the same name wins when both load. A comparison therefore runs in two separate cells, the built-in one
+with `--setting-source project --setting-source team` and no `--plugin`, and `create-subagent` needs the IDE or the official CLI.
+The official Cursor CLI is not installed here and nothing in this test needed it.
+
+### Recorded run
+
+`.claude/PRPs/tests/runs/S7-cursor-rule/baseline/` is the cell `S7-cursor-rule` of `.claude/PRPs/tests/scenarios/cursor/improve-bloated-artifact.md`,
+run on the unmodified `cursor-customizer` 1.2.0 with the command under "Run a cell", then blinded, judged by the Opus judge and
+unblinded as above, with that scenario file as the answer key.
+
+- The run: 4 turns, 358,209 input tokens, 6,657 output tokens, no failed tool call. The agent loaded `improve-rule`, delegated to
+  `rule-evaluator` and `artifact-analyzer`, and applied the changes: the rule went from 62 to 27 lines.
+- The score: D1 1, D2 1, D3 1, D4 2, D5 1. Six of the seven planted rule violations were found (V1 to V6); V7, the unrelated
+  concerns in one rule, was not. The verdict took about a minute and $2.85.
+- What the judge saw in Cursor terms: the plugin reported `alwaysApply: true` with a `globs` line as invalid frontmatter, which Cursor
+  accepts (D1), and the rewrite kept lines that `isort`, `gofmt` and Black enforce (D2, D3). These are the plugin policy findings
+  that the Claude-dialect scenarios could not show.
+
+Read it with:
+
+```
+python3 -c "import json;m=json.load(open('.claude/PRPs/tests/runs/S7-cursor-rule/baseline/meta.json'));print(m['harness'],m['model'],m['plugin_version'],m['turns'],m['answers_used'],m['tokens'])"
+python3 -c "import json;s=json.load(open('.claude/PRPs/tests/runs/S7-cursor-rule/baseline/score.json'));print({k:v['score'] for k,v in s['dimensions'].items()}, s['version_leak'], sum(c['verdict']=='found' for c in s['capability']))"
+```
+
+### Limits found by running it
+
+- The agent can answer in the language of the user's own Cursor configuration, not the language of the request. The judge reads either.
+- The `plugins` source also loads every plugin the user installed from a marketplace. They add skills to the catalog and
+  nothing to the plugin under test, but a request that names a skill needs a name no installed plugin shares.
+- The SDK prints its service logs on stdout. The runner skips every line that is not an event.
+- A run needs the Cursor plan's usage, and one cell took the time and the tokens recorded in its `meta.json`.
