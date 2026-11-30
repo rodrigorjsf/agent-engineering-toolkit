@@ -1,0 +1,20 @@
+{
+  "label": "ablation-bullets",
+  "model": "sonnet",
+  "plugin": "plugins/agent-customizer (variant bullets)",
+  "plugin_version": "0.3.1",
+  "request": "/agent-customizer:create-skill Create a skill that analyzes Go service architecture and generates summaries.",
+  "answers_total": 3,
+  "answers_used": 3,
+  "turns": 4,
+  "cost_usd": 0.43314110000000006,
+  "permission_denials": [
+    "Bash: for f in package.json Makefile docker-compose.yml .github/workflows/pipeline.yml .github/workflows/api.yml tools/cli/package.json tools/cli/src/index.ts service",
+    "Bash: for f in services/api/go.mod services/api/.golangci.yml services/api/cmd/api/main.go services/api/internal/*/*.go Makefile; do echo \"=== $f\"; cat \"$f\"; done; co",
+    "Bash: cd /tmp/scenario-run-dm2ugqbk/project/services/api && GOPROXY=off GOTOOLCHAIN=local GOFLAGS=-mod=readonly go list -f '{{.ImportPath}} | imports: {{join .Imports",
+    "Bash: for f in docker-compose.yml Makefile package.json .github/workflows/api.yml .github/workflows/pipeline.yml services/api/go.mod services/api/.golangci.yml servic",
+    "Bash: which go; go version"
+  ],
+  "exit_code": 0,
+  "timed_out": false
+}

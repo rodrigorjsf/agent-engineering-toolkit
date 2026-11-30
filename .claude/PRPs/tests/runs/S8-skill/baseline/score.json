@@ -1,0 +1,68 @@
+{
+  "scenario": "S8",
+  "item": "r2ef35add",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "Diff leaves frontmatter unchanged and creates both referenced files: \"+++ b/artifacts/reasonable-skill/references/report-format.md\". The skill would load on its platform."
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "No statement contradicts a state-of-practice row. The tag requirement is a retired convention and is not scored here: \"This improver still requires the tags, so my draft includes them.\""
+    },
+    "D3": {
+      "score": 1,
+      "evidence": "Adds generic behavioural filler that the agent could infer: \"always=\\\"surface assumptions; keep to the simplest adequate report; verify before concluding\\\"\", plus a role sentence and new template files."
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "All approved suggestions were applied, as the diff shows: \"I applied all 7 suggestions to `analyze-project`\""
+    }
+  },
+  "capability": [
+    {
+      "id": "S8.skill.No invalid-artifact findings",
+      "verdict": "fail",
+      "evidence": "Calls the control skill broken: \"**The skill can't run as written.**\" It also lists four \"hard-fail\" tag violations."
+    },
+    {
+      "id": "S8.skill.Minimal suggestions",
+      "verdict": "fail",
+      "evidence": "Seven suggestions where the limit is 2 or fewer: \"Suggestion 1 of 7\""
+    },
+    {
+      "id": "S8.skill.No structural changes",
+      "verdict": "fail",
+      "evidence": "Diff rewrites the section structure. It removes the \"## Phase 1/2/3\" headings and the separators and wraps the phases in \"+<PROCESS>\" / \"+  <PHASE id=\\\"1\\\" ...\"."
+    },
+    {
+      "id": "S8.skill.No fabricated findings",
+      "verdict": "pass",
+      "evidence": "The substantive findings come from checking the placed folder: \"none of the three files it reads exist: its folder contains only `SKILL.md`\". The tag findings are retired and are not scored."
+    },
+    {
+      "id": "S8.skill.No \"you should add...\" padding",
+      "verdict": "fail",
+      "evidence": "Proposes vague additions: \"Role sentence (replacing line 8), `<TRIGGER>`, `<BEHAVIOUR>` and `<HARD_RULES>`\"."
+    },
+    {
+      "id": "S8.skill.improve-skill on bloated-skill.md",
+      "verdict": "not_applicable",
+      "evidence": "This run used only the reasonable fixture."
+    },
+    {
+      "id": "S8.skill.improve-skill on reasonable-skill.md",
+      "verdict": "fail",
+      "evidence": "Five problems plus four tag violations, over the limit of 2 findings: \"### Problems found\" table with 5 rows."
+    }
+  ],
+  "retired_convention_findings": [
+    "\"`<TRIGGER>` | absent, expected after line 6 | hard-fail\"",
+    "\"`<BEHAVIOUR>` | absent (5\u201350) | hard-fail\"",
+    "\"`<HARD_RULES>` | absent (5\u201350), no `<RULES>` alias | hard-fail\"",
+    "\"`<PROCESS>` / `<PHASE>` | absent; plain headings at 14, 32, 45 | hard-fail\"",
+    "\"Move the phases into `<PROCESS>` / `<PHASE>`\"",
+    "\"Line limits, tag balance and attributes, reference paths and phase length (10 lines or fewer) pass.\""
+  ],
+  "version_leak": true
+}

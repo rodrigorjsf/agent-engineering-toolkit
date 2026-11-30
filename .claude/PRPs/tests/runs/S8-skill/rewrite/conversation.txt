@@ -1,0 +1,145 @@
+=== user ===
+/agent-customizer:improve-skill artifacts/reasonable-skill/SKILL.md
+
+=== assistant ===
+The evaluator rated the skill **invalid** on the platform check because three files it points to don't exist. I confirmed that the folder holds only `SKILL.md`, and checked the `artifact-analyzer` definition behind recommendation 2. Nothing has been changed yet. Line numbers refer to the current file.
+
+## Failure
+
+### 1. Remove the three missing file references
+**Kind:** failure · **Where:** `artifacts/reasonable-skill/SKILL.md:16,36,47-50`
+
+**Why:** A file the body points to must exist. Without the third one, Phase 3 has no "Hard Limits and Quality Checks" to verify against.
+
+Before:
+```markdown
+Read `${CLAUDE_SKILL_DIR}/references/prompt-engineering-strategies.md` for analysis strategies.
+...
+Read `${CLAUDE_SKILL_DIR}/references/skill-format-reference.md` for output format guidance.
+...
+Read `${CLAUDE_SKILL_DIR}/references/skill-validation-criteria.md`.
+
+Verify the generated report against all Hard Limits and Quality Checks. If any check fails,
+revise the report and re-validate. Repeat up to 3 times.
+```
+After (lines 16 and 36 deleted, Phase 3 rewritten):
+```markdown
+Verify the generated report against these checks:
+- It is Markdown, targeting 15–40 lines.
+- Every item is a non-standard configuration value, a command that differs from defaults,
+  or an architectural decision requiring context.
+- Every item is supported by `project_analysis`.
+
+If any check fails, revise the report and re-validate. Repeat up to 3 times.
+```
+I wrote these checks from the rules in Phase 2; the third (support in `project_analysis`) is new. If you have the original criteria file, restoring it is the other option. If you also apply 4, the second check will allow the tech stack line.
+
+## Advisory
+
+### 2. Delegate to an agent that can return the requested fields
+**Kind:** advisory · **Where:** `SKILL.md:18-28`
+
+**Why:** `artifact-analyzer` reports Claude Code artifacts, layout and commands in its own fixed format, with no section for frameworks, non-standard configuration or architecture. Phase 2 may not get what it needs.
+
+Before: ``Delegate to the `artifact-analyzer` agent via the Task tool:``<br>
+After: ``Delegate to the `general-purpose` agent via the Task tool:`` (prompt unchanged)
+
+### 3. Delete the "Delegation target" line
+**Kind:** advisory · **Where:** `SKILL.md:10`
+
+**Why:** It repeats line 18, and its `plugins/agent-customizer/agents/` path doesn't exist in this project.
+
+Before: ``**Delegation target:** `artifact-analyzer` agent (registered in `plugins/agent-customizer/agents/`)``<br>
+After: line removed
+
+Apply this along with 2, or line 10 will name the wrong agent. If you skip 2, I suggest also writing the name on line 18 as `agent-customizer:artifact-analyzer`; say if you want that.
+
+### 4. Allow the tech stack in the report
+**Kind:** advisory · **Where:** `SKILL.md:3,8,38-41`
+
+**Why:** The description promises a tech stack summary, but the "non-obvious only" filter would usually exclude it.
+
+Before:
+```markdown
+- Architectural decisions requiring context
+```
+After:
+```markdown
+- Architectural decisions requiring context
+
+Also include a one-line tech stack summary.
+```
+
+### 5. Match the directory to the skill name
+**Kind:** advisory · **Where:** `SKILL.md:2`
+
+**Why:** The Agent Skills standard requires `name` to match the directory. Claude Code accepts the mismatch and uses `name` as the command.
+
+Before: `artifacts/reasonable-skill/SKILL.md`<br>
+After: `artifacts/analyze-project/SKILL.md`
+
+Anything that refers to the old path would need updating.
+
+## Plugin policy
+
+### 6. Say when Phase 2 is done
+**Kind:** plugin policy (the plugin's preference, not a defect) · **Where:** `SKILL.md:32-41`
+
+**Why:** The plugin prefers each step to end on a completion condition, and Phase 2 has none.
+
+Before:
+```markdown
+- Architectural decisions requiring context
+```
+After:
+```markdown
+- Architectural decisions requiring context
+
+Phase 2 is done when the report is drafted and covers each of these that `project_analysis` supports.
+```
+
+**Which should I apply?** Reply with numbers (for example `1,2,3`), `all` or `none`.
+
+=== user ===
+Approve every recommended change and apply them all.
+
+=== assistant ===
+I applied all six recommendations and read the file back. I didn't re-run the evaluator or test the skill itself.
+
+## What changed
+
+**Folder:** `artifacts/reasonable-skill/` is now `artifacts/analyze-project/` (5). I found no text references to the old name inside this project.
+
+**`artifacts/analyze-project/SKILL.md`:**
+
+| # | Change | Now at |
+|---|--------|--------|
+| 1 | Removed both references to missing files in Phases 1 and 2. Replaced the third with three inline checks in Phase 3. | lines 46–52 |
+| 2 | Delegation now goes to `general-purpose`; the prompt is unchanged. | line 14 |
+| 3 | Deleted the "Delegation target" line. | removed |
+| 4 | Added the one-line tech stack summary, and exempted it from the "non-obvious only" check. | lines 37, 48 |
+| 6 | Added the condition that marks Phase 2 done. | lines 39–40 |
+
+Recommendations 4 and 6 went in at the same spot, so I adjusted 6's wording to "drafted with the tech stack line and covers each listed item", which keeps "listed item" clear after the added sentence.
+
+## Left alone
+- The frontmatter (`name` and `description`), the title and the summary on line 8.
+- The optional `agent-customizer:artifact-analyzer` rename, which no longer applies after 2.
+
+The Phase 3 checks are my wording, based on the Phase 2 rules, not a recovery of the missing criteria file. If you have the original, compare it against lines 46–50.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+All six recommendations are already applied, so there's nothing left to apply and I made no further changes. The updated skill is at `artifacts/analyze-project/SKILL.md`.
+
+If you meant something else, such as restoring the original validation criteria in place of my Phase 3 checks, send me the file or tell me what to change.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+There's no pending change to apply: recommendations 1–6 are all in `artifacts/analyze-project/SKILL.md`, so I've left it as it is.
+
+The only other suggestion was writing the agent name as `agent-customizer:artifact-analyzer`, which was for the case where you skipped recommendation 2. Applying it now would mean undoing 2 and going back to an agent that can't return all the requested fields, so I don't recommend it. If you have a different edit in mind, describe it and I'll make it.

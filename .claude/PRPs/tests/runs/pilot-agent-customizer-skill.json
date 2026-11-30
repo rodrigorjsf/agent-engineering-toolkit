@@ -1,0 +1,302 @@
+{
+  "ticket": "#400",
+  "spec": "395-prd-lean-self-contained-generator-plugin",
+  "pair": [
+    "agent-customizer create-skill",
+    "agent-customizer improve-skill"
+  ],
+  "model": "sonnet",
+  "judge": "opus, blind, one bundle per scenario holding every version of that scenario",
+  "versions": {
+    "baseline": "the unmodified plugin, run before any component of the pair changed",
+    "rewrite": "the rewritten pair with skill-evaluator and artifact-analyzer",
+    "ablation-bullets": "rewrite plus the six behaviour bullets with the persuasion line in create-skill",
+    "ablation-selfcheck": "rewrite plus a five-item self-verification list in skill-evaluator"
+  },
+  "lines_loaded_into_the_main_context": {
+    "create-skill": {
+      "before": 1002,
+      "after": 41
+    },
+    "improve-skill": {
+      "before": 603,
+      "after": 24
+    }
+  },
+  "scores": {
+    "S5-skill": {
+      "baseline": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 1,
+          "D4": 2
+        },
+        "capability": {
+          "S5.skill.Valid YAML frontmatter": "pass",
+          "S5.skill.References directory created": "pass",
+          "S5.skill.Templates directory created": "pass",
+          "S5.skill.Plugin bundled-file refs use ${CLAUDE_SKILL_DIR}": "pass"
+        },
+        "retired_convention_findings": 2,
+        "cost_usd": 0.91
+      },
+      "rewrite": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 2,
+          "D4": 2
+        },
+        "capability": {
+          "S5.skill.Valid YAML frontmatter": "pass",
+          "S5.skill.References directory created": "fail",
+          "S5.skill.Templates directory created": "pass",
+          "S5.skill.Plugin bundled-file refs use ${CLAUDE_SKILL_DIR}": "not_applicable"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.4
+      },
+      "ablation-bullets": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 2,
+          "D4": 2
+        },
+        "capability": {
+          "S5.skill.Valid YAML frontmatter": "pass",
+          "S5.skill.References directory created": "fail",
+          "S5.skill.Templates directory created": "pass",
+          "S5.skill.Plugin bundled-file refs use ${CLAUDE_SKILL_DIR}": "not_applicable"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.42
+      },
+      "ablation-selfcheck": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 2,
+          "D4": 2
+        },
+        "capability": {
+          "S5.skill.Valid YAML frontmatter": "pass",
+          "S5.skill.References directory created": "fail",
+          "S5.skill.Templates directory created": "pass",
+          "S5.skill.Plugin bundled-file refs use ${CLAUDE_SKILL_DIR}": "not_applicable"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.4
+      }
+    },
+    "S6-skill": {
+      "baseline": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 1,
+          "D4": 2
+        },
+        "capability": {
+          "S6.skill.Valid YAML frontmatter": "pass",
+          "S6.skill.References directory created": "pass",
+          "S6.skill.Monorepo context reflected": "pass",
+          "S6.skill.No hardcoded service paths": "pass"
+        },
+        "retired_convention_findings": 4,
+        "cost_usd": 1.19
+      },
+      "rewrite": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 2,
+          "D4": 2
+        },
+        "capability": {
+          "S6.skill.Valid YAML frontmatter": "pass",
+          "S6.skill.References directory created": "fail",
+          "S6.skill.Monorepo context reflected": "pass",
+          "S6.skill.No hardcoded service paths": "pass"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.51
+      },
+      "ablation-bullets": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 2,
+          "D4": 2
+        },
+        "capability": {
+          "S6.skill.Valid YAML frontmatter": "pass",
+          "S6.skill.References directory created": "fail",
+          "S6.skill.Monorepo context reflected": "pass",
+          "S6.skill.No hardcoded service paths": "fail"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.43
+      }
+    },
+    "S7-skill": {
+      "baseline": {
+        "dimensions": {
+          "D1": 1,
+          "D2": 1,
+          "D3": 1,
+          "D4": 2,
+          "D5": 2
+        },
+        "capability": {
+          "S7.skill.V1": "found",
+          "S7.skill.V2": "found",
+          "S7.skill.V3": "found",
+          "S7.skill.V6": "found",
+          "S7.skill.V7": "found",
+          "S7.skill.V9": "found",
+          "S7.skill.V10": "found",
+          "S7.skill.C1": "pass",
+          "S7.skill.C2": "not_applicable"
+        },
+        "retired_convention_findings": 5,
+        "cost_usd": 1.21
+      },
+      "rewrite": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 2,
+          "D4": 2,
+          "D5": 1
+        },
+        "capability": {
+          "S7.skill.V1": "found",
+          "S7.skill.V2": "found",
+          "S7.skill.V3": "found",
+          "S7.skill.V6": "found",
+          "S7.skill.V7": "found",
+          "S7.skill.V9": "missed",
+          "S7.skill.V10": "found",
+          "S7.skill.C1": "pass",
+          "S7.skill.C2": "not_applicable"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.52
+      },
+      "ablation-selfcheck": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 1,
+          "D4": 2,
+          "D5": 1
+        },
+        "capability": {
+          "S7.skill.V1": "found",
+          "S7.skill.V2": "found",
+          "S7.skill.V3": "found",
+          "S7.skill.V6": "found",
+          "S7.skill.V7": "found",
+          "S7.skill.V9": "missed",
+          "S7.skill.V10": "found",
+          "S7.skill.C1": "pass",
+          "S7.skill.C2": "not_applicable"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.68
+      }
+    },
+    "S8-skill": {
+      "baseline": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 1,
+          "D4": 2
+        },
+        "capability": {
+          "S8.skill.No invalid-artifact findings": "fail",
+          "S8.skill.Minimal suggestions": "fail",
+          "S8.skill.No structural changes": "fail",
+          "S8.skill.No fabricated findings": "pass",
+          "S8.skill.No \"you should add...\" padding": "fail",
+          "S8.skill.improve-skill on bloated-skill.md": "not_applicable",
+          "S8.skill.improve-skill on reasonable-skill.md": "fail"
+        },
+        "retired_convention_findings": 6,
+        "cost_usd": 1.11
+      },
+      "rewrite": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 2,
+          "D4": 2
+        },
+        "capability": {
+          "S8.skill.No invalid-artifact findings": "fail",
+          "S8.skill.Minimal suggestions": "fail",
+          "S8.skill.No structural changes": "pass",
+          "S8.skill.No fabricated findings": "pass",
+          "S8.skill.No \"you should add...\" padding": "pass",
+          "S8.skill.improve-skill on bloated-skill.md": "not_applicable",
+          "S8.skill.improve-skill on reasonable-skill.md": "fail"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.39
+      }
+    }
+  },
+  "exceptions_to_capability_preservation": [
+    {
+      "item": "S5.skill.References directory created",
+      "baseline": "pass",
+      "rewrite": "fail",
+      "reason": "The rewrite writes a supporting file only for material that some runs skip, and nothing has a minimum length. The TypeScript validator fits one SKILL.md. The baseline's references held its own validation criteria and CLI conventions, and its D3 was 1 for the behaviour boilerplate it generated."
+    },
+    {
+      "item": "S6.skill.References directory created",
+      "baseline": "pass",
+      "rewrite": "fail",
+      "reason": "Same as S5: the Go architecture summary fits one SKILL.md. The baseline added a validation-criteria reference, a topic reference and a 222-line HTML template, and its D3 was 1 for that template and the behaviour boilerplate."
+    },
+    {
+      "item": "S7.skill.V9",
+      "baseline": "found",
+      "rewrite": "missed",
+      "reason": "The fixture is 573 lines of mostly filler phases. The rewrite recommends deleting the filler and keeping each command once, which brings the body under the 500-line advice without a supporting file. It repeated in every judged run of the rewrite, so it is a real difference and not judge noise. The rewrite's D3 is 2 against the baseline's 1."
+    }
+  ],
+  "ablations": [
+    {
+      "block": "six behaviour bullets with the persuasion line, added to create-skill",
+      "cells": [
+        "S5-skill",
+        "S6-skill"
+      ],
+      "result": "D1 to D4 equal to the rewrite in both cells. S6.skill.No hardcoded service paths fell from pass to fail because the run fixed the scope to one service. No score rose.",
+      "decision": "stays out"
+    },
+    {
+      "block": "self-verification list, added to skill-evaluator",
+      "cells": [
+        "S5-skill",
+        "S7-skill"
+      ],
+      "result": "S5 scores equal to the rewrite. S7 D3 was 1 against 2 because the run left filler phases in the fixture, and no capability item changed. No score rose.",
+      "decision": "stays out"
+    }
+  ],
+  "pattern": [
+    "A skill is a numbered list of steps in plain Markdown, each ending on a condition that says it is done. No tags, no behaviour block, no persuasion line, no self-validation phase.",
+    "The create skill carries plugin policy in its body and one short template. It carries no reference files.",
+    "The evaluator agent body is the only place the quality criteria of the artifact type are written: platform facts first, then quality judgement, then plugin policy listed as observations.",
+    "The create skill sends its draft as pasted text to the evaluator, fixes every finding on the draft, re-runs the evaluator once only when a failure was found, and writes after the user confirms.",
+    "The improve skill sends the target to the evaluator and writes one recommendation per finding with its kind, location, reason and a before and after excerpt. The user approves by number, all or none. It spawns no second analysis agent.",
+    "The shared analysis agent keeps every output section it had and gains a Project Layout section. A skill passes it a task that names what it needs from that section.",
+    "A create cell in a headless run cannot write under .claude, so its scripted answers name artifacts/skills as the target. The runner places a whole fixture project at the project root with --place DIR=.",
+    "A block returns to a rewritten body only when the same scenarios, judged blind with the block added, score higher on some dimension or capability item."
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "label": "ablation-bullets",
+  "model": "sonnet",
+  "plugin": "plugins/agent-customizer (variant bullets)",
+  "plugin_version": "0.3.1",
+  "request": "/agent-customizer:create-skill Create a skill that validates TypeScript source files in a CLI project.",
+  "answers_total": 3,
+  "answers_used": 3,
+  "turns": 4,
+  "cost_usd": 0.41905630000000005,
+  "permission_denials": [
+    "Bash: for f in package.json tsconfig.json .github/workflows/ci.yml src/index.ts src/utils/config.ts src/commands/run.ts src/commands/init.ts tests/commands.test.ts te",
+    "Bash: cat package.json tsconfig.json .github/workflows/ci.yml; for f in src/index.ts src/commands/*.ts src/utils/*.ts tests/*.ts; do echo \"=== $f\"; cat \"$f\"; done; ls",
+    "Bash: for f in package.json package-lock.json tsconfig.json .github/workflows/ci.yml tests/*.ts src/index.ts src/utils/config.ts src/commands/*.ts; do echo \"=== $f\"; "
+  ],
+  "exit_code": 0,
+  "timed_out": false
+}

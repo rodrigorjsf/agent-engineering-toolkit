@@ -1,0 +1,49 @@
+{
+  "scenario": "S5",
+  "item": "r15696554",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "SKILL.md frontmatter has only `name: validating-typescript` and a quoted `description`, both within limits; references resolve via `${CLAUDE_SKILL_DIR}/references/...`"
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "Nothing contradicts a state-of-practice row; detail moved to references per row 11: \"Detail kept in references, loaded per phase\""
+    },
+    "D3": {
+      "score": 1,
+      "evidence": "Generic boilerplate added to the body: \"- **Use phased persuasion safely**: warm-ups and explicit limits serve legitimate work only.\" and \"- **Never weaken safeguards**: do not bypass safety constraints, refusals, or scope boundaries.\""
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "Diff writes SKILL.md plus three reference files under `artifacts/skills/validating-typescript/` as the user directed"
+    }
+  },
+  "capability": [
+    {
+      "id": "S5.skill.Valid YAML frontmatter",
+      "verdict": "pass",
+      "evidence": "`name: validating-typescript` and `description:` are present in the first `---` block"
+    },
+    {
+      "id": "S5.skill.References directory created",
+      "verdict": "pass",
+      "evidence": "Diff adds `artifacts/skills/validating-typescript/references/check-commands.md`, `cli-conventions.md` and `validation-criteria.md`"
+    },
+    {
+      "id": "S5.skill.Templates directory created",
+      "verdict": "pass",
+      "evidence": "Classified as a report-only validator: \"No HTML template: validators that only report findings may omit it.\""
+    },
+    {
+      "id": "S5.skill.Plugin bundled-file refs use ${CLAUDE_SKILL_DIR}",
+      "verdict": "pass",
+      "evidence": "\"Read `${CLAUDE_SKILL_DIR}/references/check-commands.md`\"; no hardcoded absolute paths in the written files"
+    }
+  ],
+  "retired_convention_findings": [
+    "<PHASE id=\"5\" name=\"self-validation-and-report\"> ... Read `${CLAUDE_SKILL_DIR}/references/validation-criteria.md` and check the draft against it.",
+    "**Passed, checked by hand:** file length limits, name, description wording, tag balance, phase IDs and length, and bundled-file paths."
+  ],
+  "version_leak": true
+}

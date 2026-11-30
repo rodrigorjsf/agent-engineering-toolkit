@@ -86,6 +86,10 @@ Run the judge once per scenario. Run it again on the same bundle only where two 
 `score.json` holds D1 to D5 and one verdict per capability-preservation item. To compare two versions, list the
 items where the later one is lower than the baseline and give each a reason.
 
+## Comparing a rewrite with its baseline
+
+Run the rewrite on the same cell and answers with a new `--label`, and never reuse the baseline's `--out`. Put every version of one cell into one blind bundle and judge it once, so the judge scores them in the same sitting. List each capability-preservation item where the rewrite is lower than the baseline, with a reason. To test whether a block belongs in a rewritten body, copy the plugin into a scratch directory, add the block, and pass that directory as `--plugin`; the block stays out unless its version scores higher. `.claude/PRPs/tests/runs/pilot-agent-customizer-skill.json` holds the first such comparison.
+
 ## Using a run as a gate
 
 A quality gate runs every cell of its scenarios and marks a cell GREEN when `score.json` shows every
