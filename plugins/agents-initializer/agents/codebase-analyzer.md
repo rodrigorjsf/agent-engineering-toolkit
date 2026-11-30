@@ -13,8 +13,9 @@ Read manifests, task runners, CI workflows, tool configuration and existing docs
 
 Report:
 
-- the commands that build, test, lint, format-check, type-check and run the project, as the repository itself runs them, with the wrappers and flags it adds;
+- the commands that build, test, lint, format-check, type-check and run the project, when an agent could not guess them from the script names: those the repository wraps, flags or orders, or defines in CI, a task runner or a script;
 - a step that must run before another command, inside a package or across packages;
+- a command or CI step that does not do what it appears to: a filter that matches no package, a stub migration, a script the manifest does not define;
 - generated or vendored paths an agent must not edit;
 - environment or services a command requires.
 

@@ -36,4 +36,4 @@ Compose from the detected items and the answers, and from nothing else:
 
 When every question was skipped and nothing was detected, write nothing and say why.
 
-Show each file in full, marking each line `detected: <file>` or `from you` in the chat. Write the files after the user confirms.
+Show each file in full, marking each line `detected: <file>` or `from you` in the chat. Write the files only after the user confirms the draft shown. An instruction given before the draft was shown is not confirmation.
