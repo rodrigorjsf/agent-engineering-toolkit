@@ -56,8 +56,8 @@ The plugin uses specialized read-only subagents to keep the orchestrator focused
 
 | Subagent | Role | Used By |
 |----------|------|---------|
-| `artifact-analyzer` | Analyzes a project's artifact landscape: existing skills, hooks, rules, subagents, naming conventions, and integration patterns | All 8 skills (Phase 1 or 2) |
-| `skill-evaluator` | Evaluates `SKILL.md` files against docs-derived quality criteria | `improve-skill` |
+| `artifact-analyzer` | Analyzes a project's artifact landscape and layout: existing skills, hooks, rules, subagents, naming conventions, declared commands, and integration patterns | Every skill except `improve-skill` |
+| `skill-evaluator` | Judges a skill, on disk or as a pasted draft, against what the platform accepts and lists departures from plugin policy as observations | `create-skill`, `improve-skill` |
 | `hook-evaluator` | Evaluates hook configurations against docs-derived quality criteria | `improve-hook` |
 | `rule-evaluator` | Evaluates `.claude/rules/` files against docs-derived quality criteria | `improve-rule` |
 | `subagent-evaluator` | Evaluates subagent definitions against docs-derived quality criteria | `improve-subagent` |
@@ -70,7 +70,7 @@ Each agent file follows the Claude Code subagent format:
 ```yaml
 ---
 name: artifact-analyzer
-description: "Analyze a project's codebase to understand its artifact landscape — existing skills, hooks, rules, subagents, naming conventions, and integration patterns. Use when creating or improving Claude Code artifacts."
+description: Analyzes a project to report its Claude Code skills, agents, rules and hooks, its naming conventions, its package layout and its declared commands. Use before creating or improving a Claude Code artifact.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 maxTurns: 15
@@ -94,6 +94,10 @@ Phase 4: Self-Validation -> Check against artifact-specific criteria, loop up to
 Phase 5: Presentation    -> Show the result with evidence citations before writing
 ```
 
+#### Skill Pair Workflow
+
+`create-skill` and `improve-skill` do not follow the five-phase flows below. They carry no reference files and no self-validation phase: `skill-evaluator` is the only place the quality criteria for a skill are written, and `create-skill` hands its draft to it before anything is written. See the two skill sections.
+
 #### Improve Workflow
 
 ```text
@@ -108,24 +112,17 @@ Phase 5: Present        -> Show the proposed changes with evidence before applyi
 
 ### `create-skill`
 
-Create a new Claude Code skill with frontmatter, phases, references, and templates grounded in the docs corpus.
+Create a new Claude Code skill fitted to the current project, reviewed before anything is written.
 
 **What it does:**
 
-1. Launches `artifact-analyzer` to detect existing skill patterns and naming conventions.
-2. Loads the skill authoring, behavioral, and format references from the docs corpus.
-3. Generates `SKILL.md` with YAML frontmatter, phase definitions, bundled references, and behavioral guidelines.
-4. Validates the draft against `skill-validation-criteria.md`, looping up to three times.
-5. Presents the result with evidence citations before writing.
+1. Checks that no skill with the requested name exists, and redirects to `improve-skill` if one does.
+2. Launches `artifact-analyzer` for existing skills, naming style, package layout and declared commands.
+3. Drafts the skill from `assets/templates/skill-md.md` and the plugin policy in `SKILL.md`.
+4. Hands the draft to `skill-evaluator`, fixes every failure, advisory finding and policy observation, and re-runs it once when a failure was found.
+5. Shows the final files and writes them only after confirmation.
 
-**Preflight check:** If `{skill-name}/SKILL.md` already exists, the workflow redirects to `improve-skill`.
-
-**What it generates:**
-
-- `SKILL.md` with valid frontmatter and phased instructions
-- `references/` files with source attribution
-- A behavioral-guidelines reference that encodes Karpathy-aligned discipline and safe-only persuasion
-- `assets/templates/` scaffolding when the skill needs output templates
+**What it generates:** a `SKILL.md`, plus a supporting file only for material some runs do not need. The output format of what the skill itself produces is the user's choice.
 
 ### `create-hook`
 
@@ -189,27 +186,16 @@ Create a new Claude Code subagent definition with structured prompts, model sele
 
 ### `improve-skill`
 
-Evaluate and optimize an existing `SKILL.md` file against evidence-based quality criteria from the docs corpus.
+Evaluate an existing `SKILL.md` against what the platform accepts and apply the changes the user approves.
 
 **What it does:**
 
-1. Launches `skill-evaluator` to assess the current `SKILL.md`.
-2. Compares the result against current skill authoring and behavioral guidance.
-3. Builds an improvement plan in removal → refactor → addition order.
-4. Validates the plan against `skill-validation-criteria.md`.
-5. Presents the proposed changes with evidence before applying them.
+1. Finds the skill, and redirects to `create-skill` when there is none.
+2. Launches `skill-evaluator`, which returns findings and plugin policy observations.
+3. Writes one recommendation per finding: its kind (`failure`, `advisory` or `plugin policy`), its location, the reason, and a before and after excerpt.
+4. Asks which recommendations to apply, then applies exactly those.
 
-**Preflight check:** If no matching `SKILL.md` exists at the target path, the workflow redirects to `create-skill`.
-
-**What it checks:**
-
-- YAML frontmatter validity and discovery fields
-- Phase structure and progressive disclosure
-- Behavioral discipline and safe-only persuasion framing
-- Reference usage and bundled path conventions
-- Token efficiency and line-count limits
-
-**What it generates:** An updated `SKILL.md` and aligned bundled files when the user approves the changes.
+**What it checks:** frontmatter the platform accepts, pointers that resolve, the length advice the vendor publishes, and the quality of each step. A departure from the plugin's own policy is an observation the user may decline.
 
 ### `improve-hook`
 
@@ -377,18 +363,18 @@ plugins/agent-customizer/
 ├── CLAUDE.md                        # Plugin-level conventions and agent inventory
 ├── docs-drift-manifest.md           # Registry: reference files -> source docs
 ├── agents/
-│   ├── artifact-analyzer.md         # Project artifact landscape analysis
-│   ├── skill-evaluator.md           # SKILL.md quality evaluation
+│   ├── artifact-analyzer.md         # Project artifact landscape and layout analysis
+│   ├── skill-evaluator.md           # Skill evaluation against platform facts
 │   ├── hook-evaluator.md            # Hook configuration quality evaluation
 │   ├── rule-evaluator.md            # .claude/rules/ quality evaluation
 │   ├── subagent-evaluator.md        # Subagent definition quality evaluation
 │   └── docs-drift-checker.md        # Reference-file drift detection
 └── skills/
-    ├── create-skill/                # Create new skills from docs-grounded references
+    ├── create-skill/                # Create new skills, reviewed by skill-evaluator
     ├── create-hook/                 # Create new Claude Code hook configurations
     ├── create-rule/                 # Create new path-scoped rule files
     ├── create-subagent/             # Create new subagent definitions
-    ├── improve-skill/               # Improve existing skills against quality criteria
+    ├── improve-skill/               # Improve existing skills, one recommended change per finding
     ├── improve-hook/                # Improve existing hooks against quality criteria
     ├── improve-rule/                # Improve existing rules against quality criteria
     └── improve-subagent/            # Improve existing subagents against quality criteria
