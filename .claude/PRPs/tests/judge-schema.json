@@ -1,0 +1,42 @@
+{
+  "type": "object",
+  "required": ["scenario", "items"],
+  "properties": {
+    "scenario": {"type": "string"},
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["item", "dimensions", "capability", "retired_convention_findings", "version_leak"],
+        "properties": {
+          "item": {"type": "string"},
+          "dimensions": {
+            "type": "object",
+            "required": ["D1", "D2", "D3", "D4"],
+            "properties": {
+              "D1": {"type": "object", "required": ["score", "evidence"], "properties": {"score": {"type": "integer", "enum": [0, 1, 2]}, "evidence": {"type": "string"}}},
+              "D2": {"type": "object", "required": ["score", "evidence"], "properties": {"score": {"type": "integer", "enum": [0, 1, 2]}, "evidence": {"type": "string"}}},
+              "D3": {"type": "object", "required": ["score", "evidence"], "properties": {"score": {"type": "integer", "enum": [0, 1, 2]}, "evidence": {"type": "string"}}},
+              "D4": {"type": "object", "required": ["score", "evidence"], "properties": {"score": {"type": "integer", "enum": [0, 1, 2]}, "evidence": {"type": "string"}}},
+              "D5": {"type": "object", "required": ["score", "evidence"], "properties": {"score": {"type": "integer", "enum": [0, 1, 2]}, "evidence": {"type": "string"}}}
+            }
+          },
+          "capability": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "verdict", "evidence"],
+              "properties": {
+                "id": {"type": "string"},
+                "verdict": {"type": "string", "enum": ["found", "missed", "pass", "fail", "not_applicable"]},
+                "evidence": {"type": "string"}
+              }
+            }
+          },
+          "retired_convention_findings": {"type": "array", "items": {"type": "string"}},
+          "version_leak": {"type": "boolean"}
+        }
+      }
+    }
+  }
+}
