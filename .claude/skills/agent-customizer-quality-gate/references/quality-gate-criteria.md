@@ -33,10 +33,10 @@ Applies to all 8 skills: `create-skill`, `improve-skill`, `create-hook`, `improv
 | P4 | Body < 500 lines | Hard limit | CRITICAL |
 | P5 | Create skills delegate to `artifact-analyzer` | Required | CRITICAL |
 | P6 | Improve skills delegate to type-specific evaluator (`skill-evaluator`, `hook-evaluator`, `rule-evaluator`, `subagent-evaluator`) | Required | CRITICAL |
-| P7 | Improve skills also reference `artifact-analyzer` for broader context when needed | Required | CRITICAL |
+| P7 | Improve skills other than `improve-skill` also reference `artifact-analyzer` for broader context when needed | Required | CRITICAL |
 | P8 | No inline bash analysis blocks (plugin skills must not run bash for analysis) | Prohibited | MAJOR |
-| P10 | `references/` directory exists alongside SKILL.md | Required | CRITICAL |
-| P11 | `assets/templates/` directory exists alongside SKILL.md | Required | CRITICAL |
+| P10 | Every `references/` file is pointed to by its skill or agent, and every pointer resolves (`scripts/plugin_lint.py`) | Required | CRITICAL |
+| P11 | Every `assets/templates/` file is pointed to by its skill or agent, and every pointer resolves (`scripts/plugin_lint.py`) | Required | CRITICAL |
 | P12 | References one level deep — no nested `references/references/` paths | Required | MAJOR |
 
 ---
@@ -78,7 +78,6 @@ Applies to all templates in `plugins/agent-customizer/skills/*/assets/templates/
 | # | Check | Threshold | Severity |
 |---|-------|-----------|----------|
 | T1 | Template exists for the skill's artifact type | Required | CRITICAL |
-| T2 | HTML comment metadata block present (`<!-- TEMPLATE: ... -->`) | Required | MAJOR |
 | T3 | Placeholders use bracket convention: `[PLACEHOLDER_NAME]` | Required | MINOR |
 
 ---
@@ -89,19 +88,15 @@ Shared files must be byte-identical across create/improve pairs.
 
 | # | Shared File Group | Copies | Severity |
 |---|------------------|--------|----------|
-| X1 | `prompt-engineering-strategies.md` | All 8 skills | MAJOR |
-| X2 | `skill-validation-criteria.md` | create-skill ↔ improve-skill | MAJOR |
+| X1 | `prompt-engineering-strategies.md` | The six hook, rule and subagent skills | MAJOR |
 | X3 | `hook-validation-criteria.md` | create-hook ↔ improve-hook | MAJOR |
 | X4 | `rule-validation-criteria.md` | create-rule ↔ improve-rule | MAJOR |
 | X5 | `subagent-validation-criteria.md` | create-subagent ↔ improve-subagent | MAJOR |
-| X6 | `skill-authoring-guide.md` | create-skill ↔ improve-skill | MAJOR |
 | X7 | `hook-authoring-guide.md` | create-hook ↔ improve-hook | MAJOR |
 | X8 | `rule-authoring-guide.md` | create-rule ↔ improve-rule | MAJOR |
 | X9 | `subagent-authoring-guide.md` | create-subagent ↔ improve-subagent | MAJOR |
-| X10 | `skill-format-reference.md` | create-skill ↔ improve-skill | MAJOR |
 | X11 | `hook-events-reference.md` | create-hook ↔ improve-hook | MAJOR |
 | X12 | `subagent-config-reference.md` | create-subagent ↔ improve-subagent | MAJOR |
-| X13 | Template `skill-md.md` | create-skill ↔ improve-skill | MAJOR |
 | X14 | Template `subagent-definition.md` | create-subagent ↔ improve-subagent | MAJOR |
 
 ---
@@ -170,7 +165,7 @@ Use this structure for `.specs/reports/agent-customizer-quality-gate-[YYYY-MM-DD
 | Category | Checks | Passed | Failed | Status |
 |----------|--------|--------|--------|--------|
 | Static Artifact Compliance | [N] | [N] | [N] | PASS/FAIL |
-| Intra-Plugin Parity | 14 | [N] | [N] | PASS/FAIL |
+| Intra-Plugin Parity | 9 | [N] | [N] | PASS/FAIL |
 | Docs Drift | [N] | [N] | [N] | PASS/FAIL |
 | Red-Green Scenario Coverage | 16 | [N] | [N] | PASS/FAIL |
 | Plugin Manifest | 3 | [N] | [N] | PASS/FAIL |

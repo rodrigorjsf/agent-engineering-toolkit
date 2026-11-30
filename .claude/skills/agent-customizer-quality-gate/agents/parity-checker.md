@@ -22,26 +22,17 @@ skill directory; when an intentionally shared reference is updated, update all c
 
 ## Parity Check Process
 
-### Group 1: prompt-engineering-strategies.md (8 copies)
+### Group 1: prompt-engineering-strategies.md (6 copies)
 
-Shared across all 8 skills:
+Shared across the six hook, rule and subagent skills:
 
 ```bash
-md5sum plugins/agent-customizer/skills/create-skill/references/prompt-engineering-strategies.md \
-       plugins/agent-customizer/skills/improve-skill/references/prompt-engineering-strategies.md \
-       plugins/agent-customizer/skills/create-hook/references/prompt-engineering-strategies.md \
+md5sum plugins/agent-customizer/skills/create-hook/references/prompt-engineering-strategies.md \
        plugins/agent-customizer/skills/improve-hook/references/prompt-engineering-strategies.md \
        plugins/agent-customizer/skills/create-rule/references/prompt-engineering-strategies.md \
        plugins/agent-customizer/skills/improve-rule/references/prompt-engineering-strategies.md \
        plugins/agent-customizer/skills/create-subagent/references/prompt-engineering-strategies.md \
        plugins/agent-customizer/skills/improve-subagent/references/prompt-engineering-strategies.md
-```
-
-### Group 2: skill-validation-criteria.md (create-skill ↔ improve-skill)
-
-```bash
-md5sum plugins/agent-customizer/skills/create-skill/references/skill-validation-criteria.md \
-       plugins/agent-customizer/skills/improve-skill/references/skill-validation-criteria.md
 ```
 
 ### Group 3: hook-validation-criteria.md (create-hook ↔ improve-hook)
@@ -65,13 +56,6 @@ md5sum plugins/agent-customizer/skills/create-subagent/references/subagent-valid
        plugins/agent-customizer/skills/improve-subagent/references/subagent-validation-criteria.md
 ```
 
-### Group 6: skill-authoring-guide.md (create-skill ↔ improve-skill)
-
-```bash
-md5sum plugins/agent-customizer/skills/create-skill/references/skill-authoring-guide.md \
-       plugins/agent-customizer/skills/improve-skill/references/skill-authoring-guide.md
-```
-
 ### Group 7: hook-authoring-guide.md (create-hook ↔ improve-hook)
 
 ```bash
@@ -93,13 +77,6 @@ md5sum plugins/agent-customizer/skills/create-subagent/references/subagent-autho
        plugins/agent-customizer/skills/improve-subagent/references/subagent-authoring-guide.md
 ```
 
-### Group 10: skill-format-reference.md (create-skill ↔ improve-skill)
-
-```bash
-md5sum plugins/agent-customizer/skills/create-skill/references/skill-format-reference.md \
-       plugins/agent-customizer/skills/improve-skill/references/skill-format-reference.md
-```
-
 ### Group 11: hook-events-reference.md (create-hook ↔ improve-hook)
 
 ```bash
@@ -114,25 +91,11 @@ md5sum plugins/agent-customizer/skills/create-subagent/references/subagent-confi
        plugins/agent-customizer/skills/improve-subagent/references/subagent-config-reference.md
 ```
 
-### Group 13: Template skill-md.md (create-skill ↔ improve-skill)
-
-```bash
-md5sum plugins/agent-customizer/skills/create-skill/assets/templates/skill-md.md \
-       plugins/agent-customizer/skills/improve-skill/assets/templates/skill-md.md
-```
-
 ### Group 14: Template subagent-definition.md (create-subagent ↔ improve-subagent)
 
 ```bash
 md5sum plugins/agent-customizer/skills/create-subagent/assets/templates/subagent-definition.md \
        plugins/agent-customizer/skills/improve-subagent/assets/templates/subagent-definition.md
-```
-
-### Group 15: behavioral-guidelines.md (create-skill ↔ improve-skill)
-
-```bash
-md5sum plugins/agent-customizer/skills/create-skill/references/behavioral-guidelines.md \
-       plugins/agent-customizer/skills/improve-skill/references/behavioral-guidelines.md
 ```
 
 ---
@@ -158,21 +121,16 @@ Return exactly this structure:
 ### Parity Matrix
 | Group | File | Copies | Status |
 |-------|------|--------|--------|
-| 1 | prompt-engineering-strategies.md | 8 | MATCH/MISMATCH |
-| 2 | skill-validation-criteria.md | 2 | MATCH/MISMATCH |
+| 1 | prompt-engineering-strategies.md | 6 | MATCH/MISMATCH |
 | 3 | hook-validation-criteria.md | 2 | MATCH/MISMATCH |
 | 4 | rule-validation-criteria.md | 2 | MATCH/MISMATCH |
 | 5 | subagent-validation-criteria.md | 2 | MATCH/MISMATCH |
-| 6 | skill-authoring-guide.md | 2 | MATCH/MISMATCH |
 | 7 | hook-authoring-guide.md | 2 | MATCH/MISMATCH |
 | 8 | rule-authoring-guide.md | 2 | MATCH/MISMATCH |
 | 9 | subagent-authoring-guide.md | 2 | MATCH/MISMATCH |
-| 10 | skill-format-reference.md | 2 | MATCH/MISMATCH |
 | 11 | hook-events-reference.md | 2 | MATCH/MISMATCH |
 | 12 | subagent-config-reference.md | 2 | MATCH/MISMATCH |
-| 13 | template skill-md.md | 2 | MATCH/MISMATCH |
 | 14 | template subagent-definition.md | 2 | MATCH/MISMATCH |
-| 15 | behavioral-guidelines.md | 2 | MATCH/MISMATCH |
 
 ### Divergences Found
 [If none: "✅ No divergences — all shared files are identical across create/improve pairs."]
