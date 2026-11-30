@@ -17,6 +17,12 @@ PRE_APPROVED_TOOLS = (
     "Bash(ls:*)", "Bash(wc:*)", "Bash(cat:*)", "Bash(head:*)", "Bash(tail:*)",
     "Bash(grep:*)", "Bash(diff:*)", "Bash(python3 -m json.tool:*)",
 )
+CURSOR_DISALLOWED_TOOLS = ("askQuestion", "shell", "webSearch", "webFetch", "generateImage")
+CURSOR_SETTING_SOURCES = ("project", "plugins")
+CURSOR_DRIVER = Path(__file__).with_name("cursor_agent_driver.mjs")
+CURSOR_SDK = Path.home() / ".cursor-workflows/kit/node_modules/@cursor/sdk/dist/esm/index.js"
+MANIFESTS = {"claude": Path(".claude-plugin/plugin.json"), "cursor": Path(".cursor-plugin/plugin.json")}
+DEFAULT_MODELS = {"claude": "sonnet", "cursor": "composer-2.5"}
 TESTS_DIR = Path(".claude/PRPs/tests")
 DEFAULT_RUBRIC = TESTS_DIR / "rubric.md"
 DEFAULT_JUDGE_SPEC = TESTS_DIR / "judge.md"
@@ -44,6 +50,7 @@ class Outcome:
     denials: list
     exit_code: int
     timed_out: bool
+    usage: dict
 
 
 def _fail(message):
@@ -158,6 +165,7 @@ def _drive(command, project, request, answers, timeout, transcript_path):
     turns = []
     denials = {}
     cost = 0.0
+    usage = {}
     sent = 0
     _send(process, request)
     with open(transcript_path, "w") as transcript:
@@ -171,6 +179,7 @@ def _drive(command, project, request, answers, timeout, transcript_path):
                 continue
             turns.append(event.get("result") or "")
             cost = event.get("total_cost_usd", cost)
+            usage = event.get("usage") or usage
             for denial in event.get("permission_denials") or []:
                 denials.setdefault(denial.get("tool_use_id"), _denial_summary(denial))
             if sent < len(answers) and _send(process, answers[sent]):
@@ -180,7 +189,7 @@ def _drive(command, project, request, answers, timeout, transcript_path):
     _close_stdin(process)
     exit_code = process.wait()
     timer.cancel()
-    return Outcome(turns, sent, cost, list(denials.values()), exit_code, timed_out.is_set())
+    return Outcome(turns, sent, cost, list(denials.values()), exit_code, timed_out.is_set(), usage)
 
 
 def _conversation(request, answers, sent, turns):
@@ -192,21 +201,21 @@ def _conversation(request, answers, sent, turns):
     return "\n".join(parts)
 
 
-def _plugin_version(plugin):
-    manifest = plugin / ".claude-plugin" / "plugin.json"
+def _plugin_version(plugin, harness):
+    manifest = plugin / MANIFESTS[harness]
     try:
         return json.loads(manifest.read_text()).get("version")
     except (OSError, json.JSONDecodeError):
         return None
 
 
-def _claude_command(args, plugin):
+def _claude_command(args, plugin, model):
     return [
         args.claude, "-p",
         "--input-format", "stream-json",
         "--output-format", "stream-json",
         "--verbose",
-        "--model", args.model,
+        "--model", model,
         "--plugin-dir", str(plugin),
         "--add-dir", str(plugin),
         "--setting-sources", "project",
@@ -217,15 +226,34 @@ def _claude_command(args, plugin):
     ]
 
 
-def _write_record(out, args, plugin, answers, outcome, project, original):
-    scrub = _scrubber([(project, "<project>"), (plugin, "<plugin>")])
+def _cursor_command(args, model):
+    disallowed = [tool for tool in CURSOR_DISALLOWED_TOOLS if tool not in args.allow_tool]
+    command = [args.node, str(CURSOR_DRIVER), "--sdk", str(args.cursor_sdk), "--model", model]
+    for source in CURSOR_SETTING_SOURCES:
+        command += ["--setting-source", source]
+    for tool in disallowed:
+        command += ["--disallow-tool", tool]
+    return command
+
+
+def _install_cursor_plugin(plugin, cursor_home):
+    local = Path(cursor_home) / "plugins" / "local"
+    local.mkdir(parents=True, exist_ok=True)
+    installed = Path(tempfile.mkdtemp(prefix="scenario-run-", suffix=f"-{plugin.name}", dir=local))
+    shutil.copytree(plugin, installed, dirs_exist_ok=True)
+    return installed
+
+
+def _write_record(out, args, harness, model, plugin, scrubbed, answers, outcome, project, original):
+    scrub = _scrubber([(project, "<project>"), *[(path, "<plugin>") for path in scrubbed]])
     (out / "conversation.txt").write_text(scrub(_conversation(args.request, answers, outcome.sent, outcome.turns)))
     (out / "changes.diff").write_text(scrub(_diff(_snapshot(original), _snapshot(project))))
     meta = {
         "label": args.label,
-        "model": args.model,
+        "harness": harness,
+        "model": model,
         "plugin": args.plugin,
-        "plugin_version": _plugin_version(plugin),
+        "plugin_version": _plugin_version(plugin, harness),
         "request": args.request,
         "answers_total": len(answers),
         "answers_used": outcome.sent,
@@ -235,6 +263,8 @@ def _write_record(out, args, plugin, answers, outcome, project, original):
         "exit_code": outcome.exit_code,
         "timed_out": outcome.timed_out,
     }
+    if harness == "cursor":
+        meta["tokens"] = outcome.usage
     (out / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
 
 
@@ -243,15 +273,17 @@ def _exit_status(outcome, timeout):
         print(f"scenario_run: timed out after {timeout} seconds", file=sys.stderr)
         return 3
     if outcome.exit_code != 0:
-        print(f"scenario_run: claude exited with code {outcome.exit_code}", file=sys.stderr)
+        print(f"scenario_run: the agent process exited with code {outcome.exit_code}", file=sys.stderr)
         return 3
     return 0
 
 
 def run(args):
+    harness = args.harness
     plugin = Path(args.plugin).resolve()
-    if not (plugin / ".claude-plugin" / "plugin.json").is_file():
-        raise UsageError(f"plugin directory has no .claude-plugin/plugin.json: {args.plugin}")
+    if not (plugin / MANIFESTS[harness]).is_file():
+        raise UsageError(f"plugin directory has no {MANIFESTS[harness].as_posix()}: {args.plugin}")
+    model = args.model or DEFAULT_MODELS[harness]
     placements = [_parse_place(spec) for spec in args.place]
     answers = json.loads(Path(args.answers).read_text()) if args.answers else []
     if not isinstance(answers, list) or not all(isinstance(item, str) for item in answers):
@@ -269,10 +301,15 @@ def run(args):
         for source, destination in placements:
             _copy_into(project, source, destination)
             _copy_into(original, source, destination)
-        outcome = _drive(
-            _claude_command(args, plugin), project, args.request, answers, args.timeout, out / "transcript.jsonl"
-        )
-        _write_record(out, args, plugin, answers, outcome, project, original)
+        installed = _install_cursor_plugin(plugin, args.cursor_home) if harness == "cursor" else None
+        try:
+            command = _cursor_command(args, model) if harness == "cursor" else _claude_command(args, plugin, model)
+            outcome = _drive(command, project, args.request, answers, args.timeout, out / "transcript.jsonl")
+            scrubbed = [plugin] + ([installed] if installed else [])
+            _write_record(out, args, harness, model, plugin, scrubbed, answers, outcome, project, original)
+        finally:
+            if installed:
+                shutil.rmtree(installed, ignore_errors=True)
     finally:
         shutil.rmtree(work, ignore_errors=True)
     return _exit_status(outcome, args.timeout)
@@ -386,16 +423,20 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
 
     runner = commands.add_parser("run", help="run a skill with scripted user answers and store the outcome")
+    runner.add_argument("--harness", choices=sorted(MANIFESTS), default="claude", help="agent harness that loads the plugin")
     runner.add_argument("--plugin", required=True, help="plugin directory in the working tree")
     runner.add_argument("--place", action="append", default=[], metavar="SRC=DEST", help="copy a fixture file or directory into the project")
     runner.add_argument("--request", required=True, help="first user message")
     runner.add_argument("--answers", help="JSON list of user messages sent one per finished turn")
     runner.add_argument("--out", required=True, help="new directory for the run record")
     runner.add_argument("--label", default="", help="version label kept in meta.json only")
-    runner.add_argument("--model", default="sonnet")
+    runner.add_argument("--model", help="model of the run: sonnet for claude, composer-2.5 for cursor")
     runner.add_argument("--timeout", type=float, default=1800)
-    runner.add_argument("--allow-tool", action="append", default=[], metavar="RULE", help="pre-approve one more tool rule for this run")
+    runner.add_argument("--allow-tool", action="append", default=[], metavar="RULE", help="claude: pre-approve one more tool rule; cursor: lift the restriction on one tool name")
     runner.add_argument("--claude", default="claude", help="claude executable")
+    runner.add_argument("--node", default="node", help="node executable that runs the cursor driver")
+    runner.add_argument("--cursor-home", default=str(Path.home() / ".cursor"), help="folder whose plugins/local receives the plugin copy for the run")
+    runner.add_argument("--cursor-sdk", default=str(CURSOR_SDK), help="entry module of @cursor/sdk")
     runner.set_defaults(handler=run)
 
     blinder = commands.add_parser("blind", help="copy run records into a bundle for the judge under opaque item names")
