@@ -18,7 +18,7 @@ Flag any SKILL.md missing frontmatter or violating these constraints.
 - Must define a clear ordered workflow (phases or numbered steps)
 - Body is plain Markdown with headings (ADR-0019); do not flag a body for lacking, or for using, semantic tags
 - Reference files must be loaded conditionally using the platform-appropriate skill-root path convention
-- Sibling directories `references/` and `assets/templates/` must exist alongside SKILL.md; validator-type or report-only skills that generate no templated artifacts MAY omit `assets/templates/`
+- A `references/` or `assets/templates/` directory exists only when the skill or one of its agents points to what it holds; do not flag a skill for lacking either
 
 ## Plugin vs Standalone Pattern (Critical)
 
