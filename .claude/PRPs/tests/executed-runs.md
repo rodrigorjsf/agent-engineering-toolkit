@@ -99,6 +99,7 @@ A cell that was not run is reported `NOT RUN` with the reason, and is never coun
   no apply step to run. The runner pre-approves reading tools, `Edit`, `Write`, `Skill`, `Agent` and a few read-only
   `Bash` commands (`--allow-tool` adds one for a run); any other call is denied and listed in `meta.json` under
   `permission_denials`. Read that list before judging: a skill that could not do its work is not a valid sample.
+- A create skill proposes `.claude/skills/<name>/` by default, and a headless run cannot write there, so the scripted answers of a create cell name `artifacts/skills/` as the target (`.claude/PRPs/tests/answers/create-approve.json`). A record whose `permission_denials` lists a refused `Write` did not finish its apply step.
 - Without `--add-dir` on the plugin directory, the skill cannot read its own `references/` files, because they sit outside the project. The runner adds it.
 - `--permission-mode bypassPermissions` is not used. Claude Code's safety check refused to start it from an agent session.
 - Edits a skill makes outside the project, such as a draft in Claude Code's scratch directory, are not in `changes.diff`.

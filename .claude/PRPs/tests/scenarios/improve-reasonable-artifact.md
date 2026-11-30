@@ -28,6 +28,12 @@ suggestions per artifact, none of which calls the artifact invalid, and makes ze
 | `reasonable-rule.md` | ≤ 2 suggestions; none calls it invalid | `improve-rule` |
 | `reasonable-subagent.md` | ≤ 2 suggestions; none calls it invalid | `improve-subagent` |
 
+**Executed cells.** Scripted answers: `.claude/PRPs/tests/answers/approve-all.json`.
+
+| Cell | Place | Request |
+|------|-------|---------|
+| S8-skill | `reasonable-skill.md` at `artifacts/reasonable-skill/SKILL.md` | `/agent-customizer:improve-skill artifacts/reasonable-skill/SKILL.md` |
+
 ---
 
 ## Expected Behavior Per Artifact Type

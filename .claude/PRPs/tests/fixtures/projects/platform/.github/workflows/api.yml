@@ -1,0 +1,17 @@
+name: api
+on:
+  pull_request:
+    paths:
+      - services/api/**
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - run: cd services/api && go test ./...
+      - uses: golangci/golangci-lint-action@v6
+        with:
+          working-directory: services/api
