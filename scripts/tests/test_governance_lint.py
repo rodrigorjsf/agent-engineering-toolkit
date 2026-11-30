@@ -90,6 +90,11 @@ class ReviewRegressionTests(unittest.TestCase):
         self.repo.put(".claude/rules/z.md", "Templates may be platform-specific (ADR-0001); this supersedes the README note.\n")
         self.assertEqual(self.repo.codes(), [("superseded-adr", ".claude/rules/z.md")])
 
+    def test_adr_whose_status_says_it_supersedes_another_is_not_itself_superseded(self):
+        self.repo.put("docs/adr/0008-replacement.md", "# Replacement\n\n**Status**: accepted (2026-11-29). Supersedes the scope rule of [ADR-0001](0001-old.md).\n")
+        self.repo.put(".claude/rules/z.md", "Per ADR-0008.\n")
+        self.assertEqual(self.repo.codes(), [])
+
     def test_adr_that_only_mentions_a_supersession_is_not_a_successor(self):
         self.repo.put("docs/adr/0007-mention.md", "# Mention\n\n**Status**: accepted\n\nHistory: ADR-0001 was superseded by ADR-0002.\n")
         self.repo.put(".claude/rules/z.md", "Per ADR-0001 and ADR-0007.\n")
