@@ -212,6 +212,7 @@ So the harness exposes three of the four built-in create commands, as skills, on
 `create-subagent` is never exposed, and the SDK has no slash command that would run `/create-rule`. Not tested: which of a built-in
 and a plugin skill with the same name wins when both load. A comparison therefore runs in two separate cells, the built-in one
 with `--setting-source project --setting-source team` and no `--plugin`, and `create-subagent` needs the IDE or the official CLI.
+The kit's `runtime-api.md` says `team` adds no skill, which this table contradicts: see rodrigorjsf/cursor-workflows-starter#161.
 The official Cursor CLI is not installed here and nothing in this test needed it.
 
 ### Recorded run
