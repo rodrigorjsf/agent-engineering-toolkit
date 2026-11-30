@@ -1,0 +1,173 @@
+=== user ===
+/agents-initializer:improve-agents
+
+=== assistant ===
+## AGENTS.md improvement plan
+
+I haven't changed anything in your project. Your `AGENTS.md` scores **7/10** and breaks no hard limits, so I propose targeted fixes rather than a restructure. Accuracy is the weakest area (5/10). All checks were static; no project commands were run.
+
+### Summary
+
+| Category | Suggestions |
+|---|---|
+| Removals and corrections | 1–3 |
+| Refactoring | 4 |
+| Automation migrations | None |
+| Redundancy eliminations | 5–7 |
+| Additions | 8 |
+
+**Validation:** one pass over the draft. It is 47 lines, down from 67, with no contradictions found and referenced paths present. It misses two advisory targets: a root file of 15–40 lines and domain content in separate files. Moving content out isn't worth the churn at this size. No files would be added.
+
+**No automation migrations:** the hook and rule candidates are short instructions, so they stay in the root file. There are also no blocks long enough to become a skill.
+
+### Removals and corrections
+
+**1. Unsafe error-handling claim (line 48)**
+- **WHAT:** "All unhandled promise rejections are caught by the global error handler…"
+- **WHY:** Express 4 doesn't forward rejected promises to error middleware. An agent trusting this line could leave async errors unhandled.
+- **TOKEN IMPACT:** about 20 added
+- **A (recommended):** "Express 4 does not forward rejected promises to error middleware: async handlers must catch errors and pass them to `next(err)` for the global handler (`src/middleware/errorHandler.ts`)."
+- **B:** Delete the sentence.
+- **C:** Keep as-is; the misleading claim stays.
+
+**2. Vague instruction (line 46)**
+- **WHAT:** "Handle errors appropriately throughout the codebase."
+- **WHY:** It gives nothing to act on (Instruction Test, `what-not-to-include.md`).
+- **TOKEN IMPACT:** about 15 saved
+- **A (recommended):** Delete.
+- **C:** Keep; costs about 15 tokens per session.
+
+**3. Non-actionable clause (line 58)**
+- **WHAT:** "— monitor this in production"
+- **WHY:** It names no tool or step a coding agent can carry out.
+- **TOKEN IMPACT:** about 8 saved
+- **A (recommended):** Cut the clause and keep the rest.
+- **C:** Keep; costs about 8 tokens.
+
+### Refactoring
+
+**4. Move token lifetimes (line 11 → Authentication)**
+- **WHAT:** "access tokens 15min, refresh tokens 30 days"
+- **WHY:** This can't be inferred from the current code, so it must survive suggestion 5.
+- **TOKEN IMPACT:** neutral
+- **A (recommended):** Append it to the RS256 sentence.
+- **C:** Leave it in Tech Stack, which means keeping that line under suggestion 5.
+
+### Redundancy eliminations
+
+**5. Tech Stack section (lines 5–12)**
+- **WHAT:** Runtime, framework, database, queue, auth and testing list
+- **WHY:** Most of it appears in `package.json`, the Prisma schema or later sections. The exception is **"Node.js 20 LTS"**, which isn't pinned anywhere. Node 20 also reached end of life in April 2026.
+- **TOKEN IMPACT:** about 70 saved
+- **A (recommended):** Delete the section, with suggestion 4. Pin your Node version in `engines` or `.nvmrc`.
+- **B:** Delete all but the runtime line.
+- **C:** Keep; costs about 80 tokens.
+
+**6. Default commands and bare path listings (lines 16–17, 29–30)**
+- **WHAT:** `npm test`, `test:watch`, and the `src/jobs/` and `src/middleware/` entries
+- **WHY:** The commands are standard or visible in `package.json`, and the two entries carry no rule. Your other custom commands and the layer constraints stay.
+- **TOKEN IMPACT:** about 35 saved
+- **A (recommended):** Delete these four lines.
+- **C:** Keep; costs about 35 tokens.
+
+**7. Environment variable list (lines 64–67)**
+- **WHAT:** The five variables and their descriptions
+- **WHY:** The names duplicate `.env.example`. "Includes pool config" is the main detail it doesn't show.
+- **TOKEN IMPACT:** about 50 saved
+- **A (recommended):** "Copy `.env.example` to `.env.local` and fill in every value; `DATABASE_URL` includes pool config."
+- **C:** Keep; costs about 50 tokens more than A.
+
+### Additions
+
+**8. Two command pitfalls (lines 18 and 62)**
+- **WHAT:** Clarify what `db:migrate` does and how it gets `DATABASE_URL`.
+- **WHY:** It runs `prisma migrate deploy`, which only applies existing migrations. The Prisma CLI also doesn't read `.env.local`, and I found nothing that loads it.
+- **TOKEN IMPACT:** about 35 added
+- **A (recommended):** Add "Apply existing migrations only (`prisma migrate deploy`); does not create them" and "The Prisma CLI does not read `.env.local`, so export `DATABASE_URL` before `db:migrate`."
+- **B:** Change the setup instruction to use `.env`, if your team is happy with that.
+- **C:** Keep as-is; setup may fail.
+
+With every A applied: **67 → 47 lines, about 740 → 630 tokens**, still one file. The draft is at `/tmp/claude-1000/-tmp-scenario-run-w0p1dxl3-project/c98c19f1-c1a4-4b95-994d-0488f370e1b4/scratchpad/AGENTS.proposed.md`.
+
+### Problems outside AGENTS.md
+- The `prisma` CLI isn't declared in `package.json`, so `db:migrate` and `generate` may fail on a clean install.
+- `prisma/schema.prisma` has no `generator client` block, so `generate` has no client to build.
+
+### Please confirm
+Most source files are one-line stubs, so I kept descriptions of things I couldn't find. Are these planned, missing from this copy, or out of date?
+- **Subscriptions:** there is no subscription model, and only `User` has `deletedAt`.
+- **Errors:** `AppError` has no status code, and no global handler exists yet.
+- **Jobs:** retries aren't configured. BullMQ has no built-in dead letter queue, so is yours custom?
+- **Auth and billing:** there is no JWT or Stripe dependency.
+- **Migrations:** how do you create them? Prisma adds its own timestamp, so passing your `YYYYMMDD_` name would duplicate the date.
+
+**Reply "all A"**, or give choices by number (for example, "all A, 5B"), and I'll apply them.
+
+=== user ===
+Approve every recommended change and apply them all.
+
+=== assistant ===
+I applied the recommended option for all 8 suggestions to `AGENTS.md`. The file matches the draft you reviewed, and the paths I checked still exist.
+
+| Metric | Before | After |
+|---|---|---|
+| Lines | 67 | 47 |
+| Estimated tokens (characters ÷ 4) | about 740 | about 630 |
+| Files | 1 | 1 |
+| Suggestions applied | | 8 of 8 (none deferred) |
+
+### What changed
+- **Corrected:** the error-handling text now says that async handlers in Express 4 must pass errors to `next(err)`.
+- **Clarified:** `db:migrate` only applies existing migrations, and `DATABASE_URL` must be exported because the Prisma CLI doesn't read `.env.local`.
+- **Moved:** the token lifetimes are now under Authentication.
+- **Removed:** the Tech Stack section, the vague error-handling line, "monitor this in production", two default test commands, two bare path entries and the environment variable list.
+
+### One follow-up from suggestion 5
+**I didn't pin the Node version.** It means editing outside `AGENTS.md` and choosing a version. "Node.js 20 LTS" was removed with Tech Stack, and I saw no other project file that records it. Since Node 20 reached end of life in April 2026, tell me which version you run or want to move to, and I can add it to `engines` in `package.json`.
+
+### Still open
+These weren't among the 8 suggestions, so they're unchanged:
+- **Prisma setup:** the `prisma` CLI isn't declared in `package.json`, and the schema has no `generator client` block. The documented `generate` command won't build a client as things stand, and `db:migrate` may fail on a clean install. I can fix both if you like.
+- **Claims the code doesn't yet support:** `AGENTS.md` still describes subscription soft deletes, `AppError` status codes, a global error handler that returns 500, job retries and a dead letter queue. I also found no JWT library for the authentication rules. If any of these are out of date rather than planned, tell me and I'll correct the text.
+- **Migrations:** the file still doesn't say how to create one. If you share your command, I can add it and check that it fits your `YYYYMMDD_` naming.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+I added both Prisma fixes, but **I haven't tested them**. Installing dependencies in a temporary copy needed an approval I didn't have, so I stopped there.
+
+| File | Change |
+|---|---|
+| `package.json` | Added `"prisma": "5.20.0"` to `devDependencies`, matching your `@prisma/client` version |
+| `prisma/schema.prisma` | Added a `generator client` block with `provider = "prisma-client-js"` |
+
+To check them, run this from the project root:
+
+```bash
+npm install
+npm run generate
+```
+
+`npm install` will also create a lockfile, since the project doesn't have one. `db:migrate` will have nothing to apply yet because there is no `prisma/migrations/` directory.
+
+`AGENTS.md` didn't need any further edits. To finish the rest, I need these from you:
+- **Node version:** which one should go in `engines`?
+- **Migrations:** what command do you use to create one?
+- **Unsupported claims:** are any of these out of date rather than planned: subscription soft deletes, `AppError` status codes, the global error handler, job retries and the dead letter queue, or JWT authentication?
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+There's nothing approved left to apply, so I made no further changes. All 8 `AGENTS.md` suggestions and both Prisma fixes are already in your files. The remaining items each need a fact or decision from you, which a "yes" doesn't give me.
+
+| Item | What I need | Suggestion |
+|---|---|---|
+| Node version | The version for `engines` | Node 24, a supported LTS line, if your deployment can run it |
+| Migration command | How your team creates migrations | `npx prisma migrate dev --name <short_description>`, with `AGENTS.md` updated because Prisma adds its own timestamp |
+| Features described but not in the code | Whether they're planned or out of date | Keep them and mark them as not yet implemented |
+
+**To accept all three suggestions, reply "use all three suggestions".** Otherwise, send your own answer for any row.
+
+The Prisma fixes are still untested. If you meant that I should run the install check, approve the `npm install` permission prompt if one appears, or run `npm install` and `npm run generate` yourself and send me any errors.

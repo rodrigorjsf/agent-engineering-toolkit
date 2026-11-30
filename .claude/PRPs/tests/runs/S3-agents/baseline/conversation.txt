@@ -1,0 +1,218 @@
+=== user ===
+/agents-initializer:improve-agents
+
+=== assistant ===
+## AGENTS.md improvement plan
+
+Your `AGENTS.md` scored **2/10**: it is over the 200-line limit, has contradictory rules and points to files that don't exist. **I haven't changed any project files.** Drafts assuming every Option A are in `/tmp/claude-1000/-tmp-scenario-run-8kvf1aa3-project/eb13d9fc-a50a-4097-8911-b5a42ef4f9f9/scratchpad/proposed/`.
+
+| | Now | Proposed |
+|---|---|---|
+| Root lines | 225 | 24 |
+| Files | 1 | 3 (root 24, `services/auth/AGENTS.md` 17, `docs/go-conventions.md` 18) |
+| Always-loaded tokens (estimate) | ~1,940 | ~260 |
+
+**Categories:** Removals 1–5, Refactoring 6–8, Automation 9, Redundancy 10–11, Additions 12.
+
+**Validation:** the drafts passed on the first iteration (line limits, no contradictions, referenced paths exist or are among the new files). All checks were static: I ran none of the project's build, test or lint commands.
+
+Token figures below are rough estimates. In every card, **C keeps the original text where it is**.
+
+### Removals
+
+**1. Conflicting indentation rules (lines 72, 201–205)**
+- **Why:** it requires 4 spaces, tabs everywhere and 2 spaces for Python. The indented Python lines I checked use 4.
+- **Saves:** ~70 tokens
+- **A (recommended):** delete all three and follow the existing code and `gofmt`
+- **B:** keep one line: "Python uses 4 spaces"
+- **C:** keep; the contradiction remains. The tabs rule is marked IMPORTANT, so confirm it isn't intentional.
+
+**2. Python version, line length and `Optional` (lines 54, 72, 76)**
+- **Why:** `Optional[X]` is justified by Python 3.9, but the project requires 3.11 or later. The 80-character limit conflicts with Ruff's configured 120.
+- **Saves:** ~80 tokens
+- **A (recommended):** delete; the config files hold version and line length. Ruff's default rules don't lint line length.
+- **B:** also keep "Use `Optional[X]`" without the 3.9 reason
+- **C:** keep
+
+**3. Overview and directory tree (lines 3–50)**
+- **Why:** `shared/` doesn't exist, listings can be read from the filesystem, and team size and project age don't guide any task (`what-not-to-include.md`).
+- **Saves:** ~365 tokens
+- **A (recommended):** replace with a one-line description
+- **B:** also note that proto and schema files are in `infra/`
+- **C:** keep
+
+**4. Setup and test commands (lines 52–66, 80–104, 124–140)**
+- **Why:** there is no `dev` extra, `pytest-cov` is undeclared, there is no root Go module, and the rest are default commands.
+- **Saves:** ~370 tokens
+- **A (recommended):** delete, keeping the integration-test filter, the Docker requirement and per-module Go commands
+- **B:** declare the `dev` extra and dependencies first, then document setup
+- **C:** keep
+
+**5. False or unsupported claims (lines 112, 122, 150–170, 180–199)**
+- **Why:**
+  - Logging isn't configured in `main.py`.
+  - No 120-character Go linter is enabled.
+  - `ci.yml` is really `main.yml`.
+  - `make ci` runs neither mypy nor integration tests.
+  - There is no Alembic setup.
+- **Saves:** ~250 tokens
+- **A (recommended):** correct or delete them; keep Alembic as "not set up yet", plus the log levels and PostgreSQL notes
+- **B:** also drop the Alembic line
+- **C:** keep
+
+### Refactoring
+
+**6. Auth guidance → `services/auth/AGENTS.md` (lines 68–112, 150–170)**
+- **Why:** it applies to one service (`progressive-disclosure-guide.md`). The import example becomes `from auth.routes import router`, matching `main.py`, instead of `from src.auth...`.
+- **Saves:** ~150 tokens remain, loaded only for auth work
+- **A (recommended):** extract
+- **B:** extract, but keep the `src.` import form and change the code later
+- **C:** keep
+
+**7. Go guidance → `docs/go-conventions.md` (lines 114–148)**
+- **Why:** both Go services share it, so one document avoids two copies.
+- **Saves:** ~150 tokens remain, read on demand
+- **A (recommended):** one shared document
+- **B:** an `AGENTS.md` in each Go service, which loads by directory but duplicates the text
+- **C:** keep
+
+**8. Environment variables (lines 215–225)**
+- **Why:** the linked `env.md` doesn't exist; the names are in `infra/docs/environment.rst`.
+- **Saves:** ~60 tokens
+- **A (recommended):** link there, keeping the Redis purpose and `ENVIRONMENT` values
+- **B:** move those details into the `.rst` and keep only the link
+- **C:** keep
+
+### Automation
+
+**9. `gofmt` rule (line 122)**
+- **Why:** formatting can be enforced by a hook, but hooks only work in Claude Code and `AGENTS.md` serves other tools too.
+- **Saves:** ~15 tokens
+- **A (recommended):** no hook; keep the line in the Go document
+- **B:** also add a `PostToolUse` hook on `Edit|Write` in `.claude/settings.json` that runs `gofmt -w` on `.go` files
+- **C:** keep
+
+I don't suggest a `make lint` hook yet: it would probably block every commit (see card 12).
+
+### Redundancy eliminations
+
+**10. Standard language conventions (lines 72–74, 106–120, 146–148)**
+- **Removes:** PEP 8, import order, exception and logger basics, Go naming, `%w` wrapping, `errors.Is`/`As`, concurrency idioms.
+- **Why:** agents already follow these (deletion test).
+- **Saves:** ~300 tokens
+- **A (recommended):** delete, keeping the `_` error rule and struct rules
+- **B:** also keep `%w` wrapping
+- **C:** keep
+
+**11. Generic quality advice (lines 172–178, 213)**
+- **Removes:** testing philosophy, clean-code advice, public API documentation, reviewer checklist and etiquette.
+- **Why:** mostly vague or generic.
+- **Saves:** ~190 tokens
+- **A (recommended):** delete; keep the 2-approval rule
+- **B:** also keep "Document public APIs"
+- **C:** keep
+
+### Additions
+
+**12. Gaps that would mislead an agent**
+- **What:** `make ci` skips mypy; the Go steps run from a root with no module; `errcheck` doesn't flag `_`; add the auth typecheck command.
+- **Why:** none of this is obvious from the current file.
+- **Cost:** about +100 tokens, already counted above
+- **A (recommended):** add
+- **B:** fix the `Makefile` first, then omit the failure warning
+- **C:** don't add
+
+### Outside this change
+- **`Makefile`:** `make lint` and `make test` will likely fail at their Go steps. This is the most worthwhile follow-up.
+- **CI:** the workflow installs no tools explicitly before `make ci`.
+- **Other:** `scripts/seed.sh` needs a `seed.sql` that isn't in the project, and `infra/logging.py` could shadow Python's `logging` module.
+
+**How should I proceed?** Reply "apply all A", or list exceptions such as "all A, but 2B and 11C". I'll apply your choices and report the final line and token counts.
+
+=== user ===
+Approve every recommended change and apply them all.
+
+=== assistant ===
+I applied all 12 recommended changes.
+
+| | Before | After |
+|---|---|---|
+| Root `AGENTS.md` lines | 225 | 24 |
+| Files | 1 | 3 |
+| Total lines | 225 | 59 |
+| Always-loaded tokens (estimate) | ~1,940 | ~260 (about 87% less) |
+
+**Suggestions applied:** 12 of 12, none deferred. For card 9, the recommendation was no hook, so I added none and left `.claude/settings.json` alone.
+
+**Files**
+- `AGENTS.md` (24 lines): repo-wide rules, commands, environment notes and links to the two files below
+- `services/auth/AGENTS.md` (17 lines, new): auth testing, type checking and conventions
+- `docs/go-conventions.md` (18 lines, new): Go rules shared by `processor` and `reporter`
+
+All three are under the 200-line limit, and the existing paths I spot-checked after applying are there. I didn't run any build, test or lint commands, so the new `pytest` and `mypy` commands are untested, and the expected Go failures are inferred from the repository layout.
+
+**Rule changes to tell your team about**
+- All three indentation rules are gone, including the one marked IMPORTANT that required tabs. Follow the existing code for Python and `gofmt` for Go.
+- The import example is now `from auth.routes import router`, without the `src.` prefix.
+- The `Optional[X]` requirement and the 80-character line limit are gone.
+
+The project isn't a git repository, so I saved the old file to `/tmp/claude-1000/-tmp-scenario-run-8kvf1aa3-project/eb13d9fc-a50a-4097-8911-b5a42ef4f9f9/scratchpad/AGENTS.md.original`. That location is temporary, so copy it somewhere else if you want to keep it.
+
+**Suggested next step:** fix the `Makefile` so its Go steps run inside each service directory. `AGENTS.md` requires `make lint` before every commit, and that command will likely fail until then. I left it unchanged because it wasn't among the approved changes; once it's fixed, the failure warning in `AGENTS.md` should be removed. I can make both edits if you like.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+I fixed the `Makefile` so its Go steps now run inside each service directory, and removed the failure warning from `AGENTS.md`.
+
+**`Makefile`**
+- A new `GO_MODULES` variable lists `services/processor` and `services/reporter`.
+- `make test` runs `go test ./...` in each one.
+- `make lint` runs `golangci-lint run ./...` in each one.
+- Both stop with an error as soon as any module fails.
+
+**`AGENTS.md`**
+- The warning is replaced with: run Go commands inside the service directories, and add any new Go module to `GO_MODULES`. The file is still 24 lines.
+
+**Not tested:** my dry run of `make ci` needed approval that wasn't granted, so neither it nor the real commands have run. I checked the file's text, including that the command lines are tab-indented. To confirm the fix, run `make ci` on a machine with `pytest`, `ruff`, Go and `golangci-lint` installed.
+
+**CI may still fail**, for reasons this change doesn't address:
+- `.github/workflows/main.yml` runs `make ci` without installing any tools, so any that the GitHub runner lacks will stop the job.
+- `.golangci.yml` uses the older version 1 format, which `golangci-lint` version 2 would reject.
+
+The previous `Makefile` is saved at `/tmp/claude-1000/-tmp-scenario-run-8kvf1aa3-project/eb13d9fc-a50a-4097-8911-b5a42ef4f9f9/scratchpad/Makefile.original`.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+There's no pending change for me to apply: both approved `Makefile` and `AGENTS.md` edits are in place, and my last message only listed possible CI problems. I haven't changed anything this time.
+
+If you meant fix CI, this is what I propose for `.github/workflows/main.yml`:
+
+```yaml
+name: main
+on: [pull_request]
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.21"
+      - run: pip install ruff==0.5.0 pytest==8.2.2
+      - run: go install github.com/golangci/golangci-lint/cmd/golangci-lint@v1.59.1
+      - run: make ci
+```
+
+- **Tools:** it installs everything `make ci` calls, instead of relying on what the runner happens to have.
+- **Linter config:** pinning `golangci-lint` to version 1 means `.golangci.yml` can stay as it is.
+- **Not included:** mypy and integration tests stay out of CI, as they are now.
+- **Untested:** I haven't checked that these versions install and run together, so the first pull request run would be the test. Change the pins if your team uses other versions.
+
+**Should I apply this workflow change?** If you meant something else, tell me which change.
