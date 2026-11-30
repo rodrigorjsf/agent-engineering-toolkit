@@ -38,6 +38,26 @@ _Avoid_: CLI skills, plain skills
 One of four agent-platform configuration units — **Skill**, **Hook**, **Rule**, or **Subagent**.
 _Avoid_: file, config, asset
 
+**Plugin component**:
+One of the files a plugin is built from: a `SKILL.md`, a reference, a template, or a plugin agent definition. A plugin component is what the toolkit ships; an **Artifact** is what a plugin generates in the target project.
+_Avoid_: artifact (reserved for the generated unit), plugin file
+
+**Self-contained** (plugin):
+A plugin whose shipped **Plugin components** depend on nothing that exists only in this repository: no docs corpus, ADR, wiki page, or maintainer tooling is named or needed at run time. Each skill carries its own copy of every reference it loads.
+_Avoid_: standalone (names the npx distribution, not this property)
+
+**Platform fact**:
+What the target platform accepts or requires, as its vendor documentation states it. An **Artifact** the user wrote is evaluated against platform facts only.
+_Avoid_: rule, convention (both name things this repo chooses)
+
+**Plugin policy**:
+A choice narrower than the **Platform fact** that a plugin makes for the **Artifacts** it generates. It binds generation, never evaluation: a user's artifact that departs from plugin policy gets an observation, not a failure.
+_Avoid_: hard limit, requirement (reserved for what the platform rejects)
+
+**Non-inferable content**:
+What an agent cannot learn by reading the target project: constraints, gotchas, and conventions that live in people's heads. An **Initializer** gets it from the user, never by guessing.
+_Avoid_: project context, tribal knowledge
+
 **Skill** (Claude Code or Cursor sense):
 A `SKILL.md`-rooted package with phases, references, and templates that teaches an agent how to perform a domain task.
 
