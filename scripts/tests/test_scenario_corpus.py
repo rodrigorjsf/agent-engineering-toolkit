@@ -86,6 +86,26 @@ class RubricTests(unittest.TestCase):
         self.assertIn("Scenario pass criterion", text)
 
 
+class GateTests(unittest.TestCase):
+    GATES = ("quality-gate", "agent-customizer-quality-gate", "cursor-customizer-quality-gate", "cursor-initializer-quality-gate")
+
+    def test_every_gate_runs_its_scenarios_with_the_procedure_instead_of_a_dry_run(self):
+        for gate in self.GATES:
+            directory = ROOT / ".claude/skills" / gate
+            text = (directory / "SKILL.md").read_text()
+            self.assertIn(".claude/PRPs/tests/executed-runs.md", text, gate)
+            self.assertFalse(list(directory.rglob("scenario-evaluator*")), gate)
+            self.assertNotRegex(text, r"(?i)structural(?:ly)? (?:dry|capable)|trace[sd]? through", gate)
+
+    def test_every_scenario_a_gate_names_exists_and_is_scored_by_the_rubric(self):
+        for gate in self.GATES:
+            text = (ROOT / ".claude/skills" / gate / "SKILL.md").read_text()
+            named = re.findall(r"`(\.claude/PRPs/tests/scenarios/[^`]+\.md)`", text)
+            self.assertTrue(named, gate)
+            for scenario in named:
+                self.assertIn(".claude/PRPs/tests/rubric.md", (ROOT / scenario).read_text(), scenario)
+
+
 class JudgeTests(unittest.TestCase):
     def test_the_judge_is_an_opus_agent_that_never_sees_the_version(self):
         text = (TESTS / "judge.md").read_text()

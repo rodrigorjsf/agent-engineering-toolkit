@@ -70,7 +70,7 @@ python3 scripts/scenario_run.py blind --out "$WORK/bundle" --key "$WORK/key.json
   .claude/PRPs/tests/runs/S7-skill/baseline
 python3 scripts/scenario_run.py judge --bundle "$WORK/bundle" \
   --scenario .claude/PRPs/tests/scenarios/improve-bloated-artifact.md --out "$WORK/judged.json"
-python3 scripts/scenario_run.py unblind --key "$WORK/key.json" --judgement "$WORK/judged.json"
+python3 scripts/scenario_run.py unblind --key "$WORK/key.json" --verdict "$WORK/judged.json"
 ```
 
 - `blind` copies the two files of each run to `<bundle>/<opaque name>/` and writes the key outside the bundle. Keep the key away from the judge until `unblind`.
@@ -102,7 +102,7 @@ A cell that was not run is reported `NOT RUN` with the reason, and is never coun
 - Without `--add-dir` on the plugin directory, the skill cannot read its own `references/` files, because they sit outside the project. The runner adds it.
 - `--permission-mode bypassPermissions` is not used. Claude Code's safety check refused to start it from an agent session.
 - Edits a skill makes outside the project, such as a draft in Claude Code's scratch directory, are not in `changes.diff`.
-- A run takes minutes and costs dollars: the recorded `S7-skill` run took 5 minutes and $1.21 on Sonnet, and its judgement took 46 seconds and $2.69 on Opus.
+- A run takes minutes and costs dollars: the recorded `S7-skill` run took 5 minutes and $1.21 on Sonnet, and its verdict took 46 seconds and $2.69 on Opus.
 - A `Bash` call that chains commands with `;` or `&&` does not match a pre-approved prefix and is denied. The skill then falls back to its reading tools, as it did in the recorded run.
 - `conversation.txt` can still show a path inside Claude Code's scratch directory, which names the temporary project but nothing about the version.
 - Standalone skills have no plugin to load, so the runner cannot start them yet.

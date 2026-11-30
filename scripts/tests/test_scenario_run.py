@@ -121,6 +121,29 @@ class BenchCase(unittest.TestCase):
         self.bench = Bench()
         self.addCleanup(self.bench.close)
 
+    def make_runs(self, count):
+        runs = []
+        for number in range(count):
+            out = f"runs/version-{number}"
+            self.assertEqual(self.bench.run(out=out, label=f"version-{number}", env={"FAKE_EDIT": "1"}).returncode, 0)
+            runs.append(str(self.bench.record(out)))
+        return runs
+
+    def blind(self, runs, seed="1"):
+        bundle = self.bench.root / "bundle"
+        key = self.bench.root / "key.json"
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), "blind", "--out", str(bundle), "--key", str(key), "--seed", seed, *runs],
+            capture_output=True, text=True,
+        )
+        return result, bundle, key
+
+    def unblind(self, key, verdict):
+        return subprocess.run(
+            [sys.executable, str(SCRIPT), "unblind", "--key", str(key), "--verdict", str(verdict)],
+            capture_output=True, text=True,
+        )
+
 
 class RunSetupTests(BenchCase):
     def test_claude_starts_in_a_fresh_project_holding_the_placed_fixture(self):
@@ -295,17 +318,9 @@ class PermissionRecordTests(BenchCase):
 class JudgeBench(BenchCase):
     def setUp(self):
         super().setUp()
-        self.runs = []
-        for number in range(2):
-            out = f"runs/version-{number}"
-            self.bench.run(out=out, label=f"version-{number}", env={"FAKE_EDIT": "1"})
-            self.runs.append(str(self.bench.record(out)))
-        self.bundle = self.bench.root / "bundle"
-        self.key = self.bench.root / "key.json"
-        subprocess.run(
-            [sys.executable, str(SCRIPT), "blind", "--out", str(self.bundle), "--key", str(self.key), "--seed", "3", *self.runs],
-            check=True, capture_output=True,
-        )
+        self.runs = self.make_runs(2)
+        result, self.bundle, self.key = self.blind(self.runs, seed="3")
+        self.assertEqual(result.returncode, 0, result.stderr)
         self.scenario = self.bench.root / "s7.md"
         self.scenario.write_text("# S7 answer key\n")
         self.rubric = self.bench.root / "rubric.md"
@@ -386,15 +401,12 @@ class JudgeTests(JudgeBench):
 
 
 class UnblindTests(JudgeBench):
-    def unblind(self):
+    def unblind_judged(self):
         self.judge()
-        return subprocess.run(
-            [sys.executable, str(SCRIPT), "unblind", "--key", str(self.key), "--judgement", str(self.bench.root / "judged.json")],
-            capture_output=True, text=True,
-        )
+        return self.unblind(self.key, self.bench.root / "judged.json")
 
     def test_each_run_record_receives_its_own_score(self):
-        self.assertEqual(self.unblind().returncode, 0)
+        self.assertEqual(self.unblind_judged().returncode, 0)
         mapping = json.loads(self.key.read_text())
         for identifier, run in mapping.items():
             score = json.loads((Path(run) / "score.json").read_text())
@@ -402,13 +414,9 @@ class UnblindTests(JudgeBench):
             self.assertEqual(score["marker"], identifier)
             self.assertEqual(score["scenario"], "S7")
 
-    def test_a_judgement_that_skips_an_item_is_rejected_and_writes_nothing(self):
+    def test_a_verdict_that_skips_an_item_is_rejected_and_writes_nothing(self):
         self.verdict["items"].pop()
-        self.assertEqual(self.judge().returncode, 0)
-        result = subprocess.run(
-            [sys.executable, str(SCRIPT), "unblind", "--key", str(self.key), "--judgement", str(self.bench.root / "judged.json")],
-            capture_output=True, text=True,
-        )
+        result = self.unblind_judged()
         self.assertEqual(result.returncode, 2)
         self.assertIn("no item", result.stderr)
         for run in self.runs:
@@ -431,23 +439,6 @@ class FailureTests(BenchCase):
 
 
 class BlindTests(BenchCase):
-    def make_runs(self, count):
-        runs = []
-        for number in range(count):
-            out = f"runs/version-{number}"
-            self.assertEqual(self.bench.run(out=out, label=f"version-{number}", env={"FAKE_EDIT": "1"}).returncode, 0)
-            runs.append(str(self.bench.record(out)))
-        return runs
-
-    def blind(self, runs, seed="1"):
-        bundle = self.bench.root / "bundle"
-        key = self.bench.root / "key.json"
-        result = subprocess.run(
-            [sys.executable, str(SCRIPT), "blind", "--out", str(bundle), "--key", str(key), "--seed", seed, *runs],
-            capture_output=True, text=True,
-        )
-        return result, bundle, key
-
     def test_each_run_becomes_an_item_with_only_conversation_and_diff(self):
         result, bundle, _ = self.blind(self.make_runs(3))
         self.assertEqual(result.returncode, 0, result.stderr)

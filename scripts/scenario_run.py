@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+from dataclasses import dataclass
 from pathlib import Path
 
 PRE_APPROVED_TOOLS = (
@@ -33,6 +34,16 @@ ASSISTANT_MARK = "=== assistant ==="
 
 class UsageError(Exception):
     pass
+
+
+@dataclass
+class Outcome:
+    turns: list
+    sent: int
+    cost: float
+    denials: list
+    exit_code: int
+    timed_out: bool
 
 
 def _fail(message):
@@ -169,7 +180,7 @@ def _drive(command, project, request, answers, timeout, transcript_path):
     _close_stdin(process)
     exit_code = process.wait()
     timer.cancel()
-    return turns, sent, cost, list(denials.values()), exit_code, timed_out.is_set()
+    return Outcome(turns, sent, cost, list(denials.values()), exit_code, timed_out.is_set())
 
 
 def _conversation(request, answers, sent, turns):
@@ -187,6 +198,54 @@ def _plugin_version(plugin):
         return json.loads(manifest.read_text()).get("version")
     except (OSError, json.JSONDecodeError):
         return None
+
+
+def _claude_command(args, plugin):
+    return [
+        args.claude, "-p",
+        "--input-format", "stream-json",
+        "--output-format", "stream-json",
+        "--verbose",
+        "--model", args.model,
+        "--plugin-dir", str(plugin),
+        "--add-dir", str(plugin),
+        "--setting-sources", "project",
+        "--permission-mode", "acceptEdits",
+        "--allowedTools", *PRE_APPROVED_TOOLS, *args.allow_tool,
+        "--disallowedTools", "AskUserQuestion",
+        "--no-session-persistence",
+    ]
+
+
+def _write_record(out, args, plugin, answers, outcome, project, original):
+    scrub = _scrubber([(project, "<project>"), (plugin, "<plugin>")])
+    (out / "conversation.txt").write_text(scrub(_conversation(args.request, answers, outcome.sent, outcome.turns)))
+    (out / "changes.diff").write_text(scrub(_diff(_snapshot(original), _snapshot(project))))
+    meta = {
+        "label": args.label,
+        "model": args.model,
+        "plugin": args.plugin,
+        "plugin_version": _plugin_version(plugin),
+        "request": args.request,
+        "answers_total": len(answers),
+        "answers_used": outcome.sent,
+        "turns": len(outcome.turns),
+        "cost_usd": outcome.cost,
+        "permission_denials": outcome.denials,
+        "exit_code": outcome.exit_code,
+        "timed_out": outcome.timed_out,
+    }
+    (out / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+
+
+def _exit_status(outcome, timeout):
+    if outcome.timed_out:
+        print(f"scenario_run: timed out after {timeout} seconds", file=sys.stderr)
+        return 3
+    if outcome.exit_code != 0:
+        print(f"scenario_run: claude exited with code {outcome.exit_code}", file=sys.stderr)
+        return 3
+    return 0
 
 
 def run(args):
@@ -210,50 +269,17 @@ def run(args):
         for source, destination in placements:
             _copy_into(project, source, destination)
             _copy_into(original, source, destination)
-        command = [
-            args.claude, "-p",
-            "--input-format", "stream-json",
-            "--output-format", "stream-json",
-            "--verbose",
-            "--model", args.model,
-            "--plugin-dir", str(plugin),
-            "--add-dir", str(plugin),
-            "--setting-sources", "project",
-            "--permission-mode", "acceptEdits",
-            "--allowedTools", *PRE_APPROVED_TOOLS, *args.allow_tool,
-            "--disallowedTools", "AskUserQuestion",
-            "--no-session-persistence",
-        ]
-        turns, sent, cost, denials, exit_code, timed_out = _drive(
-            command, project, args.request, answers, args.timeout, out / "transcript.jsonl"
+        outcome = _drive(
+            _claude_command(args, plugin), project, args.request, answers, args.timeout, out / "transcript.jsonl"
         )
-        scrub = _scrubber([(project, "<project>"), (plugin, "<plugin>")])
-        (out / "conversation.txt").write_text(scrub(_conversation(args.request, answers, sent, turns)))
-        (out / "changes.diff").write_text(scrub(_diff(_snapshot(original), _snapshot(project))))
-        meta = {
-            "label": args.label,
-            "model": args.model,
-            "plugin": args.plugin,
-            "plugin_version": _plugin_version(plugin),
-            "request": args.request,
-            "answers_total": len(answers),
-            "answers_used": sent,
-            "turns": len(turns),
-            "cost_usd": cost,
-            "permission_denials": denials,
-            "exit_code": exit_code,
-            "timed_out": timed_out,
-        }
-        (out / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+        _write_record(out, args, plugin, answers, outcome, project, original)
     finally:
         shutil.rmtree(work, ignore_errors=True)
-    if timed_out:
-        print(f"scenario_run: timed out after {args.timeout} seconds", file=sys.stderr)
-        return 3
-    if exit_code != 0:
-        print(f"scenario_run: claude exited with code {exit_code}", file=sys.stderr)
-        return 3
-    return 0
+    return _exit_status(outcome, args.timeout)
+
+
+def _item_name(rng):
+    return "r" + "".join(rng.choices("0123456789abcdef", k=8))
 
 
 def blind(args):
@@ -268,9 +294,9 @@ def blind(args):
     rng = random.Random(args.seed) if args.seed is not None else random.SystemRandom()
     mapping = {}
     for path in runs:
-        identifier = "r" + "".join(rng.choices("0123456789abcdef", k=8))
+        identifier = _item_name(rng)
         while identifier in mapping:
-            identifier = "r" + "".join(rng.choices("0123456789abcdef", k=8))
+            identifier = _item_name(rng)
         mapping[identifier] = str(path)
     out.mkdir(parents=True)
     for identifier, path in mapping.items():
@@ -341,16 +367,16 @@ def judge(args):
 
 def unblind(args):
     mapping = json.loads(Path(args.key).read_text())
-    judgement = json.loads(Path(args.judgement).read_text())
-    items = {entry.get("item"): entry for entry in judgement.get("items", [])}
+    verdict = json.loads(Path(args.verdict).read_text())
+    items = {entry.get("item"): entry for entry in verdict.get("items", [])}
     for identifier in mapping:
         if identifier not in items:
-            raise UsageError(f"judgement has no item for {identifier}")
+            raise UsageError(f"verdict has no item for {identifier}")
     for identifier in items:
         if identifier not in mapping:
-            raise UsageError(f"judgement item {identifier} is not in the key")
+            raise UsageError(f"verdict item {identifier} is not in the key")
     for identifier, run in mapping.items():
-        score = {"scenario": judgement.get("scenario"), **items[identifier]}
+        score = {"scenario": verdict.get("scenario"), **items[identifier]}
         (Path(run) / "score.json").write_text(json.dumps(score, indent=2) + "\n")
     return 0
 
@@ -394,7 +420,7 @@ def main(argv=None):
 
     unblinder = commands.add_parser("unblind", help="write each item's verdict into its run record as score.json")
     unblinder.add_argument("--key", required=True, help="key file written by blind")
-    unblinder.add_argument("--judgement", required=True, help="verdict file written by judge")
+    unblinder.add_argument("--verdict", required=True, help="verdict file written by judge")
     unblinder.set_defaults(handler=unblind)
 
     args = parser.parse_args(argv)
