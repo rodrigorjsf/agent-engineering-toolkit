@@ -154,6 +154,19 @@ class RunSetupTests(BenchCase):
         self.assertNotEqual(Path(launched["cwd"]), self.bench.fixture.parent)
         self.assertFalse(Path(launched["cwd"]).exists())
 
+    def test_a_fixture_directory_placed_at_the_root_is_merged_with_the_other_placed_files(self):
+        project = self.bench.root / "fixtures" / "project"
+        (project / "src").mkdir(parents=True)
+        (project / "src" / "app.txt").write_text("app")
+        (project / ".github").mkdir()
+        (project / ".github" / "ci.txt").write_text("ci")
+        result = self.bench.run(extra=["--place", f"{project}=."])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        files = self.bench.launched()["files"]
+        for expected in ("src/app.txt", ".github/ci.txt", ".claude/skills/bloated/SKILL.md"):
+            self.assertIn(expected, files)
+        self.assertEqual((self.bench.record() / "changes.diff").read_text(), "")
+
     def test_the_working_tree_plugin_is_loaded_and_the_model_is_pinned(self):
         self.bench.run()
         argv = self.bench.launched()["argv"]
