@@ -25,11 +25,13 @@ A finding is a line or block that fails one of these:
 - **Wrong**: names a path, command, package or version the repository does not have, or contradicts another instruction or a configuration file.
 - **Inferable**: states what the agent learns by reading the code or configuration, or what the toolchain does by default: directory listings, language conventions, default commands, settings a configuration file already enforces.
 - **Vague**: cannot be acted on or checked, such as "write clean code".
-- **Enforced elsewhere**: a linter, formatter, hook or CI check already enforces it, or should.
+- **Enforced elsewhere**: a linter, formatter, hook or CI check in the repository already enforces it.
 - **Tutorial**: teaches how to install or use a tool.
 - **High-churn**: version numbers, counts, team names.
 
 Content that passes stays. A constraint that names a path, such as "services must not import from routes", is not a directory listing.
+
+Judge each instruction on its own: a concrete instruction stays when the lines around it are vague. A rule about people or process that no file contradicts, such as how many approvals a change needs or who deploys, passes. Report only changes you would recommend applying.
 
 ## Observations
 
