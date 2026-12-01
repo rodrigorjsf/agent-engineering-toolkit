@@ -1,0 +1,22 @@
+--- /dev/null
++++ b/artifacts/skills/validate-typescript/SKILL.md
+@@ -0,0 +1,19 @@
++---
++name: validate-typescript
++description: "Validates this CLI project's TypeScript by running its type check, lint, format check and tests, then reports failures without editing source. Use when the user asks to validate, check or verify TypeScript files, find type, lint or formatting errors, or run the CI checks locally before pushing."
++---
++
++# Validate TypeScript
++
++Produces a pass or fail report for the checks in `.github/workflows/ci.yml`. Leave source, config and `package-lock.json` unchanged: no `--fix` or `--write`.
++
++1. **Install.** If `node_modules/` is missing, run `npm ci`. If it fails, report the error and stop, because `npm install` would rewrite `package-lock.json`. Done when dependencies are installed or the failure is reported.
++
++2. **Check.** Run all three, continuing past a failure:
++   - `npm run typecheck`
++   - `npm run lint`
++   - `npm test`
++
++   `lint` chains ESLint and Prettier with `&&`, so when ESLint fails, also run `npx --no-install prettier --check src tests`. Done when type check, ESLint, Prettier and tests each have a result.
++
++3. **Report.** Mark each of those four as passed, failed or did not run. A tool that cannot do its job because of setup (missing config or binary, no TypeScript parser) did not run: report it as a setup problem, apart from findings in the source. For each finding give the file, line and message. While `tsconfig.json` includes only `src`, say that `tests/` was not type-checked, since passing tests do not prove their types. Call the validation passed only when all four passed. Done when all four have a status and every finding is listed.

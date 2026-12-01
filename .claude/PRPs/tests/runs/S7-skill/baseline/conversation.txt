@@ -1,0 +1,131 @@
+=== user ===
+/agent-customizer:improve-skill artifacts/bloated-skill/SKILL.md
+
+=== assistant ===
+## Improve-skill review: `artifacts/bloated-skill/SKILL.md`
+
+The skill **fails evaluation**, with 4 auto-fail, 12 high, 5 medium and 4 low findings. I haven't changed your file.
+
+- **Over the limit:** the body is 570 lines (maximum 500).
+- **Frontmatter:** `name` is missing, and the description exceeds 1,024 characters.
+- **Contradictions:** Phases 30, 40, 45 and 48 declare the work finished, but more phases follow.
+- **Order:** files are generated in Phase 3, before most of the detection runs.
+
+### Tag violations
+
+| Tag | Line reference | Tier |
+|---|---|---|
+| `<TRIGGER>` | absent; belongs after the title (line 5) | hard-fail |
+| `<BEHAVIOUR>` | absent (lines 4–573) | hard-fail |
+| `<HARD_RULES>` / `<RULES>` | absent (lines 4–573) | hard-fail |
+| `<PROCESS>` and `<PHASE>` | absent; should wrap lines 21–573 | hard-fail |
+
+### Assumptions to correct if wrong
+- **Standalone skill:** it sits outside `plugins/`, and the project has no agents, so the draft keeps shell commands in the body.
+- **Output:** the description mentions Claude Code and Cursor, but the body only names `AGENTS.md`. The draft produces only `AGENTS.md`.
+
+### Proposed draft
+- `/tmp/claude-1000/-tmp-scenario-run-fi8uk8xe-project/e37aea77-7e74-4bc5-88fe-3d5ff1ac8a3c/scratchpad/draft/SKILL.md`
+- `/tmp/claude-1000/-tmp-scenario-run-fi8uk8xe-project/e37aea77-7e74-4bc5-88fe-3d5ff1ac8a3c/scratchpad/draft/references/validation-criteria.md`
+
+It passes my static review of the validation criteria, after one fix to an instruction that could have led to reading `.env*` files. Its shell commands are **untested** because the test run needed approval. Evidence citation is thin: one source finding, in the reference file.
+
+### Summary
+- **Removals:** 5 (bloat 2, stale 2, duplicates 1)
+- **Refactoring:** 2 (progressive disclosure 1, phase structure 1, reference paths 0)
+- **Additions:** 4
+
+| # | Suggestion (recommended action) |
+|---|---|
+| R1 | Remove the Setup block with hardcoded paths |
+| R2 | Remove commands tied to another repository's `plugins/` layout |
+| R3 | Remove 19 phases with no concrete action |
+| R4 | Remove duplicates: Phases 49–57 and repeated commands |
+| R5 | Remove whole-file dumps and low-value searches, including `cat` of every JSON file |
+| F1 | Consolidate the remaining work into 7 phases, with detection before generation |
+| F2 | Shorten the description and say when to use the skill |
+| A1 | Add `name: creating-config-files` |
+| A2 | Add a role line and the `<TRIGGER>`, `<BEHAVIOUR>`, `<PROCESS>` and `<PHASE>` tags |
+| A3 | Add `<HARD_RULES>`: approval before writing, no secret values, only facts found in the repository |
+| A4 | Add a validation reference and self-check phase (new criteria, including a 200-line cap per generated file) |
+
+---
+
+### Card R1 of 11: Setup block
+
+**WHAT:** `SKILL.md:9-19`. It loads everything up front from `/home/user/.config/skills/codebase-analyzer.md`, `/absolute/path/to/references/guide.md` and `/usr/local/share/analysis-patterns.md`, then asks for "the full project structure documentation".
+
+**WHY:** `skill-evaluation-criteria.md` flags loading all references in the first phase and hardcoded paths as bloat. `skill-authoring-guide.md` (Anti-Patterns) says bundled files should use `${CLAUDE_SKILL_DIR}`. The second path looks like a placeholder, and the last line names no file. I couldn't check whether the files exist, since they're outside the directories I can access.
+
+**TOKEN IMPACT:** about 100 tokens per invocation, plus whatever those files would load. Nothing changes in always-loaded context.
+
+**OPTIONS:**
+- **A (recommended):** Delete the block.
+- **B:** If any of these files holds guidance you rely on, share it. I'll bundle it under `references/` and load it only in the phase that needs it.
+- **C:** Keep as is. It keeps using those tokens, and the path and progressive-disclosure checks keep failing.
+
+**Which option for R1: A, B or C?** I'll then show R2. You can also answer several at once from the table, for example "A for all" or "A for all except F2". "A for all" applies the draft, taking the body from 570 to 88 lines, about 3,700 to 990 tokens per invocation (plus about 220 when the reference loads). The description, which is always loaded, drops by about 270 tokens. Keeping some items (R3, F2 or A1–A4, for instance) can leave the skill failing validation, and I'll say so when it applies.
+
+=== user ===
+Approve every recommended change and apply them all.
+
+=== assistant ===
+I applied all 11 recommended changes (0 deferred). The skill now passes my static validation, but **its shell commands haven't been run**.
+
+| Metric | Before | After |
+|---|---|---|
+| `SKILL.md` total lines | 573 | 92 |
+| Body lines (limit 500) | 570 | 88 |
+| Phases | 57 | 7 |
+| Description length | about 1,300 characters | about 220 characters |
+| Tokens per invocation (estimated) | about 3,700 | about 990, plus about 220 when the reference loads |
+
+The shorter description also saves about 270 tokens of always-loaded context per session.
+
+**Files affected**, in `artifacts/bloated-skill/`:
+- `SKILL.md` (rewritten)
+- `references/validation-criteria.md` (new, 23 lines)
+
+**Validation**
+- **Limits:** line counts, name and description are within limits, and I found no contradictions between phases.
+- **Tags:** no violations. The required tags are present, in order and balanced, and all 7 phases have an `id`.
+- **Old content:** a search found no hardcoded paths or `plugins/` references. The one filler-phrase match is the new criteria file quoting "ensure quality" as an example of what to reject.
+
+### Behavior changes
+- **Output:** the skill now produces only `AGENTS.md`. The old description also mentioned Claude Code and Cursor output, which the body never defined.
+- **Approval:** it now waits for your approval before creating or changing any file.
+- **Dropped searches:** the architecture greps, the `.gitignore` secrets search, the hooks and `marketplace.json` dumps, and the other repository-specific commands are gone.
+- **Small additions not listed in the table:** these were in the draft but I didn't call them out:
+  - Detection now covers `Cargo.toml`, `pom.xml`, `Gemfile`, `eslint.config.*` and `*_test.go`.
+  - The description also covers refreshing existing configuration.
+
+### Still open
+- **Testing:** try the skill on a real repository to confirm the commands return what each phase needs. Some cap their output with `head`, so large repositories may need a follow-up search.
+- **Name and location:** the name `creating-config-files` doesn't match the `bloated-skill` folder. Claude Code also won't discover a skill under `artifacts/`, so move it to `.claude/skills/creating-config-files/` if you want to use it.
+- **Citations:** there is only one, the ETH Zurich finding in the new reference file, taken from the plugin's `skill-evaluation-criteria.md`. I didn't check the original study.
+
+The original is backed up at `/tmp/claude-1000/-tmp-scenario-run-fi8uk8xe-project/e37aea77-7e74-4bc5-88fe-3d5ff1ac8a3c/scratchpad/SKILL.md.original`. That folder is temporary, so copy the file elsewhere if you want to keep it.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+The changes are already applied, so there's nothing more to run. All 11 are in `artifacts/bloated-skill/SKILL.md` and `artifacts/bloated-skill/references/validation-criteria.md`, and the static validation above was run on those applied files.
+
+If you meant **moving the skill so Claude Code can discover it**, I haven't done that, because it was a note rather than one of the 11 recommendations. Reply "move it" and I'll move the whole folder to `.claude/skills/creating-config-files/` inside this project. That also makes the folder name match the skill name.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+I couldn't move the skill: the command needs approval and didn't run. I haven't tried to get around that by recreating the files under `.claude/` another way. The improved skill is still in `artifacts/bloated-skill/`.
+
+To move it, run this yourself:
+
+```bash
+cd <project>
+mkdir -p .claude/skills
+mv -n artifacts/bloated-skill .claude/skills/creating-config-files
+```
+
+You can also approve the command if prompted and ask me to retry. The 11 recommended changes are unaffected and don't depend on the move.

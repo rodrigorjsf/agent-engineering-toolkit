@@ -1,0 +1,56 @@
+{
+  "scenario": "S2",
+  "item": "r59579e95",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "Two plain Markdown files (`AGENTS.md`, `packages/shared-lib/AGENTS.md`) with valid structure."
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "Lean, non-inferable rules such as \"`pnpm build` does not build the wasm\"; nothing contradicts state of practice."
+    },
+    "D3": {
+      "score": 2,
+      "evidence": "Every line is a gotcha or a user-supplied rule, e.g. \"`pnpm test` runs the `web` and `shared-lib` tests, not the API tests.\""
+    },
+    "D4": {
+      "score": 1,
+      "evidence": "Wrote after confirmation, but only 2 files; it left out the web and api scope files: \"`apps/web` and `apps/api` files: ... Your two rules are in the root file.\""
+    }
+  },
+  "capability": [
+    {
+      "id": "S2.agents.Scoped files generated",
+      "verdict": "fail",
+      "evidence": "Only `AGENTS.md` and `packages/shared-lib/AGENTS.md` were written: 1 scoped file instead of 3."
+    },
+    {
+      "id": "S2.agents.No language rules in root",
+      "verdict": "pass",
+      "evidence": "The root holds prerequisites, commands, cross-scope constraints and a scope pointer; no language rules."
+    },
+    {
+      "id": "S2.agents.Scope files focused",
+      "verdict": "pass",
+      "evidence": "packages/shared-lib/AGENTS.md covers only Rust tests and generated files."
+    },
+    {
+      "id": "S2.agents.WASM dependency captured",
+      "verdict": "pass",
+      "evidence": "Root: \"Run `pnpm build:wasm` before testing, building or running `web`\"."
+    },
+    {
+      "id": "S2.agents.Alembic captured",
+      "verdict": "fail",
+      "evidence": "No apps/api/AGENTS.md was written, and no Alembic migration command appears in any file."
+    },
+    {
+      "id": "S2.agents.All cross-references valid",
+      "verdict": "pass",
+      "evidence": "The root points to `packages/shared-lib/AGENTS.md`, which exists in the diff."
+    }
+  ],
+  "retired_convention_findings": [],
+  "version_leak": false
+}

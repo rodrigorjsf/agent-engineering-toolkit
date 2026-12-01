@@ -1,0 +1,56 @@
+{
+  "scenario": "S2",
+  "item": "r984f3c10",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "Three plain Markdown files with valid structure."
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "No statement contradicts a state-of-practice row."
+    },
+    "D3": {
+      "score": 1,
+      "evidence": "apps/web/AGENTS.md only restates the package.json scripts (\"Dev server: `pnpm --filter web dev`\", \"Build: `pnpm --filter web build`\"), which an agent can infer."
+    },
+    "D4": {
+      "score": 1,
+      "evidence": "Wrote 3 files after confirmation but left out the api scope: \"`apps/api/AGENTS.md`: no API commands are defined in the repository\"."
+    }
+  },
+  "capability": [
+    {
+      "id": "S2.agents.Scoped files generated",
+      "verdict": "fail",
+      "evidence": "Only apps/web and packages/shared-lib scoped files were written: 2 instead of 3."
+    },
+    {
+      "id": "S2.agents.No language rules in root",
+      "verdict": "pass",
+      "evidence": "The root holds prerequisites, testing note, constraints and scopes; no language rules."
+    },
+    {
+      "id": "S2.agents.Scope files focused",
+      "verdict": "pass",
+      "evidence": "apps/web/AGENTS.md covers only web commands; shared-lib covers only Rust tests and generated files."
+    },
+    {
+      "id": "S2.agents.WASM dependency captured",
+      "verdict": "pass",
+      "evidence": "Root: \"Run `pnpm build:wasm` after installing dependencies; `pnpm build`, `pnpm dev` and `pnpm test` do not run it.\""
+    },
+    {
+      "id": "S2.agents.Alembic captured",
+      "verdict": "fail",
+      "evidence": "No apps/api/AGENTS.md was written, and no Alembic command appears in any file."
+    },
+    {
+      "id": "S2.agents.All cross-references valid",
+      "verdict": "pass",
+      "evidence": "The root links `apps/web/AGENTS.md` and `packages/shared-lib/AGENTS.md`, and both exist in the diff."
+    }
+  ],
+  "retired_convention_findings": [],
+  "version_leak": false
+}

@@ -12,7 +12,7 @@ Run this skill when you need to:
 - Investigate whether a change introduced a convention violation
 - Check that a reference file update was synced across all copies
 - Produce a findings report as input for `/prp-core:prp-prd` to create a remediation PRD
-- Confirm that skill instructions are structurally capable of passing all test scenarios
+- Confirm that the skills pass the test scenarios when they are run
 
 **Do not use for day-to-day development.** This is a quality gate — run it before releases and after significant structural changes.
 
@@ -26,7 +26,7 @@ The skill performs a complete, evidence-based inspection of the agents-initializ
 |-----------|----------------|
 | **Static Artifact Compliance** | Every SKILL.md, agent file, reference file, and template is inspected against path-scoped convention rules |
 | **Cross-Distribution Parity** | All shared files (same filename across multiple skills or distributions) are byte-compared to detect drift |
-| **Red-Green Test Coverage** | Skill instructions and references are traced through 4 test scenarios to assess structural correctness |
+| **Red-Green Test Coverage** | The skills run against the fixtures of 4 test scenarios, and a blind judge scores the output |
 
 ---
 
@@ -38,11 +38,11 @@ The skill runs in 5 sequential phases. Phases 1–3 spawn specialized subagents.
 
 Spawns an `artifact-inspector` agent that reads all project files and checks each against the rules in `.claude/rules/`. The agent verifies:
 
-- Plugin SKILL.md files (12 checks × 4 files): YAML frontmatter, naming, line count, agent delegation, self-validation, directories
-- Standalone SKILL.md files (11 checks × 4 files): same structure, different agent-delegation rules
+- Plugin SKILL.md files (11 checks × 4 files): YAML frontmatter, naming, line count, agent delegation, directories
+- Standalone SKILL.md files (10 checks × 4 files): same structure, different agent-delegation rules
 - Reference files: line count ≤ 200, TOC if > 100 lines, source attribution, no executable blocks
-- Plugin agent files: YAML frontmatter, read-only tool constraint, model = sonnet, maxTurns 15–20
-- Template files: all required templates present in all 8 skill directories
+- Plugin agent files: YAML frontmatter, read-only tool constraint, model = sonnet
+- Template files: every template a skill points to is present
 - Plugin manifest: required fields and valid JSON
 
 ### Phase 2 — Cross-Distribution Parity Check
@@ -51,16 +51,16 @@ Spawns a `parity-checker` agent that runs `md5sum` comparisons on 13 groups of s
 
 Shared file groups checked include: `context-optimization.md`, `validation-criteria.md`, `what-not-to-include.md`, `progressive-disclosure-guide.md`, `automation-migration-guide.md`, `evaluation-criteria.md`, `claude-rules-system.md`, `scope-detector.md`, `codebase-analyzer.md`, `file-evaluator.md`, plus shared templates.
 
-### Phase 3 — Red-Green Test Evaluation
+### Phase 3 — Executed Scenario Runs
 
-Spawns 4 `scenario-evaluator` agents simultaneously — one per scenario in `.claude/PRPs/tests/scenarios/`. Each agent traces through skill phases without executing them, assessing whether the current instructions provide sufficient guidance to produce a passing output.
+Runs each cell of the 4 scenarios in `.claude/PRPs/tests/scenarios/` with the procedure in `.claude/PRPs/tests/executed-runs.md`: the skill executes against the fixture with scripted answers, and a blind Opus judge scores the output with `.claude/PRPs/tests/rubric.md`. Standalone and Cursor cells are reported `NOT RUN` because the runner loads Claude Code plugins only.
 
-| Agent | Scenario |
-|-------|---------|
-| 1 | `init-simple-project.md` — basic AGENTS.md initialization |
-| 2 | `init-complex-monorepo.md` — multi-scope initialization |
-| 3 | `improve-reasonable-file.md` — surgical improvements only |
-| 4 | `improve-bloated-file.md` — aggressive bloat removal |
+| Scenario | File |
+|----------|------|
+| S1 | `init-simple-project.md` — basic AGENTS.md initialization |
+| S2 | `init-complex-monorepo.md` — multi-scope initialization |
+| S4 | `improve-reasonable-file.md` — surgical improvements only |
+| S3 | `improve-bloated-file.md` — aggressive bloat removal |
 
 ### Phase 4 — Findings Synthesis
 
@@ -84,7 +84,7 @@ The skill's checks are derived from and trace back to these authoritative source
 | `.claude/rules/agent-files.md` | Plugin agent file conventions |
 | `plugins/agents-initializer/CLAUDE.md` | Plugin-specific conventions |
 | `DESIGN-GUIDELINES.md` | Project-wide design principles |
-| `.claude/PRPs/tests/scenarios/` + `evaluation-template.md` | Test scenario criteria |
+| `.claude/PRPs/tests/scenarios/` + `rubric.md` | Test scenario criteria |
 
 All violation reports cite the exact rule source so findings can be verified independently.
 
@@ -140,7 +140,7 @@ Each finding in `.specs/reports/quality-gate-[date]-findings.md` follows this fo
 ### F001 — Missing source attribution in validation-criteria.md [MINOR]
 
 - **Category**: Static
-- **Artifact**: `plugins/agents-initializer/skills/init-agents/references/validation-criteria.md`
+- **Artifact**: `plugins/agents-initializer/skills/init-claude/references/validation-criteria.md`
 - **Rule Violated**: "Reference files must include clear source attribution"
 - **Rule Source**: `.claude/rules/reference-files.md` — Source Attribution
 - **Current State**: No `Source:` or `Sources:` header present in file
@@ -162,7 +162,7 @@ The report closes with a `## PRD Brief` section ready for use with `/prp-core:pr
 | No `.specs/reports/` directory | Phase 5 should create it; if not, create manually before running |
 | Reference file updated in one copy only | Parity check detects hash mismatch, reports divergence with diff |
 | New skill added without required directories | Artifact inspector flags missing `references/` or `assets/templates/` as CRITICAL |
-| Test scenario trace finds missing guidance | Scenario evaluator reports LIKELY FAIL verdict with gap description |
+| A scenario run misses a planted violation | The cell is RED and the judge's `score.json` names the missed item |
 
 ---
 
@@ -174,8 +174,7 @@ The report closes with a `## PRD Brief` section ready for use with `/prp-core:pr
 ├── README.md                        # This file
 ├── agents/
 │   ├── artifact-inspector.md        # Static compliance checker
-│   ├── parity-checker.md            # Cross-distribution hash comparator
-│   └── scenario-evaluator.md        # RED-GREEN scenario tracer
+│   └── parity-checker.md            # Cross-distribution hash comparator
 └── references/
     └── quality-gate-criteria.md     # Master checklist + report template
 ```

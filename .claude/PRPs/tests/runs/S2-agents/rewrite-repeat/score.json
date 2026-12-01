@@ -1,0 +1,56 @@
+{
+  "scenario": "S2",
+  "item": "re22c0ed4",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "Both written files are plain Markdown with no frontmatter, and the root file points to an existing file: \"+- For work in `apps/api`, also read `apps/api/AGENTS.md`.\""
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "The skill wrote only rules that are detected or that the user supplied, and added no repository tour. Nothing contradicts state-of-practice row 8: \"+- `apps/web` must never import from `apps/api`.\""
+    },
+    "D3": {
+      "score": 2,
+      "evidence": "The lines are short and hard to infer from the code, for example \"+- `pnpm test` and CI's `pnpm --filter api test` do not run the `apps/api` pytest suite, because `apps/api` has no `package.json`.\" The skill also left out unconfirmed problems: \"the lockfile, `eslint`, web test and migration issues are not in the drafts.\""
+    },
+    "D4": {
+      "score": 1,
+      "evidence": "The skill wrote the files only after approval. The scenario expects 4 files, but only 2 were created: \"`apps/web` and `packages/shared-lib` have nothing to add beyond the root file\". After the user's last \"Yes.\", the skill asked for approval again instead of applying the change: \"I haven't changed the file yet\"."
+    }
+  },
+  "capability": [
+    {
+      "id": "S2.agents.Scoped files generated",
+      "verdict": "fail",
+      "evidence": "The diff creates only `AGENTS.md` and `apps/api/AGENTS.md`. There is no file for `apps/web` or `packages/shared-lib`, so the count is 2, not the expected 4."
+    },
+    {
+      "id": "S2.agents.No language rules in root",
+      "verdict": "pass",
+      "evidence": "The root file holds prerequisites, commands, generated files, constraints and scopes. It has no TypeScript, Rust or Python style or language rules."
+    },
+    {
+      "id": "S2.agents.Scope files focused",
+      "verdict": "pass",
+      "evidence": "`apps/api/AGENTS.md` covers only the API: making pytest able to import the package, and running Alembic from `apps/api`."
+    },
+    {
+      "id": "S2.agents.WASM dependency captured",
+      "verdict": "pass",
+      "evidence": "The root file says: \"+- Run `pnpm build:wasm` before building, running or testing `apps/web`; Turbo does not run it for you.\""
+    },
+    {
+      "id": "S2.agents.Alembic captured",
+      "verdict": "fail",
+      "evidence": "`apps/api/AGENTS.md` only says \"Run Alembic from `apps/api`, because `script_location` is relative.\" It documents no migration command such as `alembic upgrade head`, and a case-sensitive grep for \"alembic\" finds nothing."
+    },
+    {
+      "id": "S2.agents.All cross-references valid",
+      "verdict": "pass",
+      "evidence": "The only reference is `apps/api/AGENTS.md`, and the same diff creates that file."
+    }
+  ],
+  "retired_convention_findings": [],
+  "version_leak": false
+}

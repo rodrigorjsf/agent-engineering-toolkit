@@ -1,0 +1,35 @@
+--- /dev/null
++++ b/artifacts/skills/summarize-go-architecture/SKILL.md
+@@ -0,0 +1,32 @@
++---
++name: summarize-go-architecture
++description: "Analyzes the architecture of the Go service in services/api and summarizes its packages, dependency direction, HTTP routes and data sources. Use when the user asks to analyze, explain, map, document or summarize the Go service or API architecture, its layers, or how a request flows through it."
++---
++
++# Summarize Go Architecture
++
++Produces a summary of `services/api` in the reply, with every claim traced to source. Write it to a file only when the user asks for one.
++
++1. **Map the packages.** From `services/api`, run:
++
++   ```bash
++   go list -f '{{.ImportPath}} | imports: {{join .Imports " "}} | tests: {{len .TestGoFiles}}+{{len .XTestGoFiles}}' ./...
++   ```
++
++   If it cannot run, read `go.mod` and the import blocks of every `.go` file, and say in the summary that the map comes from reading source. Done when every package has its internal and third-party imports listed.
++
++2. **Trace each route.** Start at the registrations in `cmd/api` and follow each handler through its calls to where the data comes from. Report hardcoded or stubbed data as such, and name a database, queue or external API only when the code reaches one. Done when every registered route has a call chain with `file:line` for each hop.
++
++3. **Check the boundaries.** The expected direction, inferred from the current imports, is `cmd` → `internal/handler` → `internal/service` → `internal/repository`. Look for imports that reverse or skip a layer, and for types from a lower layer that reach a higher one or the HTTP response. Done when each finding has a `file:line`, or the summary says none were found.
++
++4. **Find the consumers.** Search the other directories under `services/` and `tools/`, and `docker-compose.yml`, for the routes and the service's address. Done when each route lists its callers or "none found".
++
++5. **Write the summary** with these sections, paths relative to `services/api`:
++
++   - **Overview**: what the service does, in two or three sentences.
++   - **Packages**: table of package, responsibility, internal imports, third-party imports, has tests.
++   - **Routes**: each route with its call chain, data source and consumers.
++   - **Findings**: boundary issues from step 3, ordered by impact.
++   - **Not verified**: what static reading could not settle.
++
++   Done when all five sections are present.

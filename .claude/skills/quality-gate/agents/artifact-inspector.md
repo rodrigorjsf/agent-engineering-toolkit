@@ -35,9 +35,7 @@ Inspect all 4 files in `plugins/agents-initializer/skills/*/SKILL.md`:
 | Delegates to `scope-detector` (init skills) | Agent delegation required | `grep scope-detector` |
 | Delegates to `file-evaluator` (improve skills) | Agent delegation required | `grep file-evaluator` |
 | No inline bash analysis blocks | No shell commands for scanning | Check for code blocks with shell commands doing analysis |
-| References `validation-criteria.md` in a phase | Self-validation required | `grep validation-criteria` |
-| `references/` directory exists alongside | Directory required | `ls` check |
-| `assets/templates/` directory exists alongside | Directory required | `ls` check |
+| `references/` and `assets/templates/` exist when the SKILL.md points into them (`init-agents` and `improve-agents` point to neither) | Directory required by a pointer | `ls` check |
 | No nested `references/references/` paths | One level deep only | Scan for nested patterns |
 
 ### 2. Standalone SKILL.md Files
@@ -54,7 +52,6 @@ Inspect all 4 files in `skills/*/SKILL.md`:
 | Reads `codebase-analyzer.md` reference (init) | Uses converted reference | `grep codebase-analyzer.md` |
 | Reads `file-evaluator.md` reference (improve) | Uses converted reference | `grep file-evaluator.md` |
 | Self-contained (no symlinks, no cross-dir refs) | Fully independent | Check for absolute paths or `../` references |
-| References `validation-criteria.md` in a phase | Self-validation required | `grep validation-criteria` |
 | `references/` directory exists alongside | Directory required | `ls` check |
 | `assets/templates/` directory exists alongside | Directory required | `ls` check |
 
@@ -81,7 +78,7 @@ Inspect all 3 files in `plugins/agents-initializer/agents/*.md`:
 | `description` field present | Required | `grep "^description:"` |
 | `tools` field contains only: Read, Grep, Glob, Bash | Read-only constraint | Parse tools value |
 | `model` field equals "sonnet" | Model constraint | `grep "^model:"` |
-| `maxTurns` field value is 15–20 | Runaway prevention | Parse maxTurns value |
+| `maxTurns`, when present, is an integer | Optional field | Parse maxTurns value |
 | No agent spawning instructions | Cannot spawn sub-agents | Check for "delegate to" or "spawn" language in body |
 | No `hooks` or `mcpServers` references | Not allowed in plugin agents | `grep -i "hooks\|mcpServers"` |
 
@@ -91,12 +88,12 @@ Verify required template files exist using `ls`:
 
 | Skill | Required Templates |
 |-------|-------------------|
-| `*/init-agents/assets/templates/` | `root-agents-md.md`, `scoped-agents-md.md`, `domain-doc.md` |
+| `skills/init-agents/assets/templates/` (standalone only) | `root-agents-md.md`, `scoped-agents-md.md`, `domain-doc.md` |
 | `*/init-claude/assets/templates/` | `root-claude-md.md`, `scoped-claude-md.md`, `domain-doc.md`, `claude-rule.md` |
-| `*/improve-agents/assets/templates/` | `root-agents-md.md`, `scoped-agents-md.md`, `domain-doc.md` |
+| `skills/improve-agents/assets/templates/` (standalone only) | `root-agents-md.md`, `scoped-agents-md.md`, `domain-doc.md` |
 | `*/improve-claude/assets/templates/` | `root-claude-md.md`, `scoped-claude-md.md`, `domain-doc.md`, `claude-rule.md` |
 
-Check all 8 skill directories (4 plugin + 4 standalone).
+Check the 4 standalone skill directories and the plugin's `init-claude` and `improve-claude`.
 
 ### 6. Plugin Manifest
 
@@ -141,5 +138,5 @@ For each violation:
 
 **Severity guide:**
 - CRITICAL: hard limit violation (file > 200 lines, agent using wrong model, missing required directory)
-- MAJOR: structural convention violated (missing self-validation, inline analysis in plugin skill, wrong agent delegation)
+- MAJOR: structural convention violated (inline analysis in plugin skill, wrong agent delegation)
 - MINOR: quality convention violated (missing source attribution, missing TOC on long file)

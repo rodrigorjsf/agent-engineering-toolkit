@@ -15,9 +15,8 @@ Source: `.claude/rules/plugin-skills.md`, `.claude/rules/reference-files.md`,
 6. [Docs Drift Checks](#docs-drift-checks)
 7. [Red-Green Scenario Checks](#red-green-scenario-checks)
 8. [Plugin Manifest Checks](#plugin-manifest-checks)
-9. [Canonical Semantic-Tag Convention Checks](#canonical-semantic-tag-convention-checks)
-10. [Severity Classification](#severity-classification)
-11. [Report Template](#report-template)
+9. [Severity Classification](#severity-classification)
+10. [Report Template](#report-template)
 
 ---
 
@@ -34,11 +33,10 @@ Applies to all 8 skills: `create-skill`, `improve-skill`, `create-hook`, `improv
 | P4 | Body < 500 lines | Hard limit | CRITICAL |
 | P5 | Create skills delegate to `artifact-analyzer` | Required | CRITICAL |
 | P6 | Improve skills delegate to type-specific evaluator (`skill-evaluator`, `hook-evaluator`, `rule-evaluator`, `subagent-evaluator`) | Required | CRITICAL |
-| P7 | Improve skills also reference `artifact-analyzer` for broader context when needed | Required | CRITICAL |
+| P7 | Improve skills other than `improve-skill` also reference `artifact-analyzer` for broader context when needed | Required | CRITICAL |
 | P8 | No inline bash analysis blocks (plugin skills must not run bash for analysis) | Prohibited | MAJOR |
-| P9 | Self-validation phase references `*-validation-criteria.md` | Required | MAJOR |
-| P10 | `references/` directory exists alongside SKILL.md | Required | CRITICAL |
-| P11 | `assets/templates/` directory exists alongside SKILL.md | Required | CRITICAL |
+| P10 | Every `references/` file is pointed to by its skill or agent, and every pointer resolves (`scripts/plugin_lint.py`) | Required | CRITICAL |
+| P11 | Every `assets/templates/` file is pointed to by its skill or agent, and every pointer resolves (`scripts/plugin_lint.py`) | Required | CRITICAL |
 | P12 | References one level deep — no nested `references/references/` paths | Required | MAJOR |
 
 ---
@@ -80,7 +78,6 @@ Applies to all templates in `plugins/agent-customizer/skills/*/assets/templates/
 | # | Check | Threshold | Severity |
 |---|-------|-----------|----------|
 | T1 | Template exists for the skill's artifact type | Required | CRITICAL |
-| T2 | HTML comment metadata block present (`<!-- TEMPLATE: ... -->`) | Required | MAJOR |
 | T3 | Placeholders use bracket convention: `[PLACEHOLDER_NAME]` | Required | MINOR |
 
 ---
@@ -91,19 +88,15 @@ Shared files must be byte-identical across create/improve pairs.
 
 | # | Shared File Group | Copies | Severity |
 |---|------------------|--------|----------|
-| X1 | `prompt-engineering-strategies.md` | All 8 skills | MAJOR |
-| X2 | `skill-validation-criteria.md` | create-skill ↔ improve-skill | MAJOR |
+| X1 | `prompt-engineering-strategies.md` | The six hook, rule and subagent skills | MAJOR |
 | X3 | `hook-validation-criteria.md` | create-hook ↔ improve-hook | MAJOR |
 | X4 | `rule-validation-criteria.md` | create-rule ↔ improve-rule | MAJOR |
 | X5 | `subagent-validation-criteria.md` | create-subagent ↔ improve-subagent | MAJOR |
-| X6 | `skill-authoring-guide.md` | create-skill ↔ improve-skill | MAJOR |
 | X7 | `hook-authoring-guide.md` | create-hook ↔ improve-hook | MAJOR |
 | X8 | `rule-authoring-guide.md` | create-rule ↔ improve-rule | MAJOR |
 | X9 | `subagent-authoring-guide.md` | create-subagent ↔ improve-subagent | MAJOR |
-| X10 | `skill-format-reference.md` | create-skill ↔ improve-skill | MAJOR |
 | X11 | `hook-events-reference.md` | create-hook ↔ improve-hook | MAJOR |
 | X12 | `subagent-config-reference.md` | create-subagent ↔ improve-subagent | MAJOR |
-| X13 | Template `skill-md.md` | create-skill ↔ improve-skill | MAJOR |
 | X14 | Template `subagent-definition.md` | create-subagent ↔ improve-subagent | MAJOR |
 
 ---
@@ -127,10 +120,12 @@ Delegated to `plugins/agent-customizer/agents/docs-drift-checker.md` using
 
 | # | Scenario | Threshold | Severity |
 |---|---------|-----------|----------|
-| G1 | S5 create-simple: all 4 artifact types produce valid output | GREEN required | MAJOR |
-| G2 | S6 create-complex: all 4 artifact types handle monorepo context | GREEN required | MAJOR |
-| G3 | S7 improve-bloated: all planted violations detected per artifact type | GREEN required | MAJOR |
-| G4 | S8 improve-reasonable: surgical changes only; ≤ 2 MEDIUM per type | GREEN required | MAJOR |
+| G1 | S5 create-simple: all 4 artifact types produce valid output | Every cell GREEN (`.claude/PRPs/tests/executed-runs.md`) | MAJOR |
+| G2 | S6 create-complex: all 4 artifact types handle monorepo context | Every cell GREEN (`.claude/PRPs/tests/executed-runs.md`) | MAJOR |
+| G3 | S7 improve-bloated: all planted violations detected per artifact type | Every cell GREEN (`.claude/PRPs/tests/executed-runs.md`) | MAJOR |
+| G4 | S8 improve-reasonable: surgical changes only; ≤ 2 suggestions per type | Every cell GREEN (`.claude/PRPs/tests/executed-runs.md`) | MAJOR |
+
+`NOT RUN` cells are reported with their reason and never counted as passed.
 
 ---
 
@@ -143,62 +138,6 @@ Applies to `plugins/agent-customizer/.claude-plugin/plugin.json`
 | M1 | `name` field matches directory name `agent-customizer` | Required | CRITICAL |
 | M2 | `repository` URL resolves (if present) | Required | MAJOR |
 | M3 | `description` non-empty | Required | MAJOR |
-
----
-
-## Canonical Semantic-Tag Convention Checks
-
-Applies to all SKILL.md bodies under `plugins/agent-customizer/skills/**/SKILL.md` and all
-subagent bodies under `plugins/agent-customizer/agents/**/*.md`.
-Source: `wiki/knowledge/skill-body-convention.md`, `docs/adr/0007-skill-body-semantic-tag-convention.md`
-
-### Skill targets (`plugins/agent-customizer/skills/**/SKILL.md`)
-
-Mandatory tags: `<TRIGGER>`, `<BEHAVIOUR>`, `<HARD_RULES>` (or legacy `<RULES>` alias), `<PROCESS>`
-containing at least one `<PHASE id="N" name="X">`.
-
-| # | Check | Tier | Severity |
-|---|-------|------|----------|
-| V1 | `<TRIGGER>` present in body | Hard-fail if absent | CRITICAL |
-| V2 | `<BEHAVIOUR>` present in body | Hard-fail if absent | CRITICAL |
-| V3 | `<HARD_RULES>` or `<RULES>` alias present in body | Hard-fail if absent | CRITICAL |
-| V4 | `<PROCESS>` present in body | Hard-fail if absent | CRITICAL |
-| V5 | `<PROCESS>` contains at least one `<PHASE>` | Hard-fail if zero `<PHASE>` | CRITICAL |
-| V6 | Every `<PHASE>` carries a mandatory `id=` attribute | Hard-fail if `id=` absent | CRITICAL |
-| V7 | All opened tags have a matching closing tag (no unbalanced open/close) | Hard-fail if unbalanced | CRITICAL |
-| V8 | All attribute values are properly quoted (no bare `=`, no unterminated quotes) | Hard-fail if malformed | CRITICAL |
-| V9 | All attribute names belong to the closed set: `avoid`, `always`, `when`, `name`, `id`, `priority` | Warn if non-canonical | MAJOR |
-| V10 | `<RULES>` occurrences reported as informational `<HARD_RULES>` alias candidates | Informational (not a fail or warn) | — |
-
-### Subagent targets (`plugins/agent-customizer/agents/**/*.md`)
-
-Mandatory tags: `<BEHAVIOUR>`, `<HARD_RULES>` (or `<RULES>` alias), `<PROCESS>` with at least one
-`<PHASE id="N" name="X">`. `<TRIGGER>` is OPTIONAL for subagents — its absence is SILENT (never a
-finding).
-
-| # | Check | Tier | Severity |
-|---|-------|------|----------|
-| VA1 | `<BEHAVIOUR>` present in body | Hard-fail if absent | CRITICAL |
-| VA2 | `<HARD_RULES>` or `<RULES>` alias present in body | Hard-fail if absent | CRITICAL |
-| VA3 | `<PROCESS>` present in body | Hard-fail if absent | CRITICAL |
-| VA4 | `<PROCESS>` contains at least one `<PHASE>` | Hard-fail if zero `<PHASE>` | CRITICAL |
-| VA5 | Every `<PHASE>` carries a mandatory `id=` attribute | Hard-fail if `id=` absent | CRITICAL |
-| VA6 | All opened tags have a matching closing tag | Hard-fail if unbalanced | CRITICAL |
-| VA7 | All attribute values properly quoted | Hard-fail if malformed | CRITICAL |
-| VA8 | All attribute names in closed set | Warn if non-canonical | MAJOR |
-| VA9 | `<TRIGGER>` absence | Silent — no finding | — |
-| VA10 | `<RULES>` occurrences reported as informational `<HARD_RULES>` alias candidates | Informational (not a fail or warn) | — |
-
-### Fixture corpus
-
-The golden fixture corpus for these checks lives under
-`.claude/skills/agent-customizer-quality-gate/assets/fixtures/`.
-
-- `skill/` — 10 fixtures for skill-body validation (see `skill/MANIFEST.md`)
-- `subagent/` — 10 fixtures for subagent-body validation (see `subagent/MANIFEST.md`)
-
-Running the checks above against the corpus MUST produce the verdict documented in each MANIFEST.
-Any mismatch means the strictness-tier text above is ambiguous and must be tightened.
 
 ---
 
@@ -226,11 +165,10 @@ Use this structure for `.specs/reports/agent-customizer-quality-gate-[YYYY-MM-DD
 | Category | Checks | Passed | Failed | Status |
 |----------|--------|--------|--------|--------|
 | Static Artifact Compliance | [N] | [N] | [N] | PASS/FAIL |
-| Intra-Plugin Parity | 14 | [N] | [N] | PASS/FAIL |
+| Intra-Plugin Parity | 9 | [N] | [N] | PASS/FAIL |
 | Docs Drift | [N] | [N] | [N] | PASS/FAIL |
 | Red-Green Scenario Coverage | 16 | [N] | [N] | PASS/FAIL |
 | Plugin Manifest | 3 | [N] | [N] | PASS/FAIL |
-| Canonical Semantic-Tag Convention | [N] | [N] | [N] | PASS/FAIL |
 | **OVERALL** | [N] | [N] | [N] | **FAIL** |
 
 ## Findings

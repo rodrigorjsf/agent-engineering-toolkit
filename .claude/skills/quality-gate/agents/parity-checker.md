@@ -22,7 +22,7 @@ You are a cross-distribution consistency auditor for the agents-initializer proj
 
 These files are intentionally shared across skills. All intended copies within each listed parity family must be byte-for-byte identical.
 
-**SCG-01 / SCG-03 / SCG-04 non-cursor family (agents-initializer + standalone; 8 copies):**
+**SCG-01 / SCG-03 / SCG-04 non-cursor family (agents-initializer Claude pair + standalone; 6 copies):**
 
 ```bash
 md5sum plugins/agents-initializer/skills/*/references/context-optimization.md \
@@ -38,16 +38,14 @@ md5sum plugins/agents-initializer/skills/*/references/progressive-disclosure-gui
        skills/*/references/progressive-disclosure-guide.md
 ```
 
-**SCG-05 / SCG-06 non-cursor family (improve plugin + standalone; 4 copies):**
+**SCG-05 / SCG-06 non-cursor family (improve-claude plugin + standalone improve skills; 3 copies):**
 
 ```bash
-md5sum plugins/agents-initializer/skills/improve-agents/references/automation-migration-guide.md \
-       plugins/agents-initializer/skills/improve-claude/references/automation-migration-guide.md \
+md5sum plugins/agents-initializer/skills/improve-claude/references/automation-migration-guide.md \
        skills/improve-agents/references/automation-migration-guide.md \
        skills/improve-claude/references/automation-migration-guide.md
 
-md5sum plugins/agents-initializer/skills/improve-agents/references/evaluation-criteria.md \
-       plugins/agents-initializer/skills/improve-claude/references/evaluation-criteria.md \
+md5sum plugins/agents-initializer/skills/improve-claude/references/evaluation-criteria.md \
        skills/improve-agents/references/evaluation-criteria.md \
        skills/improve-claude/references/evaluation-criteria.md
 ```
@@ -104,15 +102,11 @@ md5sum skills/improve-agents/references/file-evaluator.md \
 Templates are checked by intended parity family. Cursor or lifecycle-specific variants are split out when the registry allows different content.
 
 ```bash
-# root/scoped AGENTS template families: agents-initializer + standalone
-md5sum plugins/agents-initializer/skills/init-agents/assets/templates/root-agents-md.md \
-       plugins/agents-initializer/skills/improve-agents/assets/templates/root-agents-md.md \
-       skills/init-agents/assets/templates/root-agents-md.md \
+# root/scoped AGENTS template families: standalone only (the plugin's AGENTS.md pair has no templates)
+md5sum skills/init-agents/assets/templates/root-agents-md.md \
        skills/improve-agents/assets/templates/root-agents-md.md
 
-md5sum plugins/agents-initializer/skills/init-agents/assets/templates/scoped-agents-md.md \
-       plugins/agents-initializer/skills/improve-agents/assets/templates/scoped-agents-md.md \
-       skills/init-agents/assets/templates/scoped-agents-md.md \
+md5sum skills/init-agents/assets/templates/scoped-agents-md.md \
        skills/improve-agents/assets/templates/scoped-agents-md.md
 
 # claude-md families: plugin + standalone
@@ -126,7 +120,7 @@ md5sum plugins/agents-initializer/skills/init-claude/assets/templates/scoped-cla
        skills/init-claude/assets/templates/scoped-claude-md.md \
        skills/improve-claude/assets/templates/scoped-claude-md.md
 
-# domain-doc: all 8 skills
+# domain-doc: every skill that carries it
 md5sum plugins/agents-initializer/skills/*/assets/templates/domain-doc.md \
        skills/*/assets/templates/domain-doc.md
 
@@ -140,14 +134,12 @@ md5sum plugins/cursor-initializer/skills/*/assets/templates/domain-doc.md
 md5sum plugins/agents-initializer/skills/init-claude/assets/templates/claude-rule.md \
        skills/init-claude/assets/templates/claude-rule.md
 
-md5sum plugins/agents-initializer/skills/improve-agents/assets/templates/claude-rule.md \
-       plugins/agents-initializer/skills/improve-claude/assets/templates/claude-rule.md \
+md5sum plugins/agents-initializer/skills/improve-claude/assets/templates/claude-rule.md \
        skills/improve-agents/assets/templates/claude-rule.md \
        skills/improve-claude/assets/templates/claude-rule.md
 
 # hook-config families
-md5sum plugins/agents-initializer/skills/improve-agents/assets/templates/hook-config.md \
-       plugins/agents-initializer/skills/improve-claude/assets/templates/hook-config.md
+md5sum plugins/agents-initializer/skills/improve-claude/assets/templates/hook-config.md
 
 md5sum plugins/agent-customizer/skills/create-hook/assets/templates/hook-config.md \
        plugins/agent-customizer/skills/improve-hook/assets/templates/hook-config.md \
@@ -155,8 +147,7 @@ md5sum plugins/agent-customizer/skills/create-hook/assets/templates/hook-config.
        skills/improve-hook/assets/templates/hook-config.md
 
 # skill template family (non-cursor improve)
-md5sum plugins/agents-initializer/skills/improve-agents/assets/templates/skill.md \
-       plugins/agents-initializer/skills/improve-claude/assets/templates/skill.md \
+md5sum plugins/agents-initializer/skills/improve-claude/assets/templates/skill.md \
        skills/improve-agents/assets/templates/skill.md \
        skills/improve-claude/assets/templates/skill.md
 
@@ -193,12 +184,12 @@ Return exactly this structure:
 ### Parity Matrix
 | File Group | Copies | Status | Notes |
 |------------|--------|--------|-------|
-| context-optimization.md (8 copies) | 8 | [MATCH/MISMATCH] | |
-| validation-criteria.md (8 copies) | 8 | [MATCH/MISMATCH] | |
-| what-not-to-include.md (8 copies) | 8 | [MATCH/MISMATCH] | |
-| progressive-disclosure-guide.md (8 copies) | 8 | [MATCH/MISMATCH] | |
-| automation-migration-guide.md (4 copies) | 4 | [MATCH/MISMATCH] | |
-| evaluation-criteria.md (4 copies) | 4 | [MATCH/MISMATCH] | |
+| context-optimization.md (6 copies) | 6 | [MATCH/MISMATCH] | |
+| validation-criteria.md (6 copies) | 6 | [MATCH/MISMATCH] | |
+| what-not-to-include.md (6 copies) | 6 | [MATCH/MISMATCH] | |
+| progressive-disclosure-guide.md (6 copies) | 6 | [MATCH/MISMATCH] | |
+| automation-migration-guide.md (3 copies) | 3 | [MATCH/MISMATCH] | |
+| evaluation-criteria.md (3 copies) | 3 | [MATCH/MISMATCH] | |
 | claude-rules-system.md (4 copies) | 4 | [MATCH/MISMATCH] | |
 | cursor context-optimization.md (2 copies) | 2 | [MATCH/MISMATCH] | |
 | cursor validation-criteria.md (2 copies) | 2 | [MATCH/MISMATCH] | |
@@ -207,14 +198,14 @@ Return exactly this structure:
 | scope-detector.md (2 copies) | 2 | [MATCH/MISMATCH] | |
 | codebase-analyzer.md (4 copies) | 4 | [MATCH/MISMATCH] | |
 | file-evaluator.md (2 copies) | 2 | [MATCH/MISMATCH] | |
-| root-agents-md.md templates | 4 | [MATCH/MISMATCH] | |
-| scoped-agents-md.md templates | 4 | [MATCH/MISMATCH] | |
+| root-agents-md.md templates | 2 | [MATCH/MISMATCH] | |
+| scoped-agents-md.md templates | 2 | [MATCH/MISMATCH] | |
 | root-claude-md.md templates | 4 | [MATCH/MISMATCH] | |
 | scoped-claude-md.md templates | 4 | [MATCH/MISMATCH] | |
-| domain-doc.md templates | 8 | [MATCH/MISMATCH] | |
+| domain-doc.md templates | 6 | [MATCH/MISMATCH] | |
 | cursor domain-doc.md templates | 2 | [MATCH/MISMATCH] | |
 | init claude-rule.md templates | 2 | [MATCH/MISMATCH] | |
-| improve claude-rule.md templates | 4 | [MATCH/MISMATCH] | |
+| improve claude-rule.md templates | 3 | [MATCH/MISMATCH] | |
 | agents-init hook-config.md templates | 2 | [MATCH/MISMATCH] | |
 | create/improve hook-config.md templates | 4 | [MATCH/MISMATCH] | |
 | non-cursor skill.md templates | 4 | [MATCH/MISMATCH] | |

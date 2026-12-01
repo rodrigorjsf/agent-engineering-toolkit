@@ -1,14 +1,14 @@
 ---
 name: cursor-customizer-quality-gate
-description: "Performs a complete quality gate analysis of the cursor-customizer plugin. Validates all artifacts against documented Cursor-platform conventions, checks intra-plugin shared-copy parity, runs docs drift detection, evaluates red-green test scenarios, and generates a structured findings report compatible with /prp-core:prp-prd when issues are found."
+description: "Performs a complete quality gate analysis of the cursor-customizer plugin. Validates all artifacts against documented Cursor-platform conventions, checks intra-plugin shared-copy parity, runs docs drift detection, executes red-green test scenarios, and generates a structured findings report compatible with /prp-core:prp-prd when issues are found."
 ---
 
 # Cursor-Customizer Quality Gate Analysis
 
 Perform a complete quality gate of the cursor-customizer plugin. This meta-skill validates every
 artifact against documented Cursor-platform conventions, verifies intra-plugin shared-copy
-consistency, detects docs drift via the plugin's own `docs-drift-checker` subagent, and evaluates
-whether all 8 skills are structurally capable of passing all test scenarios.
+consistency, detects docs drift via the plugin's own `docs-drift-checker` subagent, and runs
+the test scenarios against the real skills.
 
 **Scope:** `plugins/cursor-customizer/` — 8 SKILL.md files, 6 Cursor-native subagent files,
 30+ reference files, 8 template directories, plugin manifest, and the docs drift manifest.
@@ -19,9 +19,9 @@ whether all 8 skills are structurally capable of passing all test scenarios.
 `docs/adr/0002-product-strict-research-foundation.md`,
 `docs/adr/0003-cursor-skills-default-path.md`.
 
-**Test scenarios:** `.claude/PRPs/tests/scenarios/` — `create-simple-artifact.md`,
+**Test scenarios:** `.claude/PRPs/tests/scenarios/cursor/` — `create-simple-artifact.md`,
 `create-complex-artifact.md`, `improve-bloated-artifact.md`, `improve-reasonable-artifact.md`
-(four families × four artifact types each).
+(four families × four artifact types each, in the dialect Cursor accepts).
 
 **Report output:** `.specs/reports/cursor-customizer-quality-gate-[YYYY-MM-DD]-findings.md`
 (only generated when issues are found).
@@ -72,89 +72,32 @@ Task tool, with this appended instruction:
 
 ---
 
-## Phase 4: Red-Green Scenario Evaluation
+## Phase 4: Executed Scenario Runs
 
-Read `.claude/skills/cursor-customizer-quality-gate/agents/scenario-evaluator.md`. Skip the YAML
-frontmatter block. Use the remaining content as base evaluator instructions.
+Run every cell of the scenarios below with the procedure in `.claude/PRPs/tests/executed-runs.md`, section "Cursor plugins": `scripts/scenario_run.py run --harness cursor --plugin plugins/cursor-customizer` executes the skill in the real Cursor agent harness against the Cursor-dialect fixtures with scripted answers, and the blind Opus judge scores the output with `.claude/PRPs/tests/rubric.md`. Do not read the skills and reason about whether they would pass.
 
-**Spawn all 4 agents simultaneously in a single response** using the Task tool (one call per scenario
-— do not wait between them). For each agent, combine the scenario-evaluator instructions with this
-appended instruction:
+| Scenario | Scenario Path | Cells |
+|----------|---------------|-------|
+| S5-cursor | `.claude/PRPs/tests/scenarios/cursor/create-simple-artifact.md` | `create-skill`, `create-hook`, `create-rule`, `create-subagent` |
+| S6-cursor | `.claude/PRPs/tests/scenarios/cursor/create-complex-artifact.md` | `create-skill`, `create-hook`, `create-rule`, `create-subagent` |
+| S7-cursor | `.claude/PRPs/tests/scenarios/cursor/improve-bloated-artifact.md` | `improve-skill`, `improve-hook`, `improve-rule`, `improve-subagent` |
+| S8-cursor | `.claude/PRPs/tests/scenarios/cursor/improve-reasonable-artifact.md` | `improve-skill`, `improve-hook`, `improve-rule`, `improve-subagent` |
 
-> **Your scenario to evaluate:** Read the scenario file at `[SCENARIO_PATH]` and evaluate the
-> cursor-customizer plugin version of all 4 artifact types covered by it.
+A cell that the scenario's `Cells` table marks `NOT RUN` is reported `NOT RUN` with the reason written there, and is never counted as passed. Every create cell is in that state until a project fixture exists.
 
-| Agent | Scenario Path |
-|-------|--------------|
-| Agent 1 | `.claude/PRPs/tests/scenarios/create-simple-artifact.md` |
-| Agent 2 | `.claude/PRPs/tests/scenarios/create-complex-artifact.md` |
-| Agent 3 | `.claude/PRPs/tests/scenarios/improve-bloated-artifact.md` |
-| Agent 4 | `.claude/PRPs/tests/scenarios/improve-reasonable-artifact.md` |
-
-**Wait for all 4 to complete.** Collect outputs as `scenario_reports[1..4]`. Each contains:
-- Scenario ID, target skills, RED baseline description
-- GREEN assessment per artifact type: PASS / FAIL / PARTIAL
-- Gap list: guidance missing from skill that would cause a failure
+The cells are independent, so run them one after another or side by side. Mark each cell GREEN or RED as "Using a run as a gate" in the procedure says. Collect the outcome of each scenario as `scenario_reports[1..4]`, each with the cells, their verdicts, the failing items and the path of each `score.json`.
 
 ---
 
-## Phase 5: Canonical Semantic-Tag Convention Checks
+## Phase 5: Findings Synthesis
 
-Read `.claude/skills/cursor-customizer-quality-gate/references/quality-gate-criteria.md`
-Section `## Canonical Semantic-Tag Convention Checks`.
-
-**Skill targets** — for each file matching `plugins/cursor-customizer/skills/**/SKILL.md`:
-
-1. Parse the body (everything after the closing `---` of the YAML frontmatter).
-2. Apply checks V1–V9 from the criteria reference using the strictness tiers below.
-3. For any `<RULES>` occurrence, record it as an **informational alias candidate** (not a fail,
-   not a warn — surface it as: "File X uses `<RULES>`; consider renaming to `<HARD_RULES>` on
-   next touch (legacy alias — satisfies the V3 check)").
-
-**Subagent targets** — for each file matching `plugins/cursor-customizer/agents/**/*.md`:
-
-1. Parse the body after the YAML frontmatter.
-2. Apply checks VA1–VA8. `<TRIGGER>` absence is **silent** — do not record it as a finding.
-3. For any `<RULES>` occurrence, record as informational (same rule as above).
-
-Note: this plugin's Cursor subagents use `model: inherit` and `readonly: true` frontmatter (plugin policy; Cursor also accepts a model ID and `is_background`). The body convention
-(semantic tags) is platform-agnostic — the same strictness tiers apply regardless of frontmatter.
-
-**Strictness tiers (apply verbatim):**
-
-| Tier | Trigger | Action |
-|------|---------|--------|
-| Hard-fail | Any mandatory tag missing; unbalanced open/close tag; malformed attribute syntax (`id=` absent on `<PHASE>`, unquoted attribute value, stray `=`, unterminated quote) | Record as CRITICAL finding; counts toward FAIL |
-| Warn | Non-canonical attribute name (outside `avoid`, `always`, `when`, `name`, `id`, `priority`) | Record as MAJOR warning; does not block PASS |
-| Silent | Absence of optional tag; `<TRIGGER>` absent in subagent body | No finding |
-| Informational | `<RULES>` present (legacy alias) | Surface as alias candidate note; no verdict impact |
-
-**Fixture corpus validation** — after checking the live plugin files, validate the golden corpus at
-`.claude/skills/agent-customizer-quality-gate/assets/fixtures/`:
-
-- Run each `skill/*.md` fixture through V1–V9 checks and confirm the verdict matches
-  `skill/MANIFEST.md`.
-- Run each `subagent/*.md` fixture through VA1–VA8 checks and confirm the verdict matches
-  `subagent/MANIFEST.md`.
-- Any mismatch between observed verdict and MANIFEST verdict is itself a CRITICAL finding.
-
-Collect structured output as `tag_convention_report`, which contains:
-- Per-file check results for each skill and subagent body
-- Informational `<RULES>` alias candidate list
-- Fixture corpus validation results (pass/mismatch per fixture)
-
----
-
-## Phase 6: Findings Synthesis
-
-Aggregate all outputs from Phases 1–5.
+Aggregate all outputs from Phases 1–4.
 
 Read `.claude/skills/cursor-customizer-quality-gate/references/quality-gate-criteria.md` Sections
 `## Plugin SKILL.md Checks`, `## Cursor Subagent Checks`, `## Reference File Checks`,
 `## Template File Checks`, `## Intra-Plugin Parity Checks`, `## Docs Drift Checks`,
-`## Red-Green Scenario Checks`, `## Plugin Manifest Checks`,
-`## Canonical Semantic-Tag Convention Checks`, and
-`## Known-Accepted Exceptions`. Cross-reference those category headings against Phase 1–5 results
+`## Red-Green Scenario Checks`, `## Plugin Manifest Checks`, and
+`## Known-Accepted Exceptions`. Cross-reference those category headings against Phase 1–4 results
 to confirm full coverage. Apply the documented known-accepted exceptions before classifying
 findings — those exceptions must NOT appear as violations in the final report.
 
@@ -170,7 +113,6 @@ Intra-Plugin Parity                  19    [N]     [N]   [PASS/FAIL]
 Docs Drift                          [N]    [N]     [N]   [PASS/FAIL]
 Red-Green Scenario Coverage          16    [N]     [N]   [PASS/FAIL]
 Plugin Manifest                       3    [N]     [N]   [PASS/FAIL]
-Canonical Semantic-Tag Convention   [N]    [N]     [N]   [PASS/FAIL]
 ─────────────────────────────────────────────────────────────
 OVERALL                             [N]    [N]     [N]   [PASS/FAIL]
 ═══════════════════════════════════════════════════════════

@@ -39,8 +39,8 @@ projectx/
 │       ├── internal/
 │       └── go.mod
 ├── shared/
-│   ├── proto/             ← Protobuf definitions [STALE: moved to infra/proto]
-│   └── schemas/           ← JSON schemas [STALE: moved to infra/schemas]
+│   ├── proto/             ← Protobuf definitions
+│   └── schemas/           ← JSON schemas
 ├── infra/
 │   ├── proto/
 │   ├── schemas/
@@ -51,7 +51,7 @@ projectx/
 
 ## Development Setup
 
-To set up the project for the first time, you need to install all the required dependencies. Start by installing Python 3.11 or higher. <!-- MIGRATION_TEST: DELETE_CANDIDATE — version inferable from pyproject.toml requires-python field --> Then install Go 1.21. Then install the required Python packages by running:
+To set up the project for the first time, you need to install all the required dependencies. Start by installing Python 3.11 or higher. Then install Go 1.21. Then install the required Python packages by running:
 
 ```bash
 pip install -e ".[dev]"
@@ -75,7 +75,7 @@ Imports should be sorted using isort conventions: standard library first, then t
 
 Type hints are required for all public functions. Use `Optional[X]` instead of `X | None` for compatibility with Python 3.9. Always annotate return types.
 
-In the `services/auth/` directory, always use absolute imports (e.g., `from src.auth.models import User`, not relative imports). <!-- MIGRATION_TEST: RULE_CANDIDATE — path-scoped, belongs in services/auth/AGENTS.md -->
+In the `services/auth/` directory, always use absolute imports (e.g., `from src.auth.models import User`, not relative imports).
 
 ### Testing with pytest
 
@@ -109,10 +109,9 @@ Always use specific exception types. Never use bare `except:` clauses. Log excep
 
 ### Logging
 
-Use the standard Python `logging` module. The root logger is configured in `services/auth/src/main.py`. [STALE: the logging config moved to infra/logging.py]. Use `__name__` as the logger name. Log at DEBUG level during development, INFO in production.
+Use the standard Python `logging` module. The root logger is configured in `services/auth/src/main.py`. Use `__name__` as the logger name. Log at DEBUG level during development, INFO in production.
 
 ## Go Development Conventions
-<!-- MIGRATION_TEST: SKILL_CANDIDATE — 35+ line domain block, irrelevant to Python/UI work sessions -->
 
 ### Code Style and Naming
 
@@ -187,7 +186,7 @@ The CI pipeline runs on GitHub Actions. On every pull request:
 3. Unit tests
 4. Integration tests (with Docker)
 
-The pipeline configuration is in `.github/workflows/ci.yml`. [STALE: moved to .github/workflows/main.yml]
+The pipeline configuration is in `.github/workflows/ci.yml`.
 
 To run the full CI checks locally:
 
@@ -197,7 +196,7 @@ make ci
 
 This runs ruff, mypy, and pytest for Python services, and golangci-lint and go test for Go services.
 
-ALWAYS run `make lint` before committing any changes to ensure CI linting passes. <!-- MIGRATION_TEST: HOOK_CANDIDATE — deterministic, pre-commit enforceable -->
+ALWAYS run `make lint` before committing any changes to ensure CI linting passes.
 
 ## Indentation Policy
 
@@ -223,4 +222,4 @@ The following environment variables are required:
 - `LOG_LEVEL`: Logging level (DEBUG, INFO, WARNING, ERROR)
 - `ENVIRONMENT`: Environment name (development, staging, production)
 
-All environment variables are documented in `services/auth/docs/env.md` [STALE: file renamed to infra/docs/environment.md].
+All environment variables are documented in `services/auth/docs/env.md`.

@@ -71,7 +71,7 @@ Total pages: **49**
 | -------------------------- | ------------------------------------------------------------------------------------------------------ |
 | [[agent-skills-standard]]  | Open specification, frontmatter, progressive disclosure loading                                        |
 | [[skill-authoring]]        | Eval-driven iteration, description optimization, script bundling                                       |
-| [[skill-body-convention]]  | Project-internal canonical tag vocabulary, artifact format routing, HTML baseline (ADR-0007)           |
+| [[skill-body-convention]]  | Retired 2026-11-29: plugin component bodies are plain Markdown, no tag vocabulary (ADR-0019)           |
 
 ## API & Tooling
 

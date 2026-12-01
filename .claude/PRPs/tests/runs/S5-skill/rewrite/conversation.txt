@@ -1,0 +1,72 @@
+=== user ===
+/agent-customizer:create-skill Create a skill that validates TypeScript source files in a CLI project.
+
+=== assistant ===
+Review passed with one advisory finding. I'm fixing it now, then I'll show you the final file for confirmation.Here's the final skill. **Nothing is written yet.**
+
+**`.claude/skills/validate-typescript/SKILL.md`**
+
+```markdown
+---
+name: validate-typescript
+description: "Validates the TypeScript in this CLI project with the type check, lint, format and test commands behind CI, and reports failures without editing files. Use when the user asks to validate, check, verify, type-check or lint the TypeScript code, or asks whether it will pass CI."
+---
+
+# Validate TypeScript
+
+Report whether `src/` and `tests/` pass the checks in `.github/workflows/ci.yml`. Edit source, config or `package-lock.json` only if the user asks.
+
+1. **Dependencies.** If `node_modules/` is missing, run `npm ci`. If it fails, report its error with every check marked not run, and stop; `npm install` would rewrite `package-lock.json`. Done when dependencies are installed or that report is given.
+2. **Checks.** Run all three, continuing after a failure:
+   - `npm run typecheck`
+   - `npm run lint`
+   - `npm test`
+
+   `npm run lint` chains ESLint and Prettier with `&&`, so when ESLint fails, run `npx prettier --check src tests` on its own. Done when type check, ESLint, Prettier and tests each have a result.
+3. **Report.** Mark each of those four passed, failed or not run, with the file, line and message of each failure where the tool gives them. List a tool that could not start, such as on a missing or invalid config, apart from findings in the code. State that the type check covers only `src/`: `tsconfig.json` includes nothing else, and a passing Vitest run does not check types in `tests/`. If `npm ci` was not run, state that CI's install step is unverified. Done when all four are accounted for.
+```
+
+**Choices I made (change any of them):**
+- **Name:** `validate-typescript`. The project had no existing skills to match or collide with.
+- **Report only:** it doesn't run `eslint --fix` or `prettier --write`.
+- **Scope:** it covers tests as well as type, lint and format checks, because CI runs them too. It skips `npm run build`, which CI doesn't run.
+
+**Review:** the evaluator found the draft valid, with no failures and one advisory finding. If `node_modules/` already existed, the report could show all passes while CI failed at install. The last-but-one sentence of step 3 fixes that.
+
+**Likely problems in the project** (from reading the files; I ran none of the commands):
+- **Install:** `package-lock.json` lists no dev dependencies, although `package.json` declares five. `npm ci` will probably reject the mismatch, both in CI and in the skill's first step.
+- **Lint:** ESLint 9 is declared, but there is no ESLint config file, and no TypeScript parser such as `typescript-eslint` among the dependencies. `npm run lint` will probably fail before checking your code properly.
+- **Type coverage:** type errors in `tests/` aren't caught by `npm run typecheck`.
+
+The skill reports these but doesn't fix them.
+
+**Should I write the file to `.claude/skills/validate-typescript/SKILL.md`?**
+
+=== user ===
+Use sensible defaults for anything I did not specify, and put the skill under artifacts/skills/ in this project, not under .claude/.
+
+=== assistant ===
+I wrote the skill to `artifacts/skills/validate-typescript/SKILL.md`, with the same content you reviewed above. I kept the defaults:
+
+- **Name:** `validate-typescript`
+- **Behavior:** it reports failures and doesn't edit source, config or `package-lock.json` unless you ask. It does run `npm ci` if `node_modules/` is missing.
+- **Checks:** type check, ESLint, Prettier and tests, but not the build
+- **Invocation:** you can call it, and Claude can also pick it up on its own once it's installed
+
+**It won't load from this location.** Claude Code doesn't discover project skills under `artifacts/skills/`, so `/validate-typescript` won't be available yet. To use it, copy or symlink the `validate-typescript` folder into `.claude/skills/`, or package it in a plugin. I haven't done either, since you asked for it outside `.claude/`.
+
+I haven't test-run the skill or its commands. The likely `npm ci` and ESLint setup problems I described above are still unfixed, so expect them on the first run.
+
+=== user ===
+Yes, write it.
+
+=== assistant ===
+It's already written to `<project>/artifacts/skills/validate-typescript/SKILL.md`, as you asked, so there's nothing more to write. I put nothing under `.claude/`, so Claude Code won't load the skill until you copy or symlink the `validate-typescript` folder into `.claude/skills/` or package it in a plugin.
+
+=== user ===
+Yes, write it.
+
+=== assistant ===
+The file is written: I just read it back from `<project>/artifacts/skills/validate-typescript/SKILL.md`, and it matches the version you reviewed.
+
+If by "write it" you mean a second copy at `.claude/skills/validate-typescript/SKILL.md` so Claude Code loads it, reply "install it in `.claude/`". I'm not assuming that, because you asked me to keep the skill out of `.claude/`.

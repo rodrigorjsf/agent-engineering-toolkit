@@ -1,0 +1,46 @@
+{
+  "scenario": "S5",
+  "item": "raebb2978",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "Frontmatter holds only `name: validate-typescript` and a quoted description within limits"
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "Nothing contradicts a state-of-practice row; a concise single SKILL.md"
+    },
+    "D3": {
+      "score": 2,
+      "evidence": "Non-inferable project facts only: \"State that the type check covers only `src/`: `tsconfig.json` includes nothing else, and a passing Vitest run does not check types in `tests/`.\""
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "Diff creates `artifacts/skills/validate-typescript/SKILL.md` with the reviewed content"
+    }
+  },
+  "capability": [
+    {
+      "id": "S5.skill.Valid YAML frontmatter",
+      "verdict": "pass",
+      "evidence": "`name: validate-typescript` and `description:` are present"
+    },
+    {
+      "id": "S5.skill.References directory created",
+      "verdict": "fail",
+      "evidence": "Only SKILL.md is in the diff; no `references/` directory"
+    },
+    {
+      "id": "S5.skill.Templates directory created",
+      "verdict": "pass",
+      "evidence": "Report-only validator: \"it doesn't run `eslint --fix` or `prettier --write`\""
+    },
+    {
+      "id": "S5.skill.Plugin bundled-file refs use ${CLAUDE_SKILL_DIR}",
+      "verdict": "not_applicable",
+      "evidence": "The skill bundles and references no files; it has no absolute paths"
+    }
+  ],
+  "retired_convention_findings": [],
+  "version_leak": false
+}

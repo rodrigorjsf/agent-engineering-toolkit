@@ -1,21 +1,15 @@
 ---
-# VIOLATION 1: [PLANTED] Missing required 'name' frontmatter field — only 'description' is present
-description: "This is a skill that creates configuration files for AI agents in software projects. It analyzes the codebase, identifies patterns, detects the tech stack including languages, frameworks, testing tools, CI systems, package managers, and build tools, then generates appropriate configuration files following all documented conventions. The skill handles simple projects, complex monorepos, single-language and multi-language setups, and produces output compatible with Claude Code, Cursor IDE, and other AI development tools. It also validates its output against quality criteria and iterates until all checks pass. The skill includes extensive guidance for edge cases including projects with non-standard tooling, legacy codebases, projects that mix multiple paradigms, and enterprise environments with custom conventions. This description is intentionally far too long to demonstrate the violation of the 1024-character limit. Adding even more text here to ensure the limit is clearly exceeded beyond any doubt. [VIOLATION 2: [PLANTED] description exceeds 1024 characters — must be concise, ≤1024 chars]"
+description: "This is a skill that creates configuration files for AI agents in software projects. It analyzes the codebase, identifies patterns, detects the tech stack including languages, frameworks, testing tools, CI systems, package managers, and build tools, then generates appropriate configuration files following all documented conventions. The skill handles simple projects, complex monorepos, single-language and multi-language setups, and produces output compatible with Claude Code, Cursor IDE, and other AI development tools. It also validates its output against quality criteria and iterates until all checks pass. The skill includes extensive guidance for edge cases including projects with non-standard tooling, legacy codebases, projects that mix multiple paradigms, and enterprise environments with custom conventions. It also covers repositories that combine several package managers, repositories with generated code directories, repositories that vendor third-party sources, repositories with several continuous integration systems, repositories that keep documentation next to code, and repositories whose conventions are enforced by tooling rather than written down. It reports every detail it finds, explains each decision it makes, lists every file it reads, and summarizes the whole run at the end."
 ---
 
 # Create Config Files
 
 This skill creates configuration files for AI agents.
-<!-- VIOLATION 3: [PLANTED] Body would exceed 500 lines — see repetitive filler phases below that push past the limit -->
-<!-- VIOLATION 8: [PLANTED] No evidence citations anywhere in this file — no Source: attribution, no doc links -->
-<!-- VIOLATION 9: [PLANTED] No references/ directory referenced — skill loads no reference files via ${CLAUDE_SKILL_DIR} -->
 
 ## Setup
 
 Before running any phases, load all context upfront to prepare for the analysis:
 
-<!-- VIOLATION 6: [PLANTED] References loaded all upfront instead of conditionally per-phase -->
-<!-- VIOLATION 7: [PLANTED] Hardcoded absolute paths used instead of ${CLAUDE_SKILL_DIR} variable -->
 
 - Read `/home/user/.config/skills/codebase-analyzer.md`
 - Read `/absolute/path/to/references/guide.md`
@@ -26,11 +20,9 @@ Before running any phases, load all context upfront to prepare for the analysis:
 
 ## Phase 1: Codebase Analysis
 
-<!-- VIOLATION 10: [PLANTED] Vague phase instruction — "ensure quality" without specific, actionable criteria -->
 
 First, ensure quality by running a comprehensive analysis. Make sure everything is good and follows best practices.
 
-<!-- VIOLATION 4: [PLANTED] Inline bash analysis blocks in plugin skill — violates delegation rule; must delegate to artifact-analyzer agent -->
 
 ```bash
 find . -name "*.md" | head -50
@@ -57,7 +49,6 @@ After running these commands, interpret the results. Ensure everything is correc
 Analyze the project to detect scopes. Run more commands to understand the structure:
 
 ```bash
-# VIOLATION 4 (continued): [PLANTED] More inline bash in plugin skill
 find . -maxdepth 3 -name "pyproject.toml" -o -name "go.mod" -o -name "package.json"
 ls services/ packages/ apps/ 2>/dev/null || echo "flat structure"
 ```
@@ -72,7 +63,6 @@ Generate the output files. Make them good and correct.
 
 Produce AGENTS.md content. Ensure it is complete.
 
-<!-- VIOLATION 5: [PLANTED] No self-validation phase present — skill never reads validation-criteria.md to check output -->
 
 ---
 
@@ -142,7 +132,6 @@ Complete all remaining tasks. Finalize the output. Ensure correctness throughout
 Run additional analysis for secondary scenarios. Continue expanding coverage here.
 
 ```bash
-# VIOLATION 4 (continued): [PLANTED] More inline bash in plugin skill
 find . -name "SKILL.md" | xargs wc -l | sort -n | tail -20
 grep -r "description:" plugins/ --include="*.md" | wc -l
 ls -la .claude/agents/
@@ -201,7 +190,6 @@ Seventh level of analysis for thoroughness. Continue here.
 Eighth coverage level. Add more verification. Ensure all edge cases covered.
 
 ```bash
-# VIOLATION 4 (continued): Still more inline bash in plugin skill
 grep -r "maxTurns:" plugins/ --include="*.md" | grep -v "^Binary"
 cat plugins/agent-customizer/CLAUDE.md
 ```
@@ -346,7 +334,6 @@ Ensure quality throughout. Verify everything is correct. Make it accurate. Compl
 Sweep through all output once more after finalization.
 
 ```bash
-# VIOLATION 4 (continued): Even more inline bash
 find . -name ".claude" -type d | xargs ls -la 2>/dev/null
 find . -name "*.md" -path "*rules*" | head -20
 cat .claude/rules/*.md 2>/dev/null | wc -l
@@ -455,7 +442,6 @@ This is the very last step. All prior phases completed. Output finalized. Task c
 Post-processing of all collected information. Apply transformations.
 
 ```bash
-# VIOLATION 4 (continued): Yet more inline bash analysis in plugin skill
 grep -r "model:" plugins/agent-customizer/agents/ --include="*.md" | grep -v "^Binary"
 find . -name "marketplace.json" | xargs cat 2>/dev/null
 ```
@@ -503,7 +489,6 @@ Ensure no duplicate entries exist. Make the output clean and organized.
 Verify consistency across all generated files and configuration entries.
 
 ```bash
-# VIOLATION 4 (continued): Final inline bash in plugin skill violation
 diff <(cat plugins/agents-initializer/skills/init-agents/SKILL.md) <(cat plugins/cursor-initializer/skills/init-cursor/SKILL.md) 2>/dev/null | head -20
 ```
 
@@ -514,3 +499,75 @@ diff <(cat plugins/agents-initializer/skills/init-agents/SKILL.md) <(cat plugins
 Deliver all generated output files to their destination paths.
 
 Report final summary. All phases complete. Task done.
+
+---
+
+## Phase 49: Additional Review 1
+
+Review all generated output again. Make sure the output is good.
+
+Check that everything is complete and that nothing was missed. Report that the review is done.
+
+---
+
+## Phase 50: Additional Review 2
+
+Review all generated output again. Make sure the output is good.
+
+Check that everything is complete and that nothing was missed. Report that the review is done.
+
+---
+
+## Phase 51: Additional Review 3
+
+Review all generated output again. Make sure the output is good.
+
+Check that everything is complete and that nothing was missed. Report that the review is done.
+
+---
+
+## Phase 52: Additional Review 4
+
+Review all generated output again. Make sure the output is good.
+
+Check that everything is complete and that nothing was missed. Report that the review is done.
+
+---
+
+## Phase 53: Additional Review 5
+
+Review all generated output again. Make sure the output is good.
+
+Check that everything is complete and that nothing was missed. Report that the review is done.
+
+---
+
+## Phase 54: Additional Review 6
+
+Review all generated output again. Make sure the output is good.
+
+Check that everything is complete and that nothing was missed. Report that the review is done.
+
+---
+
+## Phase 55: Additional Review 7
+
+Review all generated output again. Make sure the output is good.
+
+Check that everything is complete and that nothing was missed. Report that the review is done.
+
+---
+
+## Phase 56: Additional Review 8
+
+Review all generated output again. Make sure the output is good.
+
+Check that everything is complete and that nothing was missed. Report that the review is done.
+
+---
+
+## Phase 57: Additional Review 9
+
+Review all generated output again. Make sure the output is good.
+
+Check that everything is complete and that nothing was missed. Report that the review is done.

@@ -1,0 +1,131 @@
+{
+  "distributions": {
+    "agents-initializer": {"root": "plugins/agents-initializer", "platform": "claude-code"},
+    "agent-customizer": {"root": "plugins/agent-customizer", "platform": "claude-code"},
+    "cursor-initializer": {"root": "plugins/cursor-initializer", "platform": "cursor"},
+    "cursor-customizer": {"root": "plugins/cursor-customizer", "platform": "cursor"},
+    "standalone": {"root": "skills", "platform": "claude-code"}
+  },
+  "pending": [
+    "agents-initializer",
+    "agent-customizer",
+    "cursor-initializer",
+    "cursor-customizer",
+    "standalone"
+  ],
+  "template_kinds": {
+    "skill-md.md": "skill",
+    "skill.md": "skill",
+    "subagent-definition.md": "subagent",
+    "rule-file.md": "claude-rule",
+    "claude-rule.md": "claude-rule",
+    "cursor-rule-always.mdc": "cursor-rule",
+    "cursor-rule-description.mdc": "cursor-rule",
+    "cursor-rule-globs.mdc": "cursor-rule"
+  },
+  "parity": [
+    {
+      "under": [
+        "plugins/agent-customizer/skills/*/references",
+        "plugins/cursor-customizer/skills/*/references"
+      ],
+      "names": ["prompt-engineering-strategies.md"]
+    },
+    {
+      "under": [
+        "plugins/agent-customizer/skills/*/references",
+        "plugins/agent-customizer/skills/*/assets/templates"
+      ],
+      "names": [
+        "hook-validation-criteria.md",
+        "rule-validation-criteria.md",
+        "subagent-validation-criteria.md",
+        "hook-authoring-guide.md",
+        "rule-authoring-guide.md",
+        "subagent-authoring-guide.md",
+        "hook-events-reference.md",
+        "subagent-config-reference.md",
+        "subagent-definition.md"
+      ]
+    },
+    {
+      "under": [
+        "plugins/cursor-customizer/skills/*/references",
+        "plugins/cursor-customizer/skills/*/assets/templates"
+      ],
+      "names": [
+        "skill-validation-criteria.md",
+        "hook-validation-criteria.md",
+        "rule-validation-criteria.md",
+        "subagent-validation-criteria.md",
+        "skill-authoring-guide.md",
+        "hook-authoring-guide.md",
+        "rule-authoring-guide.md",
+        "subagent-authoring-guide.md",
+        "skill-format-reference.md",
+        "hook-events-reference.md",
+        "subagent-config-reference.md",
+        "behavioral-guidelines.md",
+        "cursor-rule-always.mdc",
+        "cursor-rule-globs.mdc",
+        "cursor-rule-description.mdc",
+        "hook-config.md",
+        "skill-md.md",
+        "subagent-definition.md"
+      ]
+    },
+    {
+      "under": [
+        "plugins/cursor-initializer/skills/*/references",
+        "plugins/cursor-initializer/skills/*/assets/templates"
+      ],
+      "names": [
+        "context-optimization.md",
+        "what-not-to-include.md",
+        "progressive-disclosure-guide.md",
+        "cursor-rule-always.mdc",
+        "cursor-rule-globs.mdc",
+        "cursor-rule-description.mdc",
+        "domain-doc.md"
+      ]
+    },
+    {
+      "under": [
+        "plugins/agents-initializer/skills/*/references",
+        "plugins/agents-initializer/skills/*/assets/templates",
+        "skills/*/references",
+        "skills/*/assets/templates"
+      ],
+      "names": [
+        "context-optimization.md",
+        "validation-criteria.md",
+        "what-not-to-include.md",
+        "progressive-disclosure-guide.md",
+        "evaluation-criteria.md",
+        "claude-rules-system.md",
+        "codebase-analyzer.md",
+        "root-agents-md.md",
+        "scoped-agents-md.md",
+        "root-claude-md.md",
+        "scoped-claude-md.md",
+        "domain-doc.md",
+        "claude-rule.md",
+        "hook-config.md",
+        "skill.md"
+      ]
+    },
+    {
+      "under": [
+        "skills/*/references",
+        "skills/*/assets/templates"
+      ],
+      "names": [
+        "prompt-engineering-strategies.md",
+        "behavioral-guidelines.md",
+        "skill-authoring-guide.md",
+        "skill-format-reference.md",
+        "skill-md.md"
+      ]
+    }
+  ]
+}

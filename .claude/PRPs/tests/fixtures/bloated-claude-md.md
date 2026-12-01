@@ -13,13 +13,12 @@ The system architecture follows a microservices pattern:
 - `services/auth/` — FastAPI app handling JWT authentication, user management, OAuth2
 - `services/processor/` — Go service consuming Kafka events and writing to PostgreSQL
 - `services/reporter/` — Go service generating scheduled reports and sending emails
-- `shared/schemas/` — Shared JSON schemas for inter-service communication [STALE: moved to infra/schemas/]
+- `shared/schemas/` — Shared JSON schemas for inter-service communication
 - `infra/` — Kubernetes manifests, Terraform configs, monitoring setup
 
 Services communicate via gRPC (defined in `infra/proto/`) and async events via Kafka.
 
 ## Development Rules
-<!-- MIGRATION_TEST: SKILL_CANDIDATE — 30+ line domain block covering multi-language formatting, imports, and naming conventions -->
 
 When working on this project, always follow these rules:
 
@@ -113,7 +112,7 @@ When reviewing or writing code for review:
 
 ## Testing Requirements
 
-Unit test coverage must be at least 80% for all services. <!-- MIGRATION_TEST: DELETE_CANDIDATE — coverage threshold already enforced by pytest-cov config in pyproject.toml --> Integration tests are required for all API endpoints. Test file names must end with `_test.py` (Python) or `_test.go` (Go). Test functions must start with `test_` (Python) or `Test` (Go).
+Unit test coverage must be at least 80% for all services. Integration tests are required for all API endpoints. Test file names must end with `_test.py` (Python) or `_test.go` (Go). Test functions must start with `test_` (Python) or `Test` (Go).
 
 Do not use `unittest.mock.patch` as a decorator — use it as a context manager only.
 
@@ -165,11 +164,11 @@ make dev  # starts all services with docker-compose
 make dev-stop  # stops all services
 ```
 
-ALWAYS run `make ci` before pushing any branch to ensure all CI checks pass locally. <!-- MIGRATION_TEST: HOOK_CANDIDATE — pre-push enforceable, deterministic -->
+ALWAYS run `make ci` before pushing any branch to ensure all CI checks pass locally.
 
 ## Environment Variables
 
-Required variables (see `services/auth/docs/env.md` for details) [STALE: file moved to infra/docs/environment.md]:
+Required variables (see `services/auth/docs/env.md` for details):
 
 | Variable | Service | Description |
 | -------- | ------- | ----------- |
@@ -196,7 +195,6 @@ go mod tidy  # clean up unused dependencies
 ```
 
 ## Security Rules
-<!-- MIGRATION_TEST: RULE_CANDIDATE — inline rules that belong in .claude/rules/security.md -->
 
 These security rules are inline here but should really be in `.claude/rules/security.md`:
 
@@ -211,7 +209,7 @@ These security rules are inline here but should really be in `.claude/rules/secu
 
 Metrics are exported via Prometheus. Dashboards are in Grafana. Traces use OpenTelemetry.
 
-When adding new features, add appropriate metrics using the `metrics` package in `shared/metrics/` [STALE: package moved to infra/metrics/].
+When adding new features, add appropriate metrics using the `metrics` package in `shared/metrics/`.
 
 ## Claude-Specific Instructions
 
@@ -221,8 +219,8 @@ When Claude makes changes to this codebase:
 2. Always run the full test suite before declaring work complete
 3. If you cannot run tests, explain why and what manual verification is needed
 4. When in doubt about architecture decisions, create a design doc in `docs/decisions/`
-5. Use @nonexistent-module.md for additional context on the module system [STALE: file never existed]
-6. Always check `infra/docs/conventions.md` before making infrastructure changes [STALE: file does not exist]
+5. Use @nonexistent-module.md for additional context on the module system
+6. Always check `infra/docs/conventions.md` before making infrastructure changes
 
 ## Write Clean Code
 

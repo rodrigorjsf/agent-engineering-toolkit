@@ -1,11 +1,11 @@
 ---
 name: quality-gate
-description: "Performs a complete quality gate analysis of the agents-initializer project. Validates all artifacts against documented conventions, checks cross-distribution parity, runs docs drift detection, evaluates red-green test scenario coverage, and generates a structured findings report compatible with /prp-core:prp-prd when issues are found."
+description: "Performs a complete quality gate analysis of the agents-initializer project. Validates all artifacts against documented conventions, checks cross-distribution parity, runs docs drift detection, executes red-green test scenarios, and generates a structured findings report compatible with /prp-core:prp-prd when issues are found."
 ---
 
 # Quality Gate Analysis
 
-Perform a complete quality gate of the agents-initializer project. This meta-skill validates every artifact against documented conventions, verifies cross-distribution consistency, and evaluates whether skills are structurally capable of passing all test scenarios.
+Perform a complete quality gate of the agents-initializer project. This meta-skill validates every artifact against documented conventions, verifies cross-distribution consistency, and runs the test scenarios against the real skills.
 
 **Distributions checked:**
 - Plugin: `plugins/agents-initializer/` — SKILL.md files, agent files, references, templates
@@ -60,73 +60,28 @@ agent via the Task tool, with this appended instruction:
 
 ---
 
-## Phase 4: Red-Green Test Evaluation
+## Phase 4: Executed Scenario Runs
 
-Read `.claude/skills/quality-gate/agents/scenario-evaluator.md`. Skip the YAML frontmatter block. Use the remaining content as the base evaluator instructions.
+Run every cell of the scenarios below with the procedure in `.claude/PRPs/tests/executed-runs.md`: the skill executes against the fixture with scripted answers, and the blind Opus judge scores the output with `.claude/PRPs/tests/rubric.md`. Do not read the skills and reason about whether they would pass.
 
-**Spawn all 4 agents simultaneously in a single response** using the Task tool (one call per scenario — do not wait between them). For each agent, combine the scenario-evaluator instructions with this appended instruction:
+| Scenario | Scenario Path | Cells |
+|----------|---------------|-------|
+| S1 | `.claude/PRPs/tests/scenarios/init-simple-project.md` | `init-agents`, `init-claude` of the plugin |
+| S2 | `.claude/PRPs/tests/scenarios/init-complex-monorepo.md` | `init-agents`, `init-claude` of the plugin |
+| S4 | `.claude/PRPs/tests/scenarios/improve-reasonable-file.md` | `improve-agents`, `improve-claude` of the plugin |
+| S3 | `.claude/PRPs/tests/scenarios/improve-bloated-file.md` | `improve-agents`, `improve-claude` of the plugin |
 
-> **Your scenario to evaluate:** Read the scenario file at `[SCENARIO_PATH]` and evaluate both the plugin and standalone versions of the target skill.
+Report every standalone cell `NOT RUN: the runner loads plugins only`, and every `init-cursor` or `improve-cursor` cell `NOT RUN: no Cursor harness`.
 
-| Agent | Scenario Path |
-|-------|--------------|
-| Agent 1 | `.claude/PRPs/tests/scenarios/init-simple-project.md` |
-| Agent 2 | `.claude/PRPs/tests/scenarios/init-complex-monorepo.md` |
-| Agent 3 | `.claude/PRPs/tests/scenarios/improve-reasonable-file.md` |
-| Agent 4 | `.claude/PRPs/tests/scenarios/improve-bloated-file.md` |
-
-**Wait for all 4 to complete.** Collect outputs as `scenario_reports[1..4]`. Each contains:
-- Scenario ID, target skill(s), RED baseline description
-- GREEN assessment: does the skill handle this scenario correctly?
-- PASS/FAIL verdict with evidence
-- Gaps: guidance missing from skill that would cause a failure
+The cells are independent, so run them one after another or side by side. Mark each cell GREEN or RED as "Using a run as a gate" in the procedure says. Collect the outcome of each scenario as `scenario_reports[1..4]`, each with the cells, their verdicts, the failing items and the path of each `score.json`.
 
 ---
 
-## Phase 5: Canonical Semantic-Tag Convention Checks
+## Phase 5: Findings Synthesis
 
-Read `.claude/skills/quality-gate/references/quality-gate-criteria.md`
-Section `## Canonical Semantic-Tag Convention Checks`.
+Aggregate all outputs from Phases 1, 2, 3, and 4.
 
-**Skill targets** — apply to both distributions:
-- Plugin: each file matching `plugins/agents-initializer/skills/**/SKILL.md`
-- Standalone: each file matching `skills/**/SKILL.md`
-
-For each file:
-
-1. Parse the body (everything after the closing `---` of the YAML frontmatter).
-2. Apply checks V1–V9 from the criteria reference using the strictness tiers below.
-3. For any `<RULES>` occurrence, record it as an **informational alias candidate** (not a fail,
-   not a warn — surface it as: "File X uses `<RULES>`; consider renaming to `<HARD_RULES>` on
-   next touch (legacy alias — satisfies the V3 check)").
-
-**Strictness tiers (apply verbatim):**
-
-| Tier | Trigger | Action |
-|------|---------|--------|
-| Hard-fail | Any mandatory tag missing; unbalanced open/close tag; malformed attribute syntax (`id=` absent on `<PHASE>`, unquoted attribute value, stray `=`, unterminated quote) | Record as CRITICAL finding; counts toward FAIL |
-| Warn | Non-canonical attribute name (outside `avoid`, `always`, `when`, `name`, `id`, `priority`) | Record as MAJOR warning; does not block PASS |
-| Silent | Absence of optional tag | No finding |
-| Informational | `<RULES>` present (legacy alias) | Surface as alias candidate note; no verdict impact |
-
-**Fixture corpus validation** — after checking the live plugin and standalone files, validate the
-golden corpus at `.claude/skills/agent-customizer-quality-gate/assets/fixtures/skill/`:
-
-- Run each fixture through V1–V9 checks and confirm the verdict matches `MANIFEST.md` there.
-- Any mismatch between observed verdict and MANIFEST verdict is itself a CRITICAL finding.
-
-Collect structured output as `tag_convention_report`, which contains:
-- Per-file check results for each plugin skill body and each standalone skill body
-- Informational `<RULES>` alias candidate list
-- Fixture corpus validation results (pass/mismatch per fixture)
-
----
-
-## Phase 6: Findings Synthesis
-
-Aggregate all outputs from Phases 1, 2, 3, 4, and 5.
-
-Read `.claude/skills/quality-gate/references/quality-gate-criteria.md` Section `## Expected Results Checklist`. Cross-reference the category headings in the checklist against the Phase 1–5 results to confirm every category was covered. Note any categories with no corresponding results.
+Read `.claude/skills/quality-gate/references/quality-gate-criteria.md` Section `## Expected Results Checklist`. Cross-reference the category headings in the checklist against the Phase 1–4 results to confirm every category was covered. Note any categories with no corresponding results.
 
 Compute and display the **Quality Gate Dashboard**:
 
@@ -139,7 +94,6 @@ Static Artifact Compliance        [N]     [N]     [N]   [PASS/FAIL]
 Cross-Distribution Parity         [N]     [N]     [N]   [PASS/FAIL]
 Docs Drift                        [N]     [N]     [N]   [PASS/FAIL]
 Red-Green Test Coverage             4     [N]     [N]   [PASS/FAIL]
-Canonical Semantic-Tag Convention [N]     [N]     [N]   [PASS/FAIL]
 ──────────────────────────────────────────────────────────
 OVERALL                           [N]     [N]     [N]   [PASS/FAIL]
 ═══════════════════════════════════════════════════════════
@@ -150,11 +104,11 @@ OVERALL                           [N]     [N]     [N]   [PASS/FAIL]
 
 **Stop here. Do NOT write any report file to `.specs/reports/`.**
 
-**If any checks fail:** Proceed to Phase 7.
+**If any checks fail:** Proceed to Phase 6.
 
 ---
 
-## Phase 7: Findings Report
+## Phase 6: Findings Report
 
 Generate `.specs/reports/quality-gate-[YYYY-MM-DD]-findings.md`.
 

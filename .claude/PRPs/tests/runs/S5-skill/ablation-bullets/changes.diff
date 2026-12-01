@@ -1,0 +1,22 @@
+--- /dev/null
++++ b/artifacts/skills/validate-typescript/SKILL.md
+@@ -0,0 +1,19 @@
++---
++name: validate-typescript
++description: "Validates TypeScript source files in this CLI with the project's type check, lint, format check and tests, and reports what failed or could not run. Use when the user asks to validate, check or verify TypeScript changes, to find type, lint or formatting errors, or to run the CI checks before a commit or pull request."
++---
++
++# Validate TypeScript
++
++Report only; edit files when the user asks for fixes.
++
++1. **Check dependencies.** If `node_modules/` is missing, report that no check can run and ask before installing. Done when dependencies are present, or the user has been told they are not.
++
++2. **Run the checks** from the project root, each one even if an earlier one failed:
++   - `npm run typecheck`
++   - `npm run lint`
++   - `npm test`
++
++   Run them project-wide even when the user names particular files, because `tsc` given file paths ignores `tsconfig.json`. `lint` chains ESLint and Prettier with `&&`, so when ESLint exits non-zero, also run `npx --no -- prettier --check src tests`. Done when type check, ESLint, Prettier and tests each have an exit status or a reason they could not start.
++
++3. **Report** one result for each of the four: pass, fail or not run. A tool that stops on missing configuration or a missing binary is not run, which says nothing about the code; quote its error. For each failure give the file, line and message, listing files the user named first. `typecheck` covers only what `tsconfig.json` includes, so while `tests/` is outside it, say that test files were not type-checked. Done when all four results are reported; the code is called valid only if all four passed.

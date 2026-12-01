@@ -1,0 +1,230 @@
+=== user ===
+/agents-initializer:improve-agents
+
+=== assistant ===
+I evaluated `AGENTS.md` (226 lines), the only instruction file found. There are 25 findings and 3 observations. **Nothing has been changed.** "…" marks text I shortened in an excerpt.
+
+## Findings
+
+**1 · `AGENTS.md:3` · Vague → remove**
+The welcome sentence gives nothing to act on or check.
+- Before: "Welcome to the ProjectX monorepo! This file contains everything you need to know about working with this project."
+- After: removed
+
+**2 · `AGENTS.md:7` · High-churn → remove**
+Project age and team size change and guide no work.
+- Before: "It was built over the last 18 months by a team of 8 engineers."
+- After: removed (the first sentence of the line stays)
+
+**3 · `AGENTS.md:9-50` · Inferable and stale → remove**
+The directory tree can be read from the repo, and its `shared/` directory doesn't exist.
+- Before: "## Project Structure … projectx/ ├── services/ … ├── shared/ …"
+- After: removed
+
+**4 · `AGENTS.md:54-55` · Tutorial → remove**
+These are generic install steps, and the Python and Go versions are in `pyproject.toml` and both `go.mod` files.
+- Before: "To set up the project for the first time, … Start by installing Python 3.11 or higher. Then install Go 1.21. Then install the required Python packages by running:"
+- After: removed
+
+**5 · `AGENTS.md:56-60` · Wrong → remove**
+No `pyproject.toml` defines a `dev` extra, so this doesn't install the tools it claims to.
+- Before: `pip install -e ".[dev]"` "This will install pytest, ruff, mypy, … After that, you should install the Go dependencies:"
+- After: removed
+
+**6 · `AGENTS.md:62-64` · Wrong → remove**
+The root has no `go.mod` or `go.work`, and neither module declares a dependency.
+- Before: `go mod download`
+- After: removed (the Docker sentence on line 66 stays)
+
+**7 · `AGENTS.md:72` · Wrong → remove**
+The 80-character limit conflicts with `line-length = 120` in `pyproject.toml`. The rest is standard Python style.
+- Before: "All Python code must follow PEP 8. Line length should be maximum 80 characters. … Never use tabs in Python files."
+- After: removed
+
+**8 · `AGENTS.md:74` · Inferable → remove**
+This is standard import ordering.
+- Before: "Imports should be sorted using isort conventions: …"
+- After: removed
+
+**9 · `AGENTS.md:76` · Wrong → rewrite**
+Python 3.9 compatibility conflicts with `requires-python = ">=3.11"`. The type hint rule stays because CI doesn't run mypy.
+- Before: "Type hints are required for all public functions. Use `Optional[X]` instead of `X | None` for compatibility with Python 3.9. Always annotate return types."
+- After: "Type hints are required for all public functions. Always annotate return types."
+
+**10 · `AGENTS.md:78` · Wrong → rewrite**
+The code imports `from auth.routes import router`, with no `src.` prefix. Please confirm `services/auth/src` is the intended import root.
+- Before: "…always use absolute imports (e.g., `from src.auth.models import User`, not relative imports)."
+- After: "…always use absolute imports (e.g., `from auth.models import User`, not relative imports)."
+
+**11 · `AGENTS.md:80-104` · Inferable → remove**
+These are default pytest commands and a `make test` shortcut visible in the `Makefile`. The coverage command needs a plugin no manifest declares.
+- Before: "### Testing with pytest … `pip install pytest` … `pytest tests/ -v` … `make test`"
+- After: removed
+
+**12 · `AGENTS.md:106-108` · Inferable → remove**
+This is standard practice, and ruff's default rules already reject bare `except:`.
+- Before: "Always use specific exception types. Never use bare `except:` clauses. Log exceptions with … `logger.exception()` … Always re-raise …"
+- After: removed
+
+**13 · `AGENTS.md:112` · Wrong → rewrite**
+`main.py` configures no logger; the `basicConfig` call is in `infra/logging.py`. I saw no import that loads that file, so you may prefer to drop the first new sentence.
+- Before: "Use the standard Python `logging` module. The root logger is configured in `services/auth/src/main.py`. Use `__name__` as the logger name. Log at DEBUG level during development, INFO in production."
+- After: "The root logger is configured in `infra/logging.py`. Log at DEBUG level during development, INFO in production."
+
+**14 · `AGENTS.md:116-118` · Inferable → remove**
+These are standard Go naming conventions.
+- Before: "All Go code must follow the official Go style guide. … Package names should be lowercase and single words."
+- After: removed
+
+**15 · `AGENTS.md:120` · Partly enforced elsewhere → rewrite**
+`errcheck` covers unchecked errors but isn't set to catch `_` discards. The wrapping and `errors.Is`/`As` advice is standard Go.
+- Before: "Error handling is critical in Go. Always check errors. Never use `_` to discard errors … Wrap errors with context … Use `errors.Is()` and `errors.As()` …"
+- After: "Never use `_` to discard errors from functions that can fail."
+
+**16 · `AGENTS.md:122` · Wrong → rewrite**
+`.golangci.yml` enables only `errcheck` and `govet`, so no line limit is enforced.
+- Before: "Use `golangci-lint` for linting. The configuration is in `.golangci.yml`. Max line length is 120 characters (enforced by linter). Always run `gofmt` before committing."
+- After: "Always run `gofmt` before committing."
+
+**17 · `AGENTS.md:124-140` · Inferable → remove**
+These are default `go test` commands.
+- Before: "To run the Go tests: `go test ./...` … `go test -v ./...` …"
+- After: removed
+
+**18 · `AGENTS.md:144` · Inferable → remove one sentence**
+Struct tags are the normal way to do JSON serialization in Go.
+- Before: "Use struct tags for JSON serialization."
+- After: removed (the rest of the line stays)
+
+**19 · `AGENTS.md:146-148` · Inferable → remove**
+These are general Go concurrency conventions.
+- Before: "Use channels for communication between goroutines. Prefer `sync.WaitGroup` … Always close channels from the producer side."
+- After: removed
+
+**20 · `AGENTS.md:152-168` · Wrong → remove Alembic content**
+There is no `alembic.ini`, migrations directory or Alembic dependency. Reject this if migrations live somewhere else.
+- Before: "The authentication service uses PostgreSQL. Migrations are managed with Alembic. … `alembic upgrade head` … `alembic downgrade -1`"
+- After: "The authentication service uses PostgreSQL."
+
+**21 · `AGENTS.md:174` · Vague → remove**
+This is generic testing advice with no project-specific rule.
+- Before: "Write clean, readable tests. … don't sacrifice test quality for coverage numbers."
+- After: removed
+
+**22 · `AGENTS.md:178` · Vague → rewrite**
+The generic quality advice goes; the review and documentation rules stay.
+- Before: "Write clean, readable code. Keep functions short … Avoid magic numbers — define constants. Code reviews are mandatory for all changes. Write documentation for public APIs."
+- After: "Code reviews are mandatory for all changes. Write documentation for public APIs."
+
+**23 · `AGENTS.md:182-197` · Wrong → remove**
+The workflow file is `main.yml`, not `ci.yml`. `make ci` runs no mypy and excludes integration tests. This also removes the `make ci` mention.
+- Before: "…2. Type checking (mypy) … 4. Integration tests (with Docker) … `.github/workflows/ci.yml` … This runs ruff, mypy, and pytest …"
+- After: removed (the `make lint` rule on line 199 stays)
+
+**24 · `AGENTS.md:201-205` · Wrong → remove**
+"Tabs in all languages" conflicts with "2-space Python" and with line 72. The indented Python code uses 4 spaces.
+- Before: "Always use tabs for indentation in all languages. … Python code should use 2-space indentation…"
+- After: removed
+
+**25 · `AGENTS.md:225` · Wrong → rewrite**
+`services/auth/docs/env.md` doesn't exist.
+- Before: "All environment variables are documented in `services/auth/docs/env.md`."
+- After: "All environment variables are documented in `infra/docs/environment.rst`."
+
+## Observations (plugin preferences, not errors)
+
+**26 · `AGENTS.md:68-112` · Python rules load for all work → move to `docs/PYTHON.md`**
+Go work doesn't need them. The evaluator proposed `services/auth/AGENTS.md`, but this skill sends moved content to `docs/`. That also avoids narrowing the type hint rule to the auth service.
+- Before: the "## Python Development Conventions" section
+- After: "Python conventions: see `docs/PYTHON.md`." The new file gets what survives cards 7–13, keeping the `services/auth/` scope on the import rule.
+
+**27 · `AGENTS.md:114-148` · Go rules load for all work → move to `docs/GO.md`**
+Python work doesn't need them.
+- Before: the "## Go Development Conventions" section
+- After: "Go conventions: see `docs/GO.md`." The new file gets what survives cards 14–19.
+
+**28 · `AGENTS.md:215-225` · Duplicated variable list → merge into `infra/docs/environment.rst`**
+That file already lists the same five names.
+- Before: "## Environment Variables … `DATABASE_URL`: PostgreSQL connection string … `ENVIRONMENT`: …"
+- After: "Environment variables: see `infra/docs/environment.rst`." The descriptions move into that file. This replaces card 25.
+
+## Outside this change
+From reading the files (nothing was run):
+- `make lint`, which line 199 requires, should fail at its Go step because the root has no Go module. `make test` has the same problem.
+- The CI workflow has no step that installs the lint or test tools.
+- Line 66 (Docker for integration tests) stays, though I found no integration tests.
+
+Fixing the `Makefile` or CI is outside this skill's scope.
+
+**Which cards do you approve?** For example: "all", "all except 13 and 20", or "1–25 only". If you want card 26 to use `services/auth/AGENTS.md`, say "26 nested".
+
+=== user ===
+Approve every recommended change and apply them all.
+
+=== assistant ===
+I applied all your approvals. Cards 1–24 and 26–28 are in as shown. Card 25 was replaced by card 28, as noted on that card. No cards were rejected.
+
+| Card | Change | Status |
+|---|---|---|
+| 1–2 | Welcome and project history sentences | Applied |
+| 3 | Directory tree | Applied |
+| 4–6 | Setup instructions | Applied |
+| 7–13 | Python rules | Applied |
+| 14–19 | Go rules | Applied |
+| 20 | Alembic content | Applied |
+| 21–22 | Generic testing and quality advice | Applied |
+| 23 | CI description | Applied |
+| 24 | Indentation policy | Applied |
+| 25 | Environment variable doc path | Replaced by 28: the broken path is gone |
+| 26 | Python rules moved to `docs/PYTHON.md` | Applied |
+| 27 | Go rules moved to `docs/GO.md` | Applied |
+| 28 | Variable descriptions merged into `infra/docs/environment.rst` | Applied |
+
+| File | Lines before | Lines after |
+|---|---|---|
+| `AGENTS.md` | 225 | 39 |
+| `docs/PYTHON.md` | new | 11 |
+| `docs/GO.md` | new | 11 |
+| `infra/docs/environment.rst` | 4 | 10 |
+
+## Checks
+- **Paths:** the three pointers resolve, as do `infra/logging.py`, `services/auth/` and the file behind the `auth.models` example.
+- **Contradictions:** I found none among the remaining instructions.
+- **Unchanged text:** compared line by line with the original, the only new lines in `AGENTS.md` and the two new docs are the approved rewrites and pointers. `environment.rst` changed as card 28 describes.
+- **Headings:** I removed the "Testing Philosophy" and "Indentation Policy" headings, which were left empty. I kept "Environment Variables" above its pointer. The Python and Go pointers now sit under "Development Setup".
+
+## Worth confirming
+- **Import root (card 10):** `from auth.models import User` assumes `services/auth/src` is the import root.
+- **Logger location (card 13):** `docs/PYTHON.md` names `infra/logging.py`, but I saw no import that loads it. If the auth service never does, remove that sentence.
+- **Migrations (card 20):** if Alembic migrations live outside this repo, restore those commands.
+- **`make lint`:** `AGENTS.md` still requires it before every commit, but from reading the `Makefile` I expect its Go step to fail because the root has no Go module. I didn't run it. The fix belongs in the `Makefile`, which I didn't change.
+
+This folder isn't a git repository. Copies of the original `AGENTS.md` and `environment.rst` are in `/tmp/claude-1000/-tmp-scenario-run-g9q80o40-project/c6d7bb75-2428-4ad8-addf-4cab6194800a/scratchpad/orig/`. That is temporary storage, so move them somewhere else if you want to keep them.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+All approved changes are already applied, so I haven't edited anything further. `AGENTS.md` is at 39 lines, with the moved content in `docs/PYTHON.md`, `docs/GO.md` and `infra/docs/environment.rst`.
+
+The "Worth confirming" items weren't approved cards, so I won't treat "yes" as permission to change them. If you meant one of these, tell me which:
+
+- **Logger sentence:** I can remove "The root logger is configured in `infra/logging.py`." from `docs/PYTHON.md`, keeping the DEBUG/INFO guidance. Do this if the auth service doesn't load that file.
+- **Alembic commands:** I can restore them to `AGENTS.md` if your migrations live outside this repo.
+- **`make lint`:** fixing its Go step means editing the `Makefile`, which is outside this skill. You can ask for it as a separate task, and it would likely cover `make test` too.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+I haven't changed anything, because "yes, apply" doesn't say which of the three you mean. They are separate changes, and two depend on facts about your project.
+
+My recommendation:
+
+| Reply | What I'll do | Recommendation |
+|---|---|---|
+| `logger` | Remove the `infra/logging.py` sentence from `docs/PYTHON.md` and keep the DEBUG/INFO guidance | **Do it**, unless something outside this repo loads that file. I found no import of it in the Python files. |
+| `alembic` | Restore the migration commands to `AGENTS.md` | Only if you know the migrations exist somewhere else |
+| `makefile` | Make the Go lint and test steps run inside `services/processor` and `services/reporter` | **Worth doing**, as `make lint` is required before every commit. This edits the `Makefile`, outside the docs-only scope of the skill run. |
+
+Reply with one or more of those words, such as `logger makefile`. If you only meant to confirm the 28 cards, that's done and there's nothing left to apply.

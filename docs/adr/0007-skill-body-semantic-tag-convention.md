@@ -1,6 +1,6 @@
 # Skill body semantic-tag convention
 
-**Status:** accepted (2026-05-17)
+**Status:** superseded by [ADR-0019](0019-plugin-component-bodies-are-plain-markdown.md) (2026-11-29) for the skill-body tag convention and for Artifact format routing inside distributed skills; accepted 2026-05-17. Its default of HTML for this repository's own PRDs and plans stands.
 
 Skill bodies (and subagent bodies) in plugin distributions and the standalone distribution carry their logical blocks inside a fixed canonical vocabulary of semantic XML tags embedded in the markdown body. YAML frontmatter is untouched; the file extension stays `.md` (or `.mdc` for Cursor where applicable). Skills that generate human-rich AND agent-executable output artifacts (plans, PRDs, design specs, reports, prototypes) default to producing HTML files carrying the same canonical tags, so the next session can both render the artifact visually and parse it programmatically.
 

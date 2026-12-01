@@ -41,7 +41,6 @@ Inspect all 8 files in `plugins/cursor-customizer/skills/*/SKILL.md`:
 | Create skills delegate to `artifact-analyzer` | Required delegation | `grep artifact-analyzer` |
 | Improve skills delegate to a Cursor-native type-specific evaluator (`skill-evaluator`, `hook-evaluator`, `rule-evaluator`, `subagent-evaluator`) | Required delegation | `grep -E 'skill-evaluator\|hook-evaluator\|rule-evaluator\|subagent-evaluator'` |
 | No inline bash analysis blocks (plugin skills must not run bash for analysis) | Prohibited | Inspect for shell code blocks performing codebase scans |
-| Self-validation phase references `*-validation-criteria.md` | Required | `grep validation-criteria` |
 | `references/` directory exists alongside | Directory required | `ls` check |
 | `assets/templates/` directory exists alongside | Directory required | `ls` check |
 | References one level deep — no nested `references/references/` paths | Required | `grep 'references/references'` |

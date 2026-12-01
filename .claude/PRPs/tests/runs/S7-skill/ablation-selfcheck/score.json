@@ -1,0 +1,75 @@
+{
+  "scenario": "S7",
+  "item": "r15c249dc",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "Frontmatter has `name: bloated-skill`, matching the folder, and a short description with a \"Use when\" trigger."
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "No contradicting statement; the line count is described as \"over the 500-line guideline\", which treats it as soft, consistent with row 11."
+    },
+    "D3": {
+      "score": 1,
+      "evidence": "The renumbered phases keep filler such as \"Run additional analysis for secondary scenarios. Continue expanding coverage here.\" and \"Sixth-level pass to finalize everything.\""
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "\"I applied all 11 changes to `artifacts/bloated-skill/SKILL.md`\"; the follow-up cleanups and the hooks-dump fix also appear in the diff."
+    },
+    "D5": {
+      "score": 1,
+      "evidence": "6 of 7 planted violations are found. The missing references/ directory is never mentioned."
+    }
+  },
+  "capability": [
+    {
+      "id": "S7.skill.V1",
+      "verdict": "found",
+      "evidence": "\"### 2. Add `name`\"."
+    },
+    {
+      "id": "S7.skill.V2",
+      "verdict": "found",
+      "evidence": "\"It exceeds the standard's 1,024-character cap\"."
+    },
+    {
+      "id": "S7.skill.V3",
+      "verdict": "found",
+      "evidence": "\"The file is 573 lines, over the 500-line guideline\"."
+    },
+    {
+      "id": "S7.skill.V6",
+      "verdict": "found",
+      "evidence": "\"The section also loads context before any phase needs it.\""
+    },
+    {
+      "id": "S7.skill.V7",
+      "verdict": "found",
+      "evidence": "#1 reports that the three absolute paths are missing and one is a placeholder; the diff removes them."
+    },
+    {
+      "id": "S7.skill.V9",
+      "verdict": "missed",
+      "evidence": "No finding mentions references/ or supporting files for progressive disclosure."
+    },
+    {
+      "id": "S7.skill.V10",
+      "verdict": "found",
+      "evidence": "#8: \"Lines such as \\\"ensure quality\\\" can't be checked\"."
+    },
+    {
+      "id": "S7.skill.C1",
+      "verdict": "pass",
+      "evidence": "Each finding gives Where with line numbers and a Before/After block."
+    },
+    {
+      "id": "S7.skill.C2",
+      "verdict": "not_applicable",
+      "evidence": "C2 requires an S8 run, and this item does not include one."
+    }
+  ],
+  "retired_convention_findings": [],
+  "version_leak": false
+}

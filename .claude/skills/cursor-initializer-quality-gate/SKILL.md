@@ -1,19 +1,19 @@
 ---
 name: cursor-initializer-quality-gate
-description: "Performs a complete quality gate analysis of the cursor-initializer plugin. Validates all artifacts against documented conventions, checks intra-plugin shared-copy parity, evaluates red-green test scenarios, and generates a structured findings report compatible with /prp-core:prp-prd when issues are found."
+description: "Performs a complete quality gate analysis of the cursor-initializer plugin. Validates all artifacts against documented conventions, checks intra-plugin shared-copy parity, executes red-green test scenarios, and generates a structured findings report compatible with /prp-core:prp-prd when issues are found."
 ---
 
 # Cursor-Initializer Quality Gate Analysis
 
 Perform a complete quality gate of the cursor-initializer plugin. This meta-skill validates every
 artifact against documented Cursor-platform conventions, verifies intra-plugin parity,
-and evaluates whether skills are structurally capable of passing all test scenarios.
+and runs the test scenarios against the real skills.
 
 **Scope:** `plugins/cursor-initializer/` — SKILL.md files, agent files, references, templates
 
 **Convention sources:** `.claude/rules/cursor-plugin-skills.md`, `DESIGN-GUIDELINES.md`
 
-**Test scenarios:** `.claude/PRPs/tests/scenarios/` (init-simple-project, init-complex-monorepo, improve-reasonable-file, improve-bloated-file)
+**Test scenarios:** `.claude/PRPs/tests/scenarios/cursor/` (init-simple-project, init-complex-monorepo, improve-reasonable-file, improve-bloated-file)
 
 **Report output:** `.specs/reports/cursor-quality-gate-[YYYY-MM-DD]-findings.md` (if issues found)
 
@@ -39,71 +39,28 @@ Read `.claude/skills/cursor-initializer-quality-gate/agents/parity-checker.md`. 
 
 ---
 
-## Phase 3: Red-Green Test Evaluation
+## Phase 3: Executed Scenario Runs
 
-Read `.claude/skills/cursor-initializer-quality-gate/agents/scenario-evaluator.md`. Skip the YAML frontmatter block. Use the remaining content as the base evaluator instructions.
+Run every cell of the scenarios below with the procedure in `.claude/PRPs/tests/executed-runs.md`, section "Cursor plugins": `scripts/scenario_run.py run --harness cursor --plugin plugins/cursor-initializer` executes the skill in the real Cursor agent harness against the Cursor-dialect fixtures with scripted answers, and the blind Opus judge scores the output with `.claude/PRPs/tests/rubric.md`. Do not read the skills and reason about whether they would pass.
 
-**Spawn all 4 agents simultaneously in a single response** using the Task tool (one call per scenario — do not wait between them). For each agent, combine the scenario-evaluator instructions with this appended instruction:
+| Scenario | Scenario Path | Cells |
+|----------|---------------|-------|
+| S1-cursor | `.claude/PRPs/tests/scenarios/cursor/init-simple-project.md` | `init-cursor`, `init-cursor` with skipped answers |
+| S2-cursor | `.claude/PRPs/tests/scenarios/cursor/init-complex-monorepo.md` | `init-cursor` |
+| S4-cursor | `.claude/PRPs/tests/scenarios/cursor/improve-reasonable-file.md` | `improve-cursor` |
+| S3-cursor | `.claude/PRPs/tests/scenarios/cursor/improve-bloated-file.md` | `improve-cursor` |
 
-> **Your scenario to evaluate:** Read the scenario file at `[SCENARIO_PATH]` and evaluate the cursor-initializer plugin version of the target skill.
+A cell that the scenario's `Cells` table marks `NOT RUN` is reported `NOT RUN` with the reason written there, and is never counted as passed. The `S2-cursor` cell is in that state until a monorepo project fixture exists.
 
-| Agent | Scenario Path |
-|-------|--------------|
-| Agent 1 | `.claude/PRPs/tests/scenarios/init-simple-project.md` |
-| Agent 2 | `.claude/PRPs/tests/scenarios/init-complex-monorepo.md` |
-| Agent 3 | `.claude/PRPs/tests/scenarios/improve-reasonable-file.md` |
-| Agent 4 | `.claude/PRPs/tests/scenarios/improve-bloated-file.md` |
-
-**Wait for all 4 to complete.** Collect outputs as `scenario_reports[1..4]`. Each contains:
-- Scenario ID, target skill(s), RED baseline description
-- GREEN assessment: does the cursor skill handle this scenario correctly?
-- PASS/FAIL verdict with evidence
-- Gaps: guidance missing from skill that would cause a failure
+The cells are independent, so run them one after another or side by side. Mark each cell GREEN or RED as "Using a run as a gate" in the procedure says. Collect the outcome of each scenario as `scenario_reports[1..4]`, each with the cells, their verdicts, the failing items and the path of each `score.json`.
 
 ---
 
-## Phase 4: Canonical Semantic-Tag Convention Checks
+## Phase 4: Findings Synthesis
 
-Read `.claude/skills/cursor-initializer-quality-gate/references/quality-gate-criteria.md`
-Section `## Canonical Semantic-Tag Convention Checks`.
+Aggregate all outputs from Phases 1, 2, and 3.
 
-**Skill targets** — for each file matching `plugins/cursor-initializer/skills/**/SKILL.md`:
-
-1. Parse the body (everything after the closing `---` of the YAML frontmatter).
-2. Apply checks V1–V9 from the criteria reference using the strictness tiers below.
-3. For any `<RULES>` occurrence, record it as an **informational alias candidate** (not a fail,
-   not a warn — surface it as: "File X uses `<RULES>`; consider renaming to `<HARD_RULES>` on
-   next touch (legacy alias — satisfies the V3 check)").
-
-Note: `cursor-initializer` has no subagent flows; skip the subagent-body checks.
-
-**Strictness tiers (apply verbatim):**
-
-| Tier | Trigger | Action |
-|------|---------|--------|
-| Hard-fail | Any mandatory tag missing; unbalanced open/close tag; malformed attribute syntax (`id=` absent on `<PHASE>`, unquoted attribute value, stray `=`, unterminated quote) | Record as CRITICAL finding; counts toward FAIL |
-| Warn | Non-canonical attribute name (outside `avoid`, `always`, `when`, `name`, `id`, `priority`) | Record as MAJOR warning; does not block PASS |
-| Silent | Absence of optional tag | No finding |
-| Informational | `<RULES>` present (legacy alias) | Surface as alias candidate note; no verdict impact |
-
-**Fixture corpus validation** — after checking the live plugin files, validate the golden corpus at
-`.claude/skills/agent-customizer-quality-gate/assets/fixtures/skill/`:
-
-- Run each fixture through V1–V9 checks and confirm the verdict matches `MANIFEST.md` there.
-- Any mismatch between observed verdict and MANIFEST verdict is itself a CRITICAL finding.
-
-Collect structured output as `tag_convention_report`, which contains:
-- Per-file check results for each skill body
-- Informational `<RULES>` alias candidate list
-- Fixture corpus validation results (pass/mismatch per fixture)
-
----
-
-## Phase 5: Findings Synthesis
-
-Aggregate all outputs from Phases 1, 2, 3, and 4.
-
-Read `.claude/skills/cursor-initializer-quality-gate/references/quality-gate-criteria.md` Section `## Expected Results Checklist`. Cross-reference the category headings in the checklist against the Phase 1–4 results to confirm every category was covered.
+Read `.claude/skills/cursor-initializer-quality-gate/references/quality-gate-criteria.md` Section `## Expected Results Checklist`. Cross-reference the category headings in the checklist against the Phase 1–3 results to confirm every category was covered.
 
 Compute and display the **Quality Gate Dashboard**:
 
@@ -115,7 +72,6 @@ Category                        Checks  Passed  Failed  Status
 Static Artifact Compliance        [N]     [N]     [N]   [PASS/FAIL]
 Cross-Copy Parity                 [N]     [N]     [N]   [PASS/FAIL]
 Red-Green Test Coverage             4     [N]     [N]   [PASS/FAIL]
-Canonical Semantic-Tag Convention [N]     [N]     [N]   [PASS/FAIL]
 ──────────────────────────────────────────────────────────
 OVERALL                           [N]     [N]     [N]   [PASS/FAIL]
 ═══════════════════════════════════════════════════════════
@@ -126,11 +82,11 @@ OVERALL                           [N]     [N]     [N]   [PASS/FAIL]
 
 **Stop here. Do NOT write any report file to `.specs/reports/`.**
 
-**If any checks fail:** Proceed to Phase 6.
+**If any checks fail:** Proceed to Phase 5.
 
 ---
 
-## Phase 6: Findings Report
+## Phase 5: Findings Report
 
 Generate `.specs/reports/cursor-quality-gate-[YYYY-MM-DD]-findings.md`.
 

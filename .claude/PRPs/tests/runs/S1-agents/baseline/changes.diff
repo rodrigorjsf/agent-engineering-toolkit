@@ -1,0 +1,21 @@
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,18 @@
++# Command line tool that converts CSV exports into normalized JSON
++
++## Tooling
++
++- Package manager: uv (`uv sync` to set up; run tools through `uv run`)
++- Test: `uv run pytest`
++- Lint: `uv run ruff check .`
++- Format check: `uv run ruff format --check .` (CI gate separate from lint)
++- Typecheck: `uv run mypy src` (CI checks `src` only, not `tests`)
++- Config: `ruff line-length = 120`
++- Config: `mypy strict = true`
++- Config: `pytest addopts = "--cov=src"` (every test run collects coverage)
++
++## Critical Constraints
++
++- The CLI has a 200 ms start-up budget: import heavy modules inside the functions that use them, not at module top
++- Never reformat the sample CSV files under `tests/`; they come from a partner system
++- When changing the version, update it in both `pyproject.toml` and `src/myapp/__init__.py`

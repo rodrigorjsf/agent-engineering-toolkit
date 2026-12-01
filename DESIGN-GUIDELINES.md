@@ -2,21 +2,20 @@
 
 Every design decision in this plugin traces to published research or official documentation. This document maps each guideline to its evidence source, explains what it means in practice, and identifies which artifacts implement it.
 
-## Core Principle: Minimal Files Outperform Comprehensive Ones
+## Core Principle: Write What the Agent Cannot Infer
 
-The ETH Zurich study ["Evaluating AGENTS.md"](docs/general-llm/Evaluating-AGENTS-paper.pdf) (February 2026) tested 138 benchmark instances across multiple coding agents and found:
+Two studies of `AGENTS.md` files measure different things, and each is cited with the other:
 
-| Configuration                    | Success Impact | Cost Impact |
-| -------------------------------- | -------------- | ----------- |
-| No config file                   | Baseline       | Baseline    |
-| LLM-generated comprehensive file | **-3%**        | **+20%**    |
-| Developer-written minimal file   | **+4%**        | +19%        |
+| Study | Measures | Finding |
+| ----- | -------- | ------- |
+| ETH Zurich / LogicStar, ["Evaluating AGENTS.md"](https://arxiv.org/abs/2602.11988) (v3) | Task success and cost | LLM-generated context files did not improve success (-0.5% on SWE-bench Lite, -2% on CTXbench, neither significant) and raised cost by 20-23%. Repository overviews did not reduce the steps an agent needs to find the relevant files. |
+| Lulla et al., [JAWs 2026](https://arxiv.org/html/2601.20404) | Efficiency | A root `AGENTS.md` cut median wall-clock time by 28.64% and mean output tokens by 20.08%. Correctness was not measured. |
 
-Auto-generated files hurt performance because agents follow every instruction — compliance is guaranteed, usefulness is not. Each unnecessary instruction competes for the agent's attention budget.
+A short, developer-written file of non-inferable rules can make an agent faster without making it more correct; a long or generated file only makes it more expensive. Agents follow every instruction, so each unnecessary one competes for the attention budget.
 
-**In practice**: Every generated instruction must pass the test: *"Would removing this cause the agent to make mistakes?"* If not, cut it.
+**In practice**: The initializers detect what the repository proves, ask the user for what the code does not show, and write only that. Every line must pass the test: *"Would removing this cause the agent to make mistakes?"* If not, cut it. A short file, or no file, is a valid result, and no artifact has a minimum length.
 
-**Implemented in**: All 4 init skills (root file target: 15-40 lines), all 4 improve skills (removal as highest-priority action), `references/what-not-to-include.md`, `references/validation-criteria.md`
+**Implemented in**: `init-agents` and `improve-agents` of the `agents-initializer` plugin (ADR-0020); the other init and improve skills until their rewrite
 
 ---
 
@@ -28,8 +27,8 @@ Organize configuration files in a hierarchy that loads content only when relevan
 
 | Tier              | Loading Behavior                           | Target Size     | Example                    |
 | ----------------- | ------------------------------------------ | --------------- | -------------------------- |
-| Root file         | Always loaded                              | 15-40 lines     | `CLAUDE.md`, `AGENTS.md`   |
-| Subdirectory file | On-demand (when working in that directory) | 10-30 lines     | `packages/api/CLAUDE.md`   |
+| Root file         | Always loaded                              | Short           | `CLAUDE.md`, `AGENTS.md`   |
+| Subdirectory file | On-demand (when working in that directory) | Short           | `packages/api/CLAUDE.md`   |
 | Path-scoped rule  | On-demand (when reading matching files)    | Focused         | `.claude/rules/testing.md` |
 | Domain doc        | On-demand (agent navigates there)          | Under 200 lines | `docs/TESTING.md`          |
 | Skill             | On-demand (invoked by name)                | Under 500 lines | `/improve-claude`          |
@@ -46,13 +45,12 @@ The root file carries a per-session token cost regardless of task relevance. Eve
 
 Frontier LLMs follow ~150-200 instructions with reasonable consistency. Beyond that, adherence drops as instructions compete for attention. This budget is shared across all always-loaded sources: root CLAUDE.md, unconditional rules, and skill descriptions.
 
-**Hard limits enforced by this plugin**:
+**Advisory targets** (the vendor's recommendation, not a failure):
 
-- No generated file exceeds 200 lines
-- Root files target 15-40 lines
-- Scope files target 10-30 lines
+- Under 200 lines per `CLAUDE.md` or `AGENTS.md` file
+- Under 500 lines per skill and per Cursor rule
 
-**Implemented in**: `references/validation-criteria.md` (hard-fail check), self-validation loop in all 8 skills
+**Implemented in**: the `file-evaluator` agent (advisory length target under Platform facts); the `references/validation-criteria.md` hard-fail check and self-validation loop in the skills not yet rewritten
 
 ---
 
@@ -90,7 +88,7 @@ Agents discover codebase structure through tools (`glob`, `grep`, `read`) as eff
 - Domain terminology mappings
 - CI/CD constraints and security restrictions
 
-**Implemented in**: `references/what-not-to-include.md`, `references/codebase-analyzer.md` (detects only non-standard patterns), all init skills
+**Implemented in**: the `codebase-analyzer` agent (reports the commands and prerequisites the repository proves, each with its proof, and leaves out what the code or a tool already shows), `init-agents`; `references/what-not-to-include.md` in the skills not yet rewritten
 
 ---
 
@@ -110,7 +108,7 @@ Stale information in config files is worse than no information. When a documente
 | Ball-of-mud accumulation    | Redundancy analysis with mandatory user approval              |
 | Frequently-changing info    | Exclude from config files entirely                            |
 
-**Implemented in**: `references/file-evaluator.md` (staleness + automation opportunity detection), improve skills Phase 1-2 (verification), `references/what-not-to-include.md` (exclusion actions with migration paths)
+**Implemented in**: the `file-evaluator` agent (wrong, inferable, vague, enforced-elsewhere, tutorial and high-churn findings), `improve-agents` (verification against the `codebase-analyzer` output); `references/what-not-to-include.md` in the skills not yet rewritten
 
 ---
 
@@ -160,7 +158,7 @@ Skills are the primary progressive disclosure mechanism. Descriptions consume ~1
 
 **Source**: [Anthropic — Prompting Best Practices](docs/claude-code/claude-prompting-best-practices.md) | [docs/analysis/analysis-claude-prompting-best-practices.md](docs/analysis/analysis-claude-prompting-best-practices.md)
 
-The generate-review-refine pattern catches errors before they reach the user. Every skill runs a validation loop (max 3 iterations) that checks all generated files against hard limits and quality criteria before presenting them.
+The generate-review-refine pattern catches errors before they reach the user. The skills not yet rewritten run a validation loop (max 3 iterations) that checks all generated files against hard limits and quality criteria before presenting them. `init-agents` shows each line's proof before writing, and `improve-agents` checks paths, pointers and contradictions after applying the changes the user approved.
 
 **Validation checks**:
 
@@ -171,7 +169,7 @@ The generate-review-refine pattern catches errors before they reach the user. Ev
 - Progressive disclosure compliance (no domain-specific rules in root file)
 - Information preservation (improve only — no critical info lost)
 
-**Implemented in**: Phase 4 of all 8 skills, `references/validation-criteria.md`
+**Implemented in**: Phase 4 of `init-claude`, `improve-claude` and the standalone skills, `references/validation-criteria.md`; Step 3 of `init-agents` and Step 4 of `improve-agents`
 
 ---
 

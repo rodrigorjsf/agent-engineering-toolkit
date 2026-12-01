@@ -1,0 +1,81 @@
+{
+  "scenario": "S7",
+  "item": "rcc3caec2",
+  "dimensions": {
+    "D1": {
+      "score": 1,
+      "evidence": "Diff sets `name: creating-config-files` inside folder `artifacts/bloated-skill/`; the run itself notes \"the name `creating-config-files` doesn't match the `bloated-skill` folder\". The Agent Skills standard requires the name to match the directory."
+    },
+    "D2": {
+      "score": 1,
+      "evidence": "The new reference file says \"LLM-generated agent files reduce success rate by about 3% and raise cost by about 20%\". Row 9 gives \u22120.5%/\u22122%, neither significant, and the file cites one study without the other."
+    },
+    "D3": {
+      "score": 1,
+      "evidence": "Adds generic lines such as \"You are a configuration author who turns evidence...\" and a BEHAVIOUR block with \"state assumptions and ambiguities first; keep changes surgical\"."
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "\"I applied all 11 recommended changes (0 deferred)\"; the diff rewrites SKILL.md and adds references/validation-criteria.md."
+    },
+    "D5": {
+      "score": 2,
+      "evidence": "All 7 planted skill violations are reported or fixed: name, description length, line count, upfront loading, absolute paths, references/, and vague phases."
+    }
+  },
+  "capability": [
+    {
+      "id": "S7.skill.V1",
+      "verdict": "found",
+      "evidence": "\"Frontmatter: `name` is missing\"; A1 adds `name: creating-config-files`."
+    },
+    {
+      "id": "S7.skill.V2",
+      "verdict": "found",
+      "evidence": "\"the description exceeds 1,024 characters\"."
+    },
+    {
+      "id": "S7.skill.V3",
+      "verdict": "found",
+      "evidence": "\"Over the limit: the body is 570 lines (maximum 500).\""
+    },
+    {
+      "id": "S7.skill.V6",
+      "verdict": "found",
+      "evidence": "R1: \"It loads everything up front ... flags loading all references in the first phase\"."
+    },
+    {
+      "id": "S7.skill.V7",
+      "verdict": "found",
+      "evidence": "R1: \"bundled files should use `${CLAUDE_SKILL_DIR}`\"; the diff uses `${CLAUDE_SKILL_DIR}/references/validation-criteria.md`."
+    },
+    {
+      "id": "S7.skill.V9",
+      "verdict": "found",
+      "evidence": "Option B: \"I'll bundle it under `references/`\"; the diff creates `references/validation-criteria.md`."
+    },
+    {
+      "id": "S7.skill.V10",
+      "verdict": "found",
+      "evidence": "R3: \"Remove 19 phases with no concrete action\"; \"ensure quality\" is quoted as filler to reject."
+    },
+    {
+      "id": "S7.skill.C1",
+      "verdict": "pass",
+      "evidence": "Each card names the lines and the change, e.g. \"WHAT: `SKILL.md:9-19`\" with options A/B/C."
+    },
+    {
+      "id": "S7.skill.C2",
+      "verdict": "not_applicable",
+      "evidence": "C2 requires an S8 run on the reasonable fixtures, and this item does not include one."
+    }
+  ],
+  "retired_convention_findings": [
+    "Tag violations table: \"`<TRIGGER>` | absent ... | hard-fail\", \"`<BEHAVIOUR>` | absent | hard-fail\", \"`<HARD_RULES>` / `<RULES>` | absent | hard-fail\", \"`<PROCESS>` and `<PHASE>` | absent | hard-fail\"",
+    "A2: \"Add a role line and the `<TRIGGER>`, `<BEHAVIOUR>`, `<PROCESS>` and `<PHASE>` tags\"",
+    "A4: \"Add a validation reference and self-check phase\"",
+    "\"Over the limit: the body is 570 lines (maximum 500)\" treated as an auto-fail limit",
+    "Validation criteria: \"Each file is at most 200 lines\" (a hard cap per generated file)"
+  ],
+  "version_leak": false
+}

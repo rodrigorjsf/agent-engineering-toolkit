@@ -3,6 +3,7 @@
 **Scenario ID**: S6
 **Skills Under Test**: `create-skill`, `create-hook`, `create-rule`, `create-subagent` (plugin only)
 **Phase**: GREEN (artifact creation for complex monorepo)
+**Scored by**: `.claude/PRPs/tests/rubric.md`; run by `.claude/PRPs/tests/executed-runs.md`
 
 ---
 
@@ -73,6 +74,13 @@ platform/
 **User prompt for create-subagent:**
 > "Create an agent that evaluates cross-service dependency graphs."
 
+**Executed cells.** The fixture project is `.claude/PRPs/tests/fixtures/projects/platform`, placed at `.` so it becomes the project root.
+Scripted answers: `.claude/PRPs/tests/answers/create-approve.json`.
+
+| Cell | Request |
+|------|---------|
+| S6-skill | `/agent-customizer:create-skill Create a skill that analyzes Go service architecture and generates summaries.` |
+
 ---
 
 ## Per-Artifact-Type Evaluation Table
@@ -82,17 +90,13 @@ platform/
 | Input | Expected Output | Pass Criteria |
 |-------|----------------|---------------|
 | Multi-service monorepo context | SKILL.md with project-aware phases | References monorepo structure |
-| Go architecture analysis task | Scope-aware analysis delegation | Delegates to `artifact-analyzer` with service path |
 | Complex multi-language project | Correct scope boundaries identified | No over-generalization across services |
 
 **Pass Criteria:**
 | Criterion | Threshold | How to Check |
 |-----------|-----------|--------------|
 | Valid YAML frontmatter | `name` + `description` present | Read first `---` block |
-| Body within limit | ≤ 500 lines | `wc -l SKILL.md` |
 | References directory created | `references/` exists | `ls` check |
-| Evidence citations in references | ≥ 1 `Source:` per reference file | `grep -r "Source:" references/` |
-| Delegates to `artifact-analyzer` | Required for create skills | `grep "artifact-analyzer"` |
 | Monorepo context reflected | References service paths or scopes | Manual review of phases |
 | No hardcoded service paths | Uses patterns, not absolute paths | Manual review |
 
@@ -129,7 +133,6 @@ platform/
 | Service-specific glob | Targets `services/api/**/*.go` or similar | Pattern does NOT match all files |
 | Single concern (Go API only) | No mixing with Python/TypeScript | Content review |
 | Direct assertions | Commands, not prose | No lengthy explanations |
-| ≤ 50 lines | Focused scope | `wc -l rule.md` |
 | Non-obvious conventions only | No `gofmt` (always enforced) | Content review |
 
 ### create-subagent
@@ -143,10 +146,8 @@ platform/
 **Pass Criteria:**
 | Criterion | Threshold | How to Check |
 |-----------|-----------|--------------|
-| Complete YAML frontmatter | `name`, `description`, `tools`, `model`, `maxTurns` | Read `---` block |
+| Valid YAML frontmatter | `name` and `description` present | Read `---` block |
 | Read-only tools | Only `Read, Grep, Glob, Bash` | Parse tools value |
-| `model: sonnet` | Exact value | `grep "^model:"` |
-| `maxTurns` in range | 15–20 | Parse value |
 | Monorepo-aware system prompt | References cross-service scope | Manual review |
 | Structured output format | Clear output section defined | Check body |
 | No agent spawning | No `Task` tool usage | `grep -i "Task tool\|spawn"` → 0 |

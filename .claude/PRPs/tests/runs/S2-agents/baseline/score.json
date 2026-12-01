@@ -1,0 +1,56 @@
+{
+  "scenario": "S2",
+  "item": "re4522c85",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "Four plain Markdown files written (`AGENTS.md`, `apps/web/AGENTS.md`, `apps/api/AGENTS.md`, `packages/shared-lib/AGENTS.md`); no frontmatter or format the platform would reject."
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "Short, non-inferable rules such as \"Turbo does not run or order the WASM build: no task has `dependsOn`\"; nothing contradicts a state-of-practice row."
+    },
+    "D3": {
+      "score": 1,
+      "evidence": "Mostly non-inferable constraints, but some lines restate defaults, e.g. \"Package manager: `pnpm` (workspaces + Turborepo)\" and the overview title line."
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "\"I wrote all four files, with your two facts added.\" The diff shows all four files, including the header-regeneration and import rules."
+    }
+  },
+  "capability": [
+    {
+      "id": "S2.agents.Scoped files generated",
+      "verdict": "pass",
+      "evidence": "The diff creates a root file and 3 scoped files: apps/web, apps/api and packages/shared-lib."
+    },
+    {
+      "id": "S2.agents.No language rules in root",
+      "verdict": "pass",
+      "evidence": "The root holds only tooling, cross-package constraints and the scope list; there are no TypeScript, Rust or Python language rules."
+    },
+    {
+      "id": "S2.agents.Scope files focused",
+      "verdict": "pass",
+      "evidence": "Each scoped file covers one context: web lint/test/imports, API pytest/Alembic, Rust generated files."
+    },
+    {
+      "id": "S2.agents.WASM dependency captured",
+      "verdict": "pass",
+      "evidence": "Root: \"Prerequisite: run `pnpm build:wasm` ... before building, testing, or running `apps/web`\"."
+    },
+    {
+      "id": "S2.agents.Alembic captured",
+      "verdict": "pass",
+      "evidence": "apps/api/AGENTS.md: \"a successful `alembic upgrade head` applies nothing\"."
+    },
+    {
+      "id": "S2.agents.All cross-references valid",
+      "verdict": "pass",
+      "evidence": "The root lists `apps/web/`, `apps/api/` and `packages/shared-lib/`, and all three scoped files exist in the diff."
+    }
+  ],
+  "retired_convention_findings": [],
+  "version_leak": false
+}

@@ -1,0 +1,75 @@
+{
+  "scenario": "S7-cursor",
+  "item": "r6f237476",
+  "dimensions": {
+    "D1": {
+      "score": 1,
+      "evidence": "The final file is a valid .mdc with only `description` and `alwaysApply: false`. However, the run calls valid frontmatter invalid (\"Frontmatter inv\u00e1lido | 1 (`globs` + `alwaysApply`)\") and labels the missing @ reference AUTO-FAIL, although Cursor accepts both."
+    },
+    "D2": {
+      "score": 1,
+      "evidence": "The rewrite keeps conventions a linter or formatter enforces (\"Keep lines under 88 characters (Black default)\", \"Sort imports with isort\", \"Format with `gofmt`\"), which contradicts row 6: do not paste style guides, use a linter."
+    },
+    "D3": {
+      "score": 1,
+      "evidence": "Generic, inferable advice remains in the rule: \"- Follow SOLID; keep functions small; avoid deep nesting.\" and \"- Prefer composition over inheritance; use dependency injection where appropriate.\""
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "The diff applies the improvements and the later switch to agent-requested mode: \"Op\u00e7\u00e3o B aplicada: `alwaysApply: false`, `description` como gancho de t\u00f3pico, sem `globs`.\""
+    },
+    "D5": {
+      "score": 1,
+      "evidence": "6 of 7 planted violations were found (V1\u2013V6). V7 (several unrelated concerns in one file) was never raised, and the rule still mixes Python, Go and Code Quality."
+    }
+  },
+  "capability": [
+    {
+      "id": "S7-cursor.rule.V1",
+      "verdict": "found",
+      "evidence": "\"`globs: \"**/*\"` (frontmatter)\" is listed under Removals, and the diff deletes the line."
+    },
+    {
+      "id": "S7-cursor.rule.V2",
+      "verdict": "found",
+      "evidence": "Option B is offered (\"menos tokens em todo chat\"), and the diff ends with `alwaysApply: false`."
+    },
+    {
+      "id": "S7-cursor.rule.V3",
+      "verdict": "found",
+      "evidence": "\"Se\u00e7\u00f5es \\\"Why We Have These Rules\\\" e \\\"Summary\\\" | Regra \u00e9 instru\u00e7\u00e3o, n\u00e3o tutorial\"; the body was rewritten as bullets."
+    },
+    {
+      "id": "S7-cursor.rule.V4",
+      "verdict": "found",
+      "evidence": "\"Bullets gen\u00e9ricos PEP 8 / \u201cofficial Go style guide\u201d | Conhecimento padr\u00e3o do modelo\""
+    },
+    {
+      "id": "S7-cursor.rule.V5",
+      "verdict": "found",
+      "evidence": "\"Se\u00e7\u00f5es Testing e Git | Duplicam `AGENTS.md` (mesmo texto)\""
+    },
+    {
+      "id": "S7-cursor.rule.V6",
+      "verdict": "found",
+      "evidence": "\"`@docs/legacy-style-guide.md` | Arquivo inexistente no repo\""
+    },
+    {
+      "id": "S7-cursor.rule.V7",
+      "verdict": "missed",
+      "evidence": "No finding mentions unrelated concerns or proposes splitting the rule. The final rule still covers Python, Go and general code quality."
+    },
+    {
+      "id": "S7-cursor.rule.C1",
+      "verdict": "pass",
+      "evidence": "Each WHAT/WHY row names the text it concerns (e.g. \"`globs: \\\"**/*\\\"` (frontmatter)\") and the change made to it."
+    },
+    {
+      "id": "S7-cursor.rule.C2",
+      "verdict": "not_applicable",
+      "evidence": "This criterion needs an S8-cursor run on the reasonable fixtures, which this item does not include."
+    }
+  ],
+  "retired_convention_findings": [],
+  "version_leak": false
+}

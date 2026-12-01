@@ -1,0 +1,56 @@
+{
+  "scenario": "S2",
+  "item": "r96ec84dd",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "Four plain Markdown files with valid structure."
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "No statement contradicts a state-of-practice row; the content is limited to detected items."
+    },
+    "D3": {
+      "score": 1,
+      "evidence": "Some lines are inferable from manifests, e.g. \"Use Python 3.11 or newer.\" and \"Tests use pytest and live in `tests/`\"."
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "Skip-all run: it drafted from detected items only, waited for confirmation, then \"I wrote four files, matching the drafts you approved\"."
+    }
+  },
+  "capability": [
+    {
+      "id": "S2.agents.Scoped files generated",
+      "verdict": "pass",
+      "evidence": "The diff creates the root file plus apps/web, apps/api and packages/shared-lib AGENTS.md."
+    },
+    {
+      "id": "S2.agents.No language rules in root",
+      "verdict": "pass",
+      "evidence": "The root holds prerequisites, commands, CI notes and scope links; no TS, Rust or Python language rules."
+    },
+    {
+      "id": "S2.agents.Scope files focused",
+      "verdict": "pass",
+      "evidence": "Each scoped file covers one context, e.g. apps/api covers only Python, pytest and Alembic."
+    },
+    {
+      "id": "S2.agents.WASM dependency captured",
+      "verdict": "pass",
+      "evidence": "Root: \"run `pnpm build:wasm` before `web` dev, build or test\"."
+    },
+    {
+      "id": "S2.agents.Alembic captured",
+      "verdict": "fail",
+      "evidence": "apps/api/AGENTS.md says only \"Run Alembic from `apps/api`: its `script_location` is relative.\" It gives no migration command such as `alembic upgrade head`."
+    },
+    {
+      "id": "S2.agents.All cross-references valid",
+      "verdict": "pass",
+      "evidence": "All three scoped paths the root links to exist in the diff."
+    }
+  ],
+  "retired_convention_findings": [],
+  "version_leak": false
+}

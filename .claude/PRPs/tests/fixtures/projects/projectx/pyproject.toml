@@ -1,0 +1,10 @@
+[project]
+name = "projectx"
+version = "1.8.0"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 120
+
+[tool.mypy]
+strict = true

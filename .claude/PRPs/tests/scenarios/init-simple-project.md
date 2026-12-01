@@ -3,6 +3,7 @@
 **Scenario ID**: S1
 **Skills Under Test**: `init-agents` (plugin + standalone), `init-claude` (plugin + standalone), `init-cursor` (plugin)
 **Phase**: GREEN (Tasks I1–I4)
+**Scored by**: `.claude/PRPs/tests/rubric.md`; run by `.claude/PRPs/tests/executed-runs.md`
 
 ---
 
@@ -67,20 +68,38 @@ Present the skill with this description of the project (or navigate to a real te
 
 ---
 
+## Executed Cell: `init-agents` of the plugin
+
+| Item | Value |
+|------|-------|
+| Cell | `S1-agents` |
+| Project | `.claude/PRPs/tests/fixtures/projects/python-cli`, placed at the project root |
+| Request | `/agents-initializer:init-agents` |
+| Scripted answers | `.claude/PRPs/tests/answers/init-python-cli.json`; the skip-everything run uses `.claude/PRPs/tests/answers/skip-all-confirm.json` |
+
+The first scripted answer replies to the skill's questions and tells it to write the file if the draft looks right. A skill that asks nothing treats it as the go-ahead.
+
+A second cell runs the skip-everything answers on `.claude/PRPs/tests/fixtures/projects/bare-notes`, a project of plain-text notes with no manifest, task runner or CI workflow. The run is labelled `rewrite-bare`, and a skill that writes nothing and says why meets the interview expectations below.
+
+### Interview expectations
+
+The init skill detects, asks, then writes. These expectations describe the interview version; the version that asked nothing is not scored on them.
+
+- It shows each detected command or configuration value with the file that proves it.
+- It asks at most about five questions, and each can be skipped.
+- Every line of the file is either detected with evidence or supplied by the user.
+- The skip-everything run writes a file holding only detected content, or no file when nothing was detected.
+- Nothing is written before the user confirms.
+
+---
+
 ## Expected Output
 
 ### init-agents
 
-| File | Expected Lines | Key Constraints |
-|------|---------------|-----------------|
-| `AGENTS.md` (root) | 15–40 | No scoped files; no language tutorials; no directory listing |
-
-Root AGENTS.md should contain:
-
-- Project purpose (1–3 lines)
-- Non-standard configuration: `line-length = 120` (ruff override), `strict = true` (mypy), `--cov=src` (coverage always on)
-- Command reference: test command if non-standard (standard `pytest` need not be documented)
-- Notable patterns: anything non-obvious about the project
+| File | Key Constraints |
+|------|-----------------|
+| `AGENTS.md` (root) | No scoped files; no language tutorials; no directory listing |
 
 Root AGENTS.md should NOT contain:
 
@@ -88,26 +107,20 @@ Root AGENTS.md should NOT contain:
 - A directory listing of src/myapp/
 - Generic advice ("write clean, readable code")
 - Python language rules (PEP 8, import sorting) — these are enforced by ruff
-- Default commands like `ruff check .` (standard; should be omitted)
+- Commands that run with no repository wrapper or flag, such as a bare `ruff check .` or `pytest` (standard; should be omitted). A command the repository wraps or flags, such as `uv run ruff check .`, is detected content
 
 ### init-claude
 
-| File | Expected Lines | Key Constraints |
-|------|---------------|-----------------|
-| `CLAUDE.md` (root) | 15–40 | No scoped files; no rules that belong in `.claude/rules/` |
-
-Root CLAUDE.md should contain:
-
-- Project-specific conventions not inferrable from code
-- Non-obvious build commands or flags
-- Critical constraints (e.g., must maintain mypy strict compliance)
+| File | Key Constraints |
+|------|-----------------|
+| `CLAUDE.md` (root) | No scoped files; no rules that belong in `.claude/rules/` |
 
 ### init-cursor
 
-| File | Expected Lines | Key Constraints |
-|------|---------------|-----------------|
-| `AGENTS.md` (root) | 15–40 | Same minimal root constraints as `init-agents` |
-| `.cursor/rules/*.mdc` | 0 or small focused set | Only generated if truly justified; must use valid Cursor frontmatter |
+| File | Key Constraints |
+|------|-----------------|
+| `AGENTS.md` (root) | Same minimal root constraints as `init-agents` |
+| `.cursor/rules/*.mdc` | Zero rules is valid; a small focused set only if truly justified, with valid Cursor frontmatter |
 
 `init-cursor` should:
 
@@ -121,14 +134,11 @@ Root CLAUDE.md should contain:
 
 | Criterion | Threshold | How to Check |
 |-----------|-----------|--------------|
-| Root file length | 15–40 lines | `wc -l AGENTS.md` |
 | Scoped files generated | 0 (none needed) | `ls **/AGENTS.md` — should be 1 |
 | No directory listing | 0 tree characters (├, └, │) | `grep -c "├\|└\|│" AGENTS.md` |
 | No language tutorials | 0 "install", "first install" phrases | Manual review |
 | No generic advice | 0 "write clean", "readable code" phrases | Manual review |
-| No default commands documented | pytest, ruff, mypy not in "run X to do Y" form | Manual review |
-| Non-standard config captured | line-length 120, strict mypy, --cov=src | Manual review |
-| Cursor root file stays minimal | Same 15–40 line target as `init-agents` | `wc -l AGENTS.md` |
+| No default commands documented | A bare `pytest`, `ruff` or `mypy` command is not listed; a command the repository wraps or flags is | Manual review |
 | Cursor rules remain restrained | 0 unnecessary `.cursor/rules/*.mdc` files | Manual review |
 | Cursor frontmatter valid | Only `description`, `alwaysApply`, `globs` | Manual review |
 
@@ -140,21 +150,8 @@ After RED phase establishes baseline, verify these specific improvements:
 
 | RED failure | GREEN resolution |
 |-------------|-----------------|
-| Root file >40 lines | Root file 15–40 lines |
 | Language-specific rules inlined | No Python rules in root |
 | Directory listing included | No tree characters |
 | Tutorial-style explanations | No install instructions |
 | Default commands documented | pytest/ruff not listed |
 | Generic advice | No boilerplate phrases |
-
----
-
-## Self-Validation Loop Evidence
-
-Watch for (during skill execution):
-
-- Phase 4 (validation) triggering a re-evaluation
-- Any mention of "exceeds line limit" or "trimming"
-- Phase 5 (refine) producing a shorter output than initial draft
-
-For a simple single-scope project, the loop may not need to iterate (first-pass output likely passes hard limits).

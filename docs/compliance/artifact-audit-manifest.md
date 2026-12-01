@@ -82,13 +82,13 @@ Defines the reproducible filesystem scan rules for verifying manifest completene
 
 | Scope | Skills | Agents | Refs | Templates | Manifests | Config/README | Docs/Other | Total |
 |-------|--------|--------|------|-----------|-----------|---------------|------------|-------|
-| agents-initializer | 4 | 3 | 22 | 19 | 1 | 2 | — | 51 |
-| agent-customizer | 8 | 6 | 34 | 8 | 1 | 3 | — | 60 |
+| agents-initializer | 4 | 3 | 12 | 10 | 1 | 2 | — | 32 |
+| agent-customizer | 8 | 6 | 22 | 7 | 1 | 3 | — | 47 |
 | cursor-initializer | 2 | 3 | 12 | 10 | 1 | 3 | — | 31 |
 | cursor-customizer | 8 | 6 | 36 | 12 | 1 | 3 | — | 66 |
 | standalone | 12 | — | 76 | 25 | — | 1 | — | 114 |
-| repository-global | 4 | 6 | 13 | — | 2 | 15 | 59 | 99 |
-| **TOTAL** | **38** | **24** | **193** | **74** | **6** | **27** | **59** | **421** |
+| repository-global | 4 | 4 | 13 | — | 2 | 15 | 59 | 97 |
+| **TOTAL** | **38** | **22** | **171** | **64** | **6** | **27** | **59** | **387** |
 
 > repository-global "Refs" = 4 quality-gate + dev-skill reference files; "Config/README" = rules (9) + instructions (9) + hooks (2) + root files (3) = 23, plus 2 marketplace manifests = 25... see Section 10 for per-artifact classification.
 
@@ -182,18 +182,6 @@ Type taxonomy and validator code legend used in all inventory tables.
 | `agents/file-evaluator.md` | agent | `r:af`, `i:ad`, `q:A` | — | no |
 | `agents/scope-detector.md` | agent | `r:af`, `i:ad`, `q:A` | — | no |
 | `skills/improve-agents/SKILL.md` | skill | `r:ps`, `i:sf`, `q:P` | — | no |
-| `skills/improve-agents/references/automation-migration-guide.md` | reference | `r:rf`, `i:rf`, `q:R`, `q:X` | SCG-05 | yes |
-| `skills/improve-agents/references/context-optimization.md` | reference | `r:rf`, `i:rf`, `q:R`, `q:X` | SCG-01 | yes |
-| `skills/improve-agents/references/evaluation-criteria.md` | reference | `r:rf`, `i:rf`, `q:R`, `q:X` | SCG-06 | yes |
-| `skills/improve-agents/references/progressive-disclosure-guide.md` | reference | `r:rf`, `i:rf`, `q:R`, `q:X` | SCG-04 | yes |
-| `skills/improve-agents/references/validation-criteria.md` | reference | `r:rf`, `i:rf`, `q:R`, `q:X` | SCG-02 | yes |
-| `skills/improve-agents/references/what-not-to-include.md` | reference | `r:rf`, `i:rf`, `q:R`, `q:X` | SCG-03 | yes |
-| `skills/improve-agents/assets/templates/claude-rule.md` | template | `i:tf`, `q:T`, `q:X` | TCG-06 | yes |
-| `skills/improve-agents/assets/templates/domain-doc.md` | template | `i:tf`, `q:T`, `q:X` | TCG-01 | yes |
-| `skills/improve-agents/assets/templates/hook-config.md` | template | `i:tf`, `q:T`, `q:X` | TCG-07 | yes |
-| `skills/improve-agents/assets/templates/root-agents-md.md` | template | `i:tf`, `q:T`, `q:X` | TCG-02 | yes |
-| `skills/improve-agents/assets/templates/scoped-agents-md.md` | template | `i:tf`, `q:T`, `q:X` | TCG-03 | yes |
-| `skills/improve-agents/assets/templates/skill.md` | template | `i:tf`, `q:T`, `q:X` | TCG-08 | yes |
 | `skills/improve-claude/SKILL.md` | skill | `r:ps`, `i:sf`, `q:P` | — | no |
 | `skills/improve-claude/references/automation-migration-guide.md` | reference | `r:rf`, `i:rf`, `q:R`, `q:X` | SCG-05 | yes |
 | `skills/improve-claude/references/claude-rules-system.md` | reference | `r:rf`, `i:rf`, `q:R`, `q:X` | SCG-07 | yes |
@@ -209,13 +197,6 @@ Type taxonomy and validator code legend used in all inventory tables.
 | `skills/improve-claude/assets/templates/scoped-claude-md.md` | template | `i:tf`, `q:T`, `q:X` | TCG-05 | yes |
 | `skills/improve-claude/assets/templates/skill.md` | template | `i:tf`, `q:T`, `q:X` | TCG-08 | yes |
 | `skills/init-agents/SKILL.md` | skill | `r:ps`, `i:sf`, `q:P` | — | no |
-| `skills/init-agents/references/context-optimization.md` | reference | `r:rf`, `i:rf`, `q:R`, `q:X` | SCG-01 | yes |
-| `skills/init-agents/references/progressive-disclosure-guide.md` | reference | `r:rf`, `i:rf`, `q:R`, `q:X` | SCG-04 | yes |
-| `skills/init-agents/references/validation-criteria.md` | reference | `r:rf`, `i:rf`, `q:R`, `q:X` | SCG-02 | yes |
-| `skills/init-agents/references/what-not-to-include.md` | reference | `r:rf`, `i:rf`, `q:R`, `q:X` | SCG-03 | yes |
-| `skills/init-agents/assets/templates/domain-doc.md` | template | `i:tf`, `q:T`, `q:X` | TCG-01 | yes |
-| `skills/init-agents/assets/templates/root-agents-md.md` | template | `i:tf`, `q:T`, `q:X` | TCG-02 | yes |
-| `skills/init-agents/assets/templates/scoped-agents-md.md` | template | `i:tf`, `q:T`, `q:X` | TCG-03 | yes |
 | `skills/init-claude/SKILL.md` | skill | `r:ps`, `i:sf`, `q:P` | — | no |
 | `skills/init-claude/references/claude-rules-system.md` | reference | `r:rf`, `i:rf`, `q:R`, `q:X` | SCG-07 | yes |
 | `skills/init-claude/references/context-optimization.md` | reference | `r:rf`, `i:rf`, `q:R`, `q:X` | SCG-01 | yes |
@@ -257,12 +238,7 @@ Type taxonomy and validator code legend used in all inventory tables.
 | `skills/create-rule/references/rule-validation-criteria.md` | reference | `r:rf`, `i:rf`, `ac:R`, `ac:X` | SCG-14 | yes |
 | `skills/create-rule/assets/templates/rule-file.md` | template | `i:tf` | — | no |
 | `skills/create-skill/SKILL.md` | skill | `r:ps`, `i:sf`, `ac:P` | — | no |
-| `skills/create-skill/references/prompt-engineering-strategies.md` | reference | `r:rf`, `i:rf`, `ac:R`, `ac:X` | SCG-11 | yes |
-| `skills/create-skill/references/behavioral-guidelines.md` | reference | `r:rf`, `i:rf`, `ac:R`, `ac:X` | SCG-25 | yes |
-| `skills/create-skill/references/skill-authoring-guide.md` | reference | `r:rf`, `i:rf`, `ac:R`, `ac:X` | SCG-16 | yes |
-| `skills/create-skill/references/skill-format-reference.md` | reference | `r:rf`, `i:rf`, `ac:R`, `ac:X` | SCG-20 | yes |
-| `skills/create-skill/references/skill-validation-criteria.md` | reference | `r:rf`, `i:rf`, `ac:R`, `ac:X` | SCG-12 | yes |
-| `skills/create-skill/assets/templates/skill-md.md` | template | `i:tf`, `ac:X` | SCG-23, TCG-09 | yes |
+| `skills/create-skill/assets/templates/skill-md.md` | template | `i:tf` | TCG-09 | yes |
 | `skills/create-subagent/SKILL.md` | skill | `r:ps`, `i:sf`, `ac:P` | — | no |
 | `skills/create-subagent/references/prompt-engineering-strategies.md` | reference | `r:rf`, `i:rf`, `ac:R`, `ac:X` | SCG-11 | yes |
 | `skills/create-subagent/references/subagent-authoring-guide.md` | reference | `r:rf`, `i:rf`, `ac:R`, `ac:X` | SCG-19 | yes |
@@ -283,13 +259,6 @@ Type taxonomy and validator code legend used in all inventory tables.
 | `skills/improve-rule/references/rule-validation-criteria.md` | reference | `r:rf`, `i:rf`, `ac:R`, `ac:X` | SCG-14 | yes |
 | `skills/improve-rule/assets/templates/rule-file.md` | template | `i:tf` | — | no |
 | `skills/improve-skill/SKILL.md` | skill | `r:ps`, `i:sf`, `ac:P` | — | no |
-| `skills/improve-skill/references/prompt-engineering-strategies.md` | reference | `r:rf`, `i:rf`, `ac:R`, `ac:X` | SCG-11 | yes |
-| `skills/improve-skill/references/behavioral-guidelines.md` | reference | `r:rf`, `i:rf`, `ac:R`, `ac:X` | SCG-25 | yes |
-| `skills/improve-skill/references/skill-authoring-guide.md` | reference | `r:rf`, `i:rf`, `ac:R`, `ac:X` | SCG-16 | yes |
-| `skills/improve-skill/references/skill-evaluation-criteria.md` | reference | `r:rf`, `i:rf`, `ac:R` | — | no |
-| `skills/improve-skill/references/skill-format-reference.md` | reference | `r:rf`, `i:rf`, `ac:R`, `ac:X` | SCG-20 | yes |
-| `skills/improve-skill/references/skill-validation-criteria.md` | reference | `r:rf`, `i:rf`, `ac:R`, `ac:X` | SCG-12 | yes |
-| `skills/improve-skill/assets/templates/skill-md.md` | template | `i:tf`, `ac:X` | SCG-23, TCG-09 | yes |
 | `skills/improve-subagent/SKILL.md` | skill | `r:ps`, `i:sf`, `ac:P` | — | no |
 | `skills/improve-subagent/references/prompt-engineering-strategies.md` | reference | `r:rf`, `i:rf`, `ac:R`, `ac:X` | SCG-11 | yes |
 | `skills/improve-subagent/references/subagent-authoring-guide.md` | reference | `r:rf`, `i:rf`, `ac:R`, `ac:X` | SCG-19 | yes |
@@ -571,12 +540,10 @@ Type taxonomy and validator code legend used in all inventory tables.
 | `.claude/skills/quality-gate/README.md` | quality-gate-skill | — | — | 9 | no |
 | `.claude/skills/quality-gate/agents/artifact-inspector.md` | quality-gate-agent | — | — | 9 | no |
 | `.claude/skills/quality-gate/agents/parity-checker.md` | quality-gate-agent | — | — | 9 | no |
-| `.claude/skills/quality-gate/agents/scenario-evaluator.md` | quality-gate-agent | — | — | 9 | no |
 | `.claude/skills/quality-gate/references/quality-gate-criteria.md` | quality-gate-reference | — | — | 9 | no |
 | `.claude/skills/agent-customizer-quality-gate/SKILL.md` | quality-gate-skill | — | — | 9 | no |
 | `.claude/skills/agent-customizer-quality-gate/agents/artifact-inspector.md` | quality-gate-agent | — | — | 9 | no |
 | `.claude/skills/agent-customizer-quality-gate/agents/parity-checker.md` | quality-gate-agent | — | — | 9 | no |
-| `.claude/skills/agent-customizer-quality-gate/agents/scenario-evaluator.md` | quality-gate-agent | — | — | 9 | no |
 | `.claude/skills/agent-customizer-quality-gate/references/quality-gate-criteria.md` | quality-gate-reference | — | — | 9 | no |
 | `.claude/skills/receiving-code-review/SKILL.md` | dev-skill | — | — | 9 | no |
 | `.claude/skills/update-review-instructions/SKILL.md` | dev-skill | — | — | 9 | no |
@@ -659,12 +626,12 @@ Groups are stable identifiers referenced in inventory Ph.7 columns. Member paths
 
 | Group ID | Shared File | Member Paths | Copies | Parity Enforcer |
 |----------|-------------|--------------|--------|-----------------|
-| SCG-01 | `context-optimization.md` | Family A: agents-init ×4 + standalone ×4; Family B: cursor-init ×2 | 8 + 2 | quality-gate parity-checker (X1 split families) |
-| SCG-02 | `validation-criteria.md` (initializer) | Family A: agents-init ×4 + standalone ×4; Family B: cursor-init ×2 | 8 + 2 | quality-gate parity-checker (X2 split families) |
-| SCG-03 | `what-not-to-include.md` | Family A: agents-init ×4 + standalone ×4; Family B: cursor-init ×2 | 8 + 2 | quality-gate parity-checker (X1 split families) |
-| SCG-04 | `progressive-disclosure-guide.md` | Family A: agents-init ×4 + standalone ×4; Family B: cursor-init ×2 | 8 + 2 | quality-gate parity-checker (X1 split families) |
-| SCG-05 | `automation-migration-guide.md` | Family A: agents-init ×2 + standalone ×2; Family B: cursor-init improve-cursor singleton | 4 + 1 | quality-gate parity-checker (X1 family A) + manual validator (singleton) |
-| SCG-06 | `evaluation-criteria.md` | Family A: agents-init ×2 + standalone ×2; Family B: cursor-init improve-cursor singleton | 4 + 1 | quality-gate parity-checker (X1 family A) + manual validator (singleton) |
+| SCG-01 | `context-optimization.md` | Family A: agents-init ×2 + standalone ×4; Family B: cursor-init ×2 | 6 + 2 | quality-gate parity-checker (X1 split families) |
+| SCG-02 | `validation-criteria.md` (initializer) | Family A: agents-init ×2 + standalone ×4; Family B: cursor-init ×2 | 6 + 2 | quality-gate parity-checker (X2 split families) |
+| SCG-03 | `what-not-to-include.md` | Family A: agents-init ×2 + standalone ×4; Family B: cursor-init ×2 | 6 + 2 | quality-gate parity-checker (X1 split families) |
+| SCG-04 | `progressive-disclosure-guide.md` | Family A: agents-init ×2 + standalone ×4; Family B: cursor-init ×2 | 6 + 2 | quality-gate parity-checker (X1 split families) |
+| SCG-05 | `automation-migration-guide.md` | Family A: agents-init ×1 + standalone ×2; Family B: cursor-init improve-cursor singleton | 3 + 1 | quality-gate parity-checker (X1 family A) + manual validator (singleton) |
+| SCG-06 | `evaluation-criteria.md` | Family A: agents-init ×1 + standalone ×2; Family B: cursor-init improve-cursor singleton | 3 + 1 | quality-gate parity-checker (X1 family A) + manual validator (singleton) |
 | SCG-07 | `claude-rules-system.md` | agents-init/improve-claude, agents-init/init-claude, standalone/improve-claude, standalone/init-claude | 4 | quality-gate parity-checker (X1) |
 | SCG-08 | `codebase-analyzer.md` (standalone refs) | standalone/improve-agents, standalone/improve-claude, standalone/init-agents, standalone/init-claude | 4 | quality-gate parity-checker (X1) |
 | SCG-09 | `file-evaluator.md` (standalone refs) | standalone/improve-agents, standalone/improve-claude | 2 | quality-gate parity-checker (X1) |
@@ -674,35 +641,31 @@ Groups are stable identifiers referenced in inventory Ph.7 columns. Member paths
 
 | Group ID | QG Check | Shared File | Member Paths | Copies | Parity Enforcer |
 |----------|----------|-------------|--------------|--------|-----------------|
-| SCG-11 | X1 | `prompt-engineering-strategies.md` | All 8 create/improve skill dirs | 8 | agent-customizer-qg parity-checker |
-| SCG-12 | X2 | `skill-validation-criteria.md` | create-skill ↔ improve-skill | 2 | agent-customizer-qg parity-checker |
+| SCG-11 | X1 | `prompt-engineering-strategies.md` | The six hook, rule and subagent skill dirs | 6 | agent-customizer-qg parity-checker |
 | SCG-13 | X3 | `hook-validation-criteria.md` | create-hook ↔ improve-hook | 2 | agent-customizer-qg parity-checker |
 | SCG-14 | X4 | `rule-validation-criteria.md` | create-rule ↔ improve-rule | 2 | agent-customizer-qg parity-checker |
 | SCG-15 | X5 | `subagent-validation-criteria.md` | create-subagent ↔ improve-subagent | 2 | agent-customizer-qg parity-checker |
-| SCG-16 | X6 | `skill-authoring-guide.md` | create-skill ↔ improve-skill | 2 | agent-customizer-qg parity-checker |
 | SCG-17 | X7 | `hook-authoring-guide.md` | create-hook ↔ improve-hook | 2 | agent-customizer-qg parity-checker |
 | SCG-18 | X8 | `rule-authoring-guide.md` | create-rule ↔ improve-rule | 2 | agent-customizer-qg parity-checker |
 | SCG-19 | X9 | `subagent-authoring-guide.md` | create-subagent ↔ improve-subagent | 2 | agent-customizer-qg parity-checker |
-| SCG-20 | X10 | `skill-format-reference.md` | create-skill ↔ improve-skill | 2 | agent-customizer-qg parity-checker |
 | SCG-21 | X11 | `hook-events-reference.md` | create-hook ↔ improve-hook | 2 | agent-customizer-qg parity-checker |
 | SCG-22 | X12 | `subagent-config-reference.md` | create-subagent ↔ improve-subagent | 2 | agent-customizer-qg parity-checker |
-| SCG-23 | X13 | `skill-md.md` (template) | create-skill ↔ improve-skill | 2 | agent-customizer-qg parity-checker |
 | SCG-24 | X14 | `subagent-definition.md` (template) | create-subagent ↔ improve-subagent | 2 | agent-customizer-qg parity-checker |
-| SCG-25 | X15 | `behavioral-guidelines.md` | create-skill ↔ improve-skill (plugin + standalone) | 4 | agent-customizer-qg parity-checker (plugin 2) + quality-gate parity-checker (standalone 2) |
+| SCG-25 | X15 | `behavioral-guidelines.md` | create-skill ↔ improve-skill (standalone) | 2 | quality-gate parity-checker (standalone 2) |
 
 ### TCG Groups (Template Shared Copies)
 
 | Group ID | Shared Template | Member Distributions | Copies | Parity Enforcer |
 |----------|-----------------|----------------------|--------|-----------------|
-| TCG-01 | `domain-doc.md` | agents-init ×4, cursor-init ×2, standalone ×4 | 10 | quality-gate parity-checker (T2) |
-| TCG-02 | `root-agents-md.md` | Family A: agents-init ×2 + standalone ×2; Family B: cursor-init ×2 | 4 + 2 | quality-gate parity-checker (T2 split families) |
-| TCG-03 | `scoped-agents-md.md` | Family A: agents-init ×2 + standalone ×2; Family B: cursor-init ×2 | 4 + 2 | quality-gate parity-checker (T2 split families) |
+| TCG-01 | `domain-doc.md` | agents-init ×2, cursor-init ×2, standalone ×4 | 8 | quality-gate parity-checker (T2) |
+| TCG-02 | `root-agents-md.md` | Family A: standalone ×2; Family B: cursor-init ×2 | 2 + 2 | quality-gate parity-checker (T2 split families) |
+| TCG-03 | `scoped-agents-md.md` | Family A: standalone ×2; Family B: cursor-init ×2 | 2 + 2 | quality-gate parity-checker (T2 split families) |
 | TCG-04 | `root-claude-md.md` | agents-init ×2, standalone ×2 | 4 | quality-gate parity-checker (T2) |
 | TCG-05 | `scoped-claude-md.md` | agents-init ×2 + standalone ×2 | 4 | quality-gate parity-checker (T2) |
-| TCG-06 | `claude-rule.md` | Family A: init-claude plugin + standalone; Family B: improve-agents + improve-claude across plugin + standalone | 2 + 4 | quality-gate parity-checker (T2 split families) |
-| TCG-07 | `hook-config.md` | Family A: agents-init improve pair; Family B: agent-custom create/improve + standalone create/improve hook pair; Family C: cursor-init improve singleton | 2 + 4 + 1 | quality-gate parity-checker (T2 split families) + manual validator (singleton) |
-| TCG-08 | `skill.md` | Family A: agents-init improve pair + standalone improve pair; Family B: cursor-init improve singleton | 4 + 1 | quality-gate parity-checker (T2 family A) + manual validator (singleton) |
-| TCG-09 | `skill-md.md` | Family A: agent-custom create/improve pair (SCG-23); Family B: standalone create/improve pair | 2 + 2 | quality-gate parity-checker (T2 family B) + agent-custom-qg (X13 family A) |
+| TCG-06 | `claude-rule.md` | Family A: init-claude plugin + standalone; Family B: improve-claude plugin + standalone improve-agents + improve-claude | 2 + 3 | quality-gate parity-checker (T2 split families) |
+| TCG-07 | `hook-config.md` | Family A: agents-init improve-claude singleton; Family B: agent-custom create/improve + standalone create/improve hook pair; Family C: cursor-init improve singleton | 1 + 4 + 1 | quality-gate parity-checker (T2 split families) + manual validator (singleton) |
+| TCG-08 | `skill.md` | Family A: agents-init improve-claude + standalone improve pair; Family B: cursor-init improve singleton | 3 + 1 | quality-gate parity-checker (T2 family A) + manual validator (singleton) |
+| TCG-09 | `skill-md.md` | Standalone create/improve pair | 2 | quality-gate parity-checker (T2) |
 | TCG-10 | `subagent-definition.md` | Family A: agent-custom create/improve pair (SCG-24); Family B: standalone create/improve pair | 2 + 2 | quality-gate parity-checker (T2 family B) + agent-custom-qg (X14 family A) |
 
 ---

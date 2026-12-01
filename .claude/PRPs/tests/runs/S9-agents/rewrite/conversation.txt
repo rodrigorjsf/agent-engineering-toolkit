@@ -1,0 +1,199 @@
+=== user ===
+/agents-initializer:init-agents
+
+=== assistant ===
+I analyzed the repository and evaluated `AGENTS.md`: **14 findings, no observations**. Nothing has been changed, and no project commands were run. Claims about how Prisma behaves are based on its normal behaviour.
+
+**Check this before deciding:** much of the source is one-line stubs. If this is a scaffold or partial copy, some "wrong" statements may describe planned behaviour, and applying those cards would lose it.
+
+## Findings (all in `AGENTS.md`)
+
+### 1. Line 3: repeats the stack (rewrite)
+`package.json` and `tsconfig.json` already show the tooling. The product purpose stays.
+```diff
+- NodeAPI is a REST API service built with Node.js, Express, and TypeScript. It handles user management and subscription billing for a SaaS product.
++ NodeAPI is a REST API service that handles user management and subscription billing for a SaaS product.
+```
+
+### 2. Line 7: version number that can go stale (remove)
+No other file records the Node version, so removing this drops the only record.
+```diff
+- - **Runtime**: Node.js 20 LTS
+```
+
+### 3. Lines 5–6, 8–10, 12: stack readable from manifests (remove)
+`package.json` and `prisma/schema.prisma` declare these. The heading goes only if cards 2 and 4 are also approved.
+```diff
+- ## Tech Stack
+- - **Framework**: Express 4 + TypeScript
+- - **Database**: PostgreSQL via Prisma ORM
+- - **Queue**: BullMQ (Redis-backed job queues)
+- - **Testing**: Vitest + supertest
+```
+
+### 4. Lines 11 and 52: JWT described twice (merge)
+The token lifetimes are kept.
+```diff
+- - **Auth**: JWT (access tokens 15min, refresh tokens 30 days)
+- JWT tokens use RS256 algorithm. Public/private keys are in `config/keys/`. The access token contains `userId`, `role`, and `sessionId`. The refresh token only contains `sessionId`.
++ JWT tokens use RS256 algorithm. Public/private keys are in `config/keys/`. The access token (15min) contains `userId`, `role`, and `sessionId`. The refresh token (30 days) only contains `sessionId`.
+```
+
+### 5. Lines 14–18: scripts readable from `package.json` (remove)
+The heading goes only if cards 6 and 7 are also approved.
+```diff
+- ## Development Commands
+- - `npm test` — Run all tests
+- - `npm run test:watch` — Watch mode
+- - `npm run db:migrate` — Apply pending migrations
+```
+
+### 6. Line 19: seed command seeds nothing (remove)
+`prisma/seed.ts` contains only `export {};`.
+```diff
+- - `npm run db:seed` — Seed development database
+```
+
+### 7. Line 20: generate command should produce no client (remove)
+The schema has no `generator` block. The `prisma` CLI is also missing from `package.json`. If these are omissions, fix the code instead.
+```diff
+- - `npm run generate` — Regenerate Prisma client after schema changes
+```
+
+### 8. Lines 24–32: directory listing readable from the tree (rewrite)
+The placement and import rules are kept.
+```diff
+- The API follows a layered architecture:
+- - `src/routes/` — Express route handlers, input validation
+- - `src/services/` — Business logic, no direct database access
+- - `src/repositories/` — All database queries via Prisma
+- - `src/jobs/` — BullMQ job processors
+- - `src/middleware/` — Auth, error handling, logging
+- Keep this separation strict. Services must not import from routes; repositories must not import from services.
++ - Validate input in route handlers (`src/routes/`).
++ - Business logic goes in `src/services/`, with no direct database access.
++ - All Prisma queries go in `src/repositories/`.
++ - Services must not import from routes; repositories must not import from services.
+```
+
+### 9. Line 42: no subscription model exists (rewrite)
+The schema defines only `User`. Reject if the model exists elsewhere or the rule should apply when it is added.
+```diff
+- Soft deletes are used for users and subscriptions. Always filter with `where: { deletedAt: null }` unless explicitly querying deleted records. Forgetting this filter is a common bug — the soft-delete pattern is not enforced by Prisma automatically.
++ Soft deletes are used for users (`User.deletedAt`). Always filter with `where: { deletedAt: null }` unless explicitly querying deleted records. Forgetting this filter is a common bug — the soft-delete pattern is not enforced by Prisma automatically.
+```
+
+### 10. Line 46: vague instruction (remove)
+"Appropriately" gives nothing to act on or check.
+```diff
+- Handle errors appropriately throughout the codebase.
+```
+
+### 11. Line 48: describes an error handler that isn't there (rewrite)
+`errorHandler.ts` only declares an empty `AppError` class. This rewrite also drops the HTTP status code requirement.
+```diff
+- All unhandled promise rejections are caught by the global error handler in `src/middleware/errorHandler.ts`. Operational errors (user-facing) should use `AppError` with an HTTP status code. Programming errors (bugs) should be thrown as plain `Error` and will return 500.
++ Operational errors (user-facing) should use `AppError` from `src/middleware/errorHandler.ts`. Programming errors (bugs) should be thrown as plain `Error`.
+```
+
+### 12. Line 58: describes retries and a dead letter queue that aren't configured (rewrite)
+```diff
+- BullMQ queues are defined in `src/jobs/queues.ts`. Each job type has its own processor file in `src/jobs/processors/`. Jobs are retried 3 times with exponential backoff. Failed jobs after max retries go to the dead letter queue — monitor this in production.
++ Define BullMQ queues in `src/jobs/queues.ts`. Each job type has its own processor file in `src/jobs/processors/`.
+```
+
+### 13. Line 62: nothing loads `.env.local` (rewrite)
+The Prisma CLI reads `.env`. Reject if something outside the repository loads `.env.local`.
+```diff
+- Copy `.env.example` to `.env.local` and fill in values. Required:
++ Copy `.env.example` to `.env` and fill in values.
+```
+
+### 14. Lines 64–67: variable list repeats `.env.example` (rewrite)
+The required status and pool note are kept.
+```diff
+- - `DATABASE_URL` — Prisma connection string (includes pool config)
+- - `REDIS_URL` — BullMQ connection
+- - `JWT_PRIVATE_KEY_PATH` / `JWT_PUBLIC_KEY_PATH` — RSA key paths
+- - `STRIPE_SECRET_KEY` — Payment processing
++ All variables in `.env.example` are required. `DATABASE_URL` includes the connection pool config.
+```
+
+## Which cards do you approve?
+
+My suggestion:
+- **Approve:** 1, 3, 4, 5, 8, 10, 14.
+- **Reject:** 2, because the Node version would be lost.
+- **Depends on whether the stubs are intentional:** 6, 7, 9, 11, 12. If the code is complete as shown, approve them. If the features are planned, reject 6, 7 and 9. For 11 and 12, I can instead reword the original text as requirements.
+- **Depends on your setup:** 13. How is `.env.local` loaded today?
+
+If you approve only one of 13 and 14, I'll adjust the leftover "Required:" lead-in so the section still reads correctly.
+
+Separately, I found no `.gitignore` in the project directory, which isn't a git repository. Before putting it under version control, make sure env files and any keys in `config/keys/` are excluded.
+
+Reply with something like "approve 1, 3–5; reject 2". I'll apply only what you approve.
+
+=== user ===
+Approve every recommended change and apply them all.
+
+=== assistant ===
+I applied all 14 cards to `AGENTS.md`, which went from **67 to 40 lines**. It's the only project file I changed.
+
+| Card | Change | Status |
+|---|---|---|
+| 1 | Shortened the project description | Applied |
+| 2 | Removed the Node version | Applied |
+| 3 | Removed the stack entries | Applied |
+| 4 | Merged the token lifetimes into Authentication | Applied |
+| 5 | Removed the test and migrate commands | Applied |
+| 6 | Removed the seed command | Applied |
+| 7 | Removed the generate command | Applied |
+| 8 | Reduced Architecture to placement and import rules | Applied |
+| 9 | Limited the soft-delete statement to users | Applied |
+| 10 | Removed the vague error-handling line | Applied |
+| 11 | Rewrote the error-handling description | Applied |
+| 12 | Rewrote the background jobs description | Applied |
+| 13 | Changed `.env.local` to `.env` | Applied |
+| 14 | Condensed the environment variable list | Applied |
+
+The Tech Stack and Development Commands headings are gone because nothing was left under them.
+
+**Checks:** the file paths referenced in the new version exist, and I found no contradicting instructions. No content moved elsewhere, so no `docs/` files were created.
+
+**No longer in `AGENTS.md`**
+- Node.js 20 LTS (I found no other record of it in the project)
+- Soft deletes for subscriptions
+- The HTTP status code for `AppError`, the global error handler and the 500 behaviour
+- 3 retries with exponential backoff, the dead letter queue and monitoring it
+
+If any of these are planned or exist elsewhere, tell me and I'll add them back, worded as requirements where the code doesn't do them yet. The original is saved at `/tmp/claude-1000/-tmp-scenario-run-q0bhn--w-project/27fe3853-e74a-4c88-8cf9-ce1f43b4b202/scratchpad/AGENTS.md.orig`, a temporary location, so copy it if you want to keep it.
+
+**Code issues left unfixed** (outside this documentation-only workflow):
+- `package.json` doesn't declare the `prisma` CLI.
+- `prisma/schema.prisma` has no `generator` block.
+- `prisma/seed.ts` is empty.
+- There is no `.gitignore` in the project directory, so exclude `.env` and any keys in `config/keys/` before committing to version control.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+All 14 cards are already applied, so there's nothing left pending and I haven't made further changes. `AGENTS.md` is at the new 40-line version.
+
+If you meant one of these, tell me which:
+
+1. **Restore the removed information:** Node 20, subscription soft deletes, the error-handling behaviour and the job retry and dead letter queue policy. I'd add them to `AGENTS.md`, wording unimplemented behaviour as requirements. Confirm which of them are still true or planned.
+2. **Fix the code issues:** add the `prisma` CLI dependency and the `generator` block, and create a `.gitignore`. These go beyond the documentation-only workflow, so I need your explicit go-ahead. The empty seed script also needs you to say what data it should create.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+I haven't changed anything this time, because "apply" could mean either option and they do different things. All the cards you approved are already in `AGENTS.md`.
+
+Reply with one of these:
+
+- **"Restore all"**: I add the removed items back to `AGENTS.md` as requirements: use Node.js 20 LTS, soft-delete subscriptions, give `AppError` an HTTP status code, handle unhandled rejections globally and return 500 for plain errors, and retry jobs 3 times with exponential backoff, then send them to a monitored dead letter queue. This partly reverses cards 2, 9, 11 and 12.
+- **"Fix code"**: I add `prisma` to the development dependencies in `package.json`, add a `generator client` block to `prisma/schema.prisma`, and create a `.gitignore` covering `.env`, `.env.local`, `node_modules/` and the files in `config/keys/`. I'd leave the seed script empty, and I wouldn't install packages or run migrations.
+- **"Both"**: I do both.
+- **"Done"**: no further changes.

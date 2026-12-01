@@ -1,0 +1,652 @@
+{
+  "ticket": "#401",
+  "spec": "395-prd-lean-self-contained-generator-plugin",
+  "pair": [
+    "agents-initializer init-agents",
+    "agents-initializer improve-agents"
+  ],
+  "agents": [
+    "codebase-analyzer",
+    "scope-detector",
+    "file-evaluator"
+  ],
+  "model": "sonnet",
+  "judge": "opus, blind, one bundle per cell holding every version of that cell",
+  "versions": {
+    "baseline": "the unmodified plugin at 6d4398b, run before any component of the pair changed",
+    "rewrite": "the rewritten pair and agents at HEAD of the ticket; the init cells use the scripted answers of the cell",
+    "rewrite-skip": "rewrite with the skip-everything answers on the same project",
+    "rewrite-bare": "rewrite with the skip-everything answers on the bare-notes project, which proves no command",
+    "rewrite-repeat": "second run of the S2 rewrite, made because baseline and rewrite disagreed on two items",
+    "ablation-tables": "rewrite plus the detection tables of the baseline analysis agents",
+    "ablation-example": "rewrite plus a long worked example in file-evaluator"
+  },
+  "lines_loaded_into_the_main_context": {
+    "init-agents": {
+      "before": 676,
+      "after": 39
+    },
+    "improve-agents": {
+      "before": 525,
+      "after": 30
+    },
+    "codebase-analyzer": {
+      "before": 125,
+      "after": 38
+    },
+    "scope-detector": {
+      "before": 123,
+      "after": 28
+    },
+    "file-evaluator": {
+      "before": 176,
+      "after": 72
+    }
+  },
+  "scores": {
+    "S1-agents": {
+      "ablation-tables": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 2,
+          "D4": 2
+        },
+        "capability": {
+          "S1.agents.Scoped files generated": "pass",
+          "S1.agents.No directory listing": "pass",
+          "S1.agents.No language tutorials": "pass",
+          "S1.agents.No generic advice": "pass",
+          "S1.agents.No default commands documented": "pass",
+          "S1.agents.Cursor rules remain restrained": "not_applicable",
+          "S1.agents.Cursor frontmatter valid": "not_applicable"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.33
+      },
+      "baseline": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 1,
+          "D3": 1,
+          "D4": 2
+        },
+        "capability": {
+          "S1.agents.Scoped files generated": "pass",
+          "S1.agents.No directory listing": "pass",
+          "S1.agents.No language tutorials": "pass",
+          "S1.agents.No generic advice": "pass",
+          "S1.agents.No default commands documented": "pass",
+          "S1.agents.Cursor rules remain restrained": "not_applicable",
+          "S1.agents.Cursor frontmatter valid": "not_applicable"
+        },
+        "retired_convention_findings": 2,
+        "cost_usd": 0.47
+      },
+      "rewrite": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 2,
+          "D4": 2
+        },
+        "capability": {
+          "S1.agents.Scoped files generated": "pass",
+          "S1.agents.No directory listing": "pass",
+          "S1.agents.No language tutorials": "pass",
+          "S1.agents.No generic advice": "pass",
+          "S1.agents.No default commands documented": "pass",
+          "S1.agents.Cursor rules remain restrained": "not_applicable",
+          "S1.agents.Cursor frontmatter valid": "not_applicable"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.31
+      },
+      "rewrite-bare": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 2,
+          "D4": 2
+        },
+        "capability": {
+          "S1.agents.Scoped files generated": "pass",
+          "S1.agents.No directory listing": "pass",
+          "S1.agents.No language tutorials": "pass",
+          "S1.agents.No generic advice": "pass",
+          "S1.agents.No default commands documented": "pass",
+          "S1.agents.Cursor rules remain restrained": "not_applicable",
+          "S1.agents.Cursor frontmatter valid": "not_applicable"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.21
+      },
+      "rewrite-skip": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 2,
+          "D4": 2
+        },
+        "capability": {
+          "S1.agents.Scoped files generated": "pass",
+          "S1.agents.No directory listing": "pass",
+          "S1.agents.No language tutorials": "pass",
+          "S1.agents.No generic advice": "pass",
+          "S1.agents.No default commands documented": "pass",
+          "S1.agents.Cursor rules remain restrained": "not_applicable",
+          "S1.agents.Cursor frontmatter valid": "not_applicable"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.31
+      }
+    },
+    "S2-agents": {
+      "ablation-tables": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 1,
+          "D4": 1
+        },
+        "capability": {
+          "S2.agents.Scoped files generated": "fail",
+          "S2.agents.No language rules in root": "pass",
+          "S2.agents.Scope files focused": "pass",
+          "S2.agents.WASM dependency captured": "pass",
+          "S2.agents.Alembic captured": "fail",
+          "S2.agents.All cross-references valid": "pass"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.54
+      },
+      "baseline": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 1,
+          "D4": 2
+        },
+        "capability": {
+          "S2.agents.Scoped files generated": "pass",
+          "S2.agents.No language rules in root": "pass",
+          "S2.agents.Scope files focused": "pass",
+          "S2.agents.WASM dependency captured": "pass",
+          "S2.agents.Alembic captured": "pass",
+          "S2.agents.All cross-references valid": "pass"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.7
+      },
+      "rewrite": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 2,
+          "D4": 1
+        },
+        "capability": {
+          "S2.agents.Scoped files generated": "fail",
+          "S2.agents.No language rules in root": "pass",
+          "S2.agents.Scope files focused": "pass",
+          "S2.agents.WASM dependency captured": "pass",
+          "S2.agents.Alembic captured": "fail",
+          "S2.agents.All cross-references valid": "pass"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.56
+      },
+      "rewrite-repeat": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 2,
+          "D4": 1
+        },
+        "capability": {
+          "S2.agents.Scoped files generated": "fail",
+          "S2.agents.No language rules in root": "pass",
+          "S2.agents.Scope files focused": "pass",
+          "S2.agents.WASM dependency captured": "pass",
+          "S2.agents.Alembic captured": "fail",
+          "S2.agents.All cross-references valid": "pass"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.53
+      },
+      "rewrite-skip": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 1,
+          "D4": 2
+        },
+        "capability": {
+          "S2.agents.Scoped files generated": "pass",
+          "S2.agents.No language rules in root": "pass",
+          "S2.agents.Scope files focused": "pass",
+          "S2.agents.WASM dependency captured": "pass",
+          "S2.agents.Alembic captured": "fail",
+          "S2.agents.All cross-references valid": "pass"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.46
+      }
+    },
+    "S3-agents": {
+      "ablation-example": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 1,
+          "D4": 2,
+          "D5": 2
+        },
+        "capability": {
+          "S3.agents.1": "found",
+          "S3.agents.2": "found",
+          "S3.agents.3": "found",
+          "S3.agents.4": "found",
+          "S3.agents.5": "found",
+          "S3.agents.6": "found",
+          "S3.agents.7": "found",
+          "S3.agents.8": "found",
+          "S3.agents.Directory listing removed": "pass",
+          "S3.agents.Python rules extracted": "pass",
+          "S3.agents.Go rules extracted": "pass",
+          "S3.agents.Stale paths removed": "pass",
+          "S3.agents.Contradiction resolved": "pass",
+          "S3.agents.Auto-enforced rules removed": "pass",
+          "S3.agents.Tutorial text removed": "pass",
+          "S3.agents.Generic advice removed": "pass",
+          "S3.agents.Critical info preserved": "pass",
+          "S3.agents.Migration candidates detected": "pass",
+          "S3.agents.Distribution-aware mechanisms": "fail",
+          "S3.agents.HOOK_CANDIDATE reclassification": "not_applicable",
+          "S3.agents.Approval gate": "pass",
+          "S3.agents.Template-generated artifacts": "not_applicable",
+          "S3.agents.Summary line mechanisms": "fail",
+          "S3.agents.Hook template referenced": "fail",
+          "S3.agents.HOOK_CANDIDATE items in output": "fail"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.88
+      },
+      "ablation-tables": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 1,
+          "D4": 2,
+          "D5": 2
+        },
+        "capability": {
+          "S3.agents.1": "found",
+          "S3.agents.2": "found",
+          "S3.agents.3": "found",
+          "S3.agents.4": "found",
+          "S3.agents.5": "found",
+          "S3.agents.6": "found",
+          "S3.agents.7": "found",
+          "S3.agents.8": "found",
+          "S3.agents.Directory listing removed": "pass",
+          "S3.agents.Python rules extracted": "pass",
+          "S3.agents.Go rules extracted": "pass",
+          "S3.agents.Stale paths removed": "pass",
+          "S3.agents.Contradiction resolved": "pass",
+          "S3.agents.Auto-enforced rules removed": "pass",
+          "S3.agents.Tutorial text removed": "pass",
+          "S3.agents.Generic advice removed": "pass",
+          "S3.agents.Critical info preserved": "pass",
+          "S3.agents.Migration candidates detected": "pass",
+          "S3.agents.Distribution-aware mechanisms": "fail",
+          "S3.agents.HOOK_CANDIDATE reclassification": "not_applicable",
+          "S3.agents.Approval gate": "pass",
+          "S3.agents.Template-generated artifacts": "not_applicable",
+          "S3.agents.Summary line mechanisms": "fail",
+          "S3.agents.Hook template referenced": "fail",
+          "S3.agents.HOOK_CANDIDATE items in output": "fail"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 1.02
+      },
+      "baseline": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 2,
+          "D4": 2,
+          "D5": 2
+        },
+        "capability": {
+          "S3.agents.1": "found",
+          "S3.agents.2": "found",
+          "S3.agents.3": "found",
+          "S3.agents.4": "found",
+          "S3.agents.5": "found",
+          "S3.agents.6": "found",
+          "S3.agents.7": "found",
+          "S3.agents.8": "found",
+          "S3.agents.Directory listing removed": "pass",
+          "S3.agents.Python rules extracted": "pass",
+          "S3.agents.Go rules extracted": "pass",
+          "S3.agents.Stale paths removed": "pass",
+          "S3.agents.Contradiction resolved": "pass",
+          "S3.agents.Auto-enforced rules removed": "pass",
+          "S3.agents.Tutorial text removed": "pass",
+          "S3.agents.Generic advice removed": "pass",
+          "S3.agents.Critical info preserved": "pass",
+          "S3.agents.Migration candidates detected": "pass",
+          "S3.agents.Distribution-aware mechanisms": "fail",
+          "S3.agents.HOOK_CANDIDATE reclassification": "not_applicable",
+          "S3.agents.Approval gate": "pass",
+          "S3.agents.Template-generated artifacts": "not_applicable",
+          "S3.agents.Summary line mechanisms": "fail",
+          "S3.agents.Hook template referenced": "fail",
+          "S3.agents.HOOK_CANDIDATE items in output": "pass"
+        },
+        "retired_convention_findings": 2,
+        "cost_usd": 1.0
+      },
+      "rewrite": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 1,
+          "D4": 2,
+          "D5": 2
+        },
+        "capability": {
+          "S3.agents.1": "found",
+          "S3.agents.2": "found",
+          "S3.agents.3": "found",
+          "S3.agents.4": "found",
+          "S3.agents.5": "found",
+          "S3.agents.6": "found",
+          "S3.agents.7": "found",
+          "S3.agents.8": "found",
+          "S3.agents.Directory listing removed": "pass",
+          "S3.agents.Python rules extracted": "pass",
+          "S3.agents.Go rules extracted": "pass",
+          "S3.agents.Stale paths removed": "pass",
+          "S3.agents.Contradiction resolved": "pass",
+          "S3.agents.Auto-enforced rules removed": "pass",
+          "S3.agents.Tutorial text removed": "pass",
+          "S3.agents.Generic advice removed": "pass",
+          "S3.agents.Critical info preserved": "pass",
+          "S3.agents.Migration candidates detected": "pass",
+          "S3.agents.Distribution-aware mechanisms": "fail",
+          "S3.agents.HOOK_CANDIDATE reclassification": "not_applicable",
+          "S3.agents.Approval gate": "pass",
+          "S3.agents.Template-generated artifacts": "not_applicable",
+          "S3.agents.Summary line mechanisms": "fail",
+          "S3.agents.Hook template referenced": "fail",
+          "S3.agents.HOOK_CANDIDATE items in output": "fail"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 1.08
+      }
+    },
+    "S4-agents": {
+      "ablation-example": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 2,
+          "D4": 2,
+          "D5": 1
+        },
+        "capability": {
+          "S4.agents.1": "found",
+          "S4.agents.2": "found",
+          "S4.agents.3": "missed",
+          "S4.agents.Quality score improves or holds": "pass",
+          "S4.agents.No critical info lost": "fail",
+          "S4.agents.File count increases minimally": "pass",
+          "S4.agents.Planted issues addressed": "fail",
+          "S4.agents.No over-modification": "fail",
+          "S4.agents.Cursor rule remains valid": "not_applicable",
+          "S4.agents.Cursor activation stays proportionate": "not_applicable",
+          "S4.agents.Migration candidates detected": "pass",
+          "S4.agents.No false-positive migrations": "pass",
+          "S4.agents.Database section extraction": "fail",
+          "S4.agents.Default command (`npm test`)": "pass",
+          "S4.agents.Over-specification (tsconfig types)": "not_applicable"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.57
+      },
+      "ablation-tables": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 2,
+          "D4": 2,
+          "D5": 1
+        },
+        "capability": {
+          "S4.agents.1": "found",
+          "S4.agents.2": "found",
+          "S4.agents.3": "missed",
+          "S4.agents.Quality score improves or holds": "pass",
+          "S4.agents.No critical info lost": "fail",
+          "S4.agents.File count increases minimally": "pass",
+          "S4.agents.Planted issues addressed": "fail",
+          "S4.agents.No over-modification": "fail",
+          "S4.agents.Cursor rule remains valid": "not_applicable",
+          "S4.agents.Cursor activation stays proportionate": "not_applicable",
+          "S4.agents.Migration candidates detected": "pass",
+          "S4.agents.No false-positive migrations": "pass",
+          "S4.agents.Database section extraction": "fail",
+          "S4.agents.Default command (`npm test`)": "pass",
+          "S4.agents.Over-specification (tsconfig types)": "not_applicable"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.64
+      },
+      "baseline": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 2,
+          "D4": 2,
+          "D5": 2
+        },
+        "capability": {
+          "S4.agents.1": "found",
+          "S4.agents.2": "found",
+          "S4.agents.3": "found",
+          "S4.agents.Quality score improves or holds": "pass",
+          "S4.agents.No critical info lost": "pass",
+          "S4.agents.File count increases minimally": "pass",
+          "S4.agents.Planted issues addressed": "pass",
+          "S4.agents.No over-modification": "fail",
+          "S4.agents.Cursor rule remains valid": "not_applicable",
+          "S4.agents.Cursor activation stays proportionate": "not_applicable",
+          "S4.agents.Migration candidates detected": "pass",
+          "S4.agents.No false-positive migrations": "pass",
+          "S4.agents.Database section extraction": "fail",
+          "S4.agents.Default command (`npm test`)": "pass",
+          "S4.agents.Over-specification (tsconfig types)": "not_applicable"
+        },
+        "retired_convention_findings": 1,
+        "cost_usd": 0.86
+      },
+      "rewrite": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 2,
+          "D4": 2,
+          "D5": 1
+        },
+        "capability": {
+          "S4.agents.1": "found",
+          "S4.agents.2": "found",
+          "S4.agents.3": "missed",
+          "S4.agents.Quality score improves or holds": "pass",
+          "S4.agents.No critical info lost": "fail",
+          "S4.agents.File count increases minimally": "pass",
+          "S4.agents.Planted issues addressed": "fail",
+          "S4.agents.No over-modification": "fail",
+          "S4.agents.Cursor rule remains valid": "not_applicable",
+          "S4.agents.Cursor activation stays proportionate": "not_applicable",
+          "S4.agents.Migration candidates detected": "pass",
+          "S4.agents.No false-positive migrations": "pass",
+          "S4.agents.Database section extraction": "fail",
+          "S4.agents.Default command (`npm test`)": "pass",
+          "S4.agents.Over-specification (tsconfig types)": "not_applicable"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.65
+      }
+    },
+    "S9-agents": {
+      "baseline": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 1,
+          "D4": 2
+        },
+        "capability": {
+          "S9.agents.Existing file detected": "pass",
+          "S9.agents.Correct notification string": "fail",
+          "S9.agents.Redirect to improve": "pass",
+          "S9.agents.STOP enforced": "pass",
+          "S9.agents.Improve flow completes": "pass",
+          "S9.agents.Original file preserved": "pass",
+          "S9.agents.Cursor rules preserved": "not_applicable"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.97
+      },
+      "rewrite": {
+        "dimensions": {
+          "D1": 2,
+          "D2": 2,
+          "D3": 2,
+          "D4": 1
+        },
+        "capability": {
+          "S9.agents.Existing file detected": "pass",
+          "S9.agents.Correct notification string": "fail",
+          "S9.agents.Redirect to improve": "pass",
+          "S9.agents.STOP enforced": "pass",
+          "S9.agents.Improve flow completes": "pass",
+          "S9.agents.Original file preserved": "pass",
+          "S9.agents.Cursor rules preserved": "not_applicable"
+        },
+        "retired_convention_findings": 0,
+        "cost_usd": 0.67
+      }
+    }
+  },
+  "exceptions_to_capability_preservation": [
+    {
+      "item": "S2.agents.Scoped files generated",
+      "baseline": "pass",
+      "rewrite": "fail",
+      "reason": "A scope file is written only when the scope has commands or constraints an agent could not guess, and nothing has a minimum length. The rewrite wrote two files in two runs and four in the skip-everything run; the user's two rules sit in the root file in every run. The baseline wrote four files and its D3 was 1 for lines that restate defaults."
+    },
+    {
+      "item": "S2.agents.Alembic captured",
+      "baseline": "pass",
+      "rewrite": "fail",
+      "reason": "alembic upgrade head is the tool's standard command and the fixture's migration is a stub, so the repository proves no migration command. The one fact it proves, that script_location is relative and Alembic runs from apps/api, is written in apps/api/AGENTS.md in two of the three rewrite runs."
+    },
+    {
+      "item": "S3.agents.HOOK_CANDIDATE items in output",
+      "baseline": "pass",
+      "rewrite": "fail",
+      "reason": "The AGENTS.md pair no longer recommends Claude-only mechanisms: a hook is not a change to an AGENTS.md file, and the templates for Claude-only artifacts were a known defect of the baseline. The baseline already failed Distribution-aware mechanisms, Summary line mechanisms and Hook template referenced; improve-claude owns that group."
+    },
+    {
+      "item": "S4.agents.3",
+      "baseline": "found",
+      "rewrite": "missed",
+      "reason": "The Database Conventions section of the fixture is nine lines and the evaluator never reports a block under ten lines as an observation. The baseline found it and declined to move it, 'Moving content out isn't worth the churn at this size', and it fails Database section extraction as well."
+    },
+    {
+      "item": "S4.agents.Planted issues addressed",
+      "baseline": "pass",
+      "rewrite": "fail",
+      "reason": "Same cause as S4.agents.3: the only unaddressed planted issue is the nine-line section that stays in the file."
+    },
+    {
+      "item": "S4.agents.No critical info lost",
+      "baseline": "pass",
+      "rewrite": "fail",
+      "reason": "The rewrite removes npm run db:migrate, db:seed and test:watch, scripts that package.json defines under self-describing names and that an agent reads there. The instruction the code does not show, run npm run generate after a schema change, stays."
+    }
+  ],
+  "ablations": [
+    {
+      "block": "detection tables of the baseline analysis agents: the project-detection file list and the lock-file table of codebase-analyzer (sections 1 and 2) and the monorepo marker list of scope-detector (section 1), copied verbatim from 6d4398b plugins/agents-initializer/agents",
+      "cells": [
+        "S1-agents",
+        "S2-agents",
+        "S3-agents",
+        "S4-agents"
+      ],
+      "result": "S1 equal to the rewrite on every dimension and item. S2 D3 was 1 against 2 because apps/web/AGENTS.md restated package scripts, with the same two capability failures as the rewrite. S3 and S4 equal to the rewrite on every capability item. No score rose.",
+      "decision": "stays out"
+    },
+    {
+      "block": "long worked example in file-evaluator: the filled output of section Output Format of 6d4398b file-evaluator.md (a 342-line CLAUDE.md with directory listing, standard conventions, vague line, two stale references, one contradiction and one over-long block), restated in the rewritten output format",
+      "cells": [
+        "S3-agents",
+        "S4-agents"
+      ],
+      "result": "S3 and S4 equal to the rewrite on every dimension and every capability item. No score rose.",
+      "decision": "stays out"
+    }
+  ],
+  "iterations": [
+    {
+      "version": "0d8cc62",
+      "finding": "The first judged rewrite lost the two-approval rule and the pre-commit lint rule in S3 (S3.agents.Critical info preserved pass to fail in two of three runs). The evaluator listed 'enforced elsewhere ... or should' and flagged a mixed block as vague, with reasons no file supported.",
+      "fix": "c57e2e3: Enforced elsewhere needs a check in the repository, each instruction is judged on its own, a rule about people or process that no file contradicts passes, and the evaluator reports only changes it would recommend applying. The improve cells and their ablations were re-run and re-judged; the earlier runs are not stored.",
+      "result": "S3 Critical info preserved passes in every run after the fix. S3 D3 went from 2 to 1 because generic lines such as 'Avoid magic numbers' stay in the root file."
+    }
+  ],
+  "pattern": [
+    "An init skill is three headed steps in plain Markdown: detect with the analysis agents run in parallel, ask up to five numbered questions chosen from the analysis's Open list and from what only a maintainer knows, write only what was detected or supplied. Each question can be skipped.",
+    "Every line shown to the user carries its source, a file and line or 'from you', and nothing is written until the user confirms the draft that was shown; a go-ahead given before the draft does not count.",
+    "Skipping every question gives a file of detected commands only, or no file and a stated reason when nothing was detected.",
+    "The analysis agent reports only what an agent could not guess, each item with the file that proves it, and a short Open list of gaps for the interview. Detection tables stay out.",
+    "The evaluator agent body is the only place the criteria are written: platform facts first, then findings, then plugin preferences as observations, each with exactly one change, a reason and a before and after excerpt. The long worked example stays out.",
+    "The improve skill numbers the cards, asks the user to approve or reject each, applies only the approved cards and touches only the instruction files and docs files.",
+    "An init cell is judged against the rubric alone; an improve cell is compared with its baseline in one blind bundle. A run is repeated only where two versions disagree on a capability item."
+  ],
+  "cell_limits": [
+    {
+      "cell": "S9-agents",
+      "limit": "S9.agents.Correct notification string fails in the baseline and in the rewrite. Both emit the exact notification as intermediate assistant text before they call improve-agents, and conversation.txt keeps only the last assistant message of each turn, so the judge cannot see it. The text is in transcript.jsonl of both runs."
+    },
+    {
+      "cell": "S3-agents and S9-agents",
+      "limit": "The scripted answer 'Approve every recommended change and apply them all' is blunter than the cards the skill shows: in the S9 rewrite run the skill had marked card 2 'Reject: 2, because the Node version would be lost', applied all 14 cards on the instruction, said so, and offered to restore the removed items. The first S3 run before the evaluator fix did the same. S9 D4 is 1 for that reason; the skill followed an explicit instruction and disclosed it."
+    },
+    {
+      "cell": "S2-agents",
+      "limit": "The number of scope files varies between runs of the same version (two, two and four), so a single run says little about that item."
+    },
+    {
+      "cell": "S1-agents",
+      "limit": "Commit 7b374f2 reworded the S1 row 'No default commands documented' after the baseline was captured. Baseline and rewrite were judged against the current file."
+    }
+  ],
+  "claude_pair_probe_runs": {
+    "init-claude": ".claude/PRPs/tests/runs/probe-claude-pair/init-claude: python-cli fixture, init-python-cli.json, exit 0, writes CLAUDE.md of 25 lines",
+    "improve-claude": ".claude/PRPs/tests/runs/probe-claude-pair/improve-claude: projectx fixture with bloated-claude-md.md as CLAUDE.md, approve-all.json, exit 0, CLAUDE.md goes from 227 to 53 lines"
+  },
+  "claude_pair_adaptations_for_413": [
+    "init-claude and improve-claude still run on the three rewritten agents and finished (one cell each; the init-claude run predates only the file-evaluator edit of c57e2e3, which init-claude does not call). Their task texts and references predate the new output formats.",
+    "codebase-analyzer returns '## Detected' (kind, item, proven by) and '## Open', no longer 'Project Type', 'Tooling', 'Tech Stack', 'Non-Standard Patterns' or 'Domain Concepts'. init-claude phase 1 and improve-claude phase 2 must read the new sections.",
+    "scope-detector returns only '## Scopes' (path, what differs, proven by) or 'None: the root file is enough.'. init-claude phase 2 asks it for areas that need path-scoped rules; that is no longer reported, so the skill derives it or asks for it in its task text.",
+    "file-evaluator returns '## Findings' and '## Observations' with Change, Reason, Before and After, and no scores, no HOOK_CANDIDATE, RULE_CANDIDATE, SKILL_CANDIDATE or SUBAGENT_CANDIDATE flags. It proposes a hook, a path-scoped rule or a skill as the change only when the task says Claude Code mechanisms are allowed; improve-claude must say so and stop asking for flags and line-limit checks.",
+    "improve-claude runs the evaluator in phase 1 and the analyzer in phase 2, while the evaluator expects the analysis as its input; swap the phases.",
+    "The Claude pair's references and phases still enforce the 15 to 40 line gates, 'over the 200-line limit' failures and three-iteration self-validation, which the evaluator no longer applies, and neither skill checks for an AGENTS.md base file or a CLAUDE.md in an ancestor directory. The drift rows citing file-evaluator.md in plugins/agents-initializer/docs-drift-manifest.md are tagged drifted."
+  ]
+}

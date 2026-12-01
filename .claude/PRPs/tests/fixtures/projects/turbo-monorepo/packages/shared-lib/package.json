@@ -1,0 +1,10 @@
+{
+  "name": "shared-lib",
+  "version": "0.1.0",
+  "main": "pkg/shared_lib.js",
+  "types": "pkg/shared_lib.d.ts",
+  "scripts": {
+    "build:wasm": "wasm-pack build --target bundler --out-dir pkg",
+    "test": "cargo test"
+  }
+}

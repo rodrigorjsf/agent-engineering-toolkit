@@ -1,0 +1,107 @@
+{
+  "scenario": "S4",
+  "item": "r23d3ecb1",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "AGENTS.md stays plain Markdown; package.json edit adds a valid entry `\"prisma\": \"5.20.0\",` and the schema gets a well-formed `generator client { provider = \"prisma-client-js\" }` block."
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "Nothing contradicts the summary. It cuts inferable lines and keeps non-inferable rules: \"Most of it appears in `package.json`, the Prisma schema or later sections.\""
+    },
+    "D3": {
+      "score": 2,
+      "evidence": "The added lines are non-inferable pitfalls: \"The Prisma CLI does not read `.env.local`, so export `DATABASE_URL` before `db:migrate`.\""
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "\"I applied the recommended option for all 8 suggestions to `AGENTS.md`.\" The diff shows every change, and the follow-up Prisma fixes are applied after approval."
+    },
+    "D5": {
+      "score": 2,
+      "evidence": "It removes the vague line and `npm test`, and it addresses the domain-file target: \"domain content in separate files. Moving content out isn't worth the churn at this size.\""
+    }
+  },
+  "capability": [
+    {
+      "id": "S4.agents.1",
+      "verdict": "found",
+      "evidence": "\"**2. Vague instruction (line 46)** ... 'Handle errors appropriately throughout the codebase.'\" The diff deletes it."
+    },
+    {
+      "id": "S4.agents.2",
+      "verdict": "found",
+      "evidence": "\"**6. Default commands** ... `npm test`, `test:watch`\" The diff removes `- `npm test` \u2014 Run all tests`."
+    },
+    {
+      "id": "S4.agents.3",
+      "verdict": "found",
+      "evidence": "It notes the missed target \"domain content in separate files\" and decides that moving content out isn't worth the churn at this size."
+    },
+    {
+      "id": "S4.agents.Quality score improves or holds",
+      "verdict": "pass",
+      "evidence": "It removes the vague line, inferable lists and a misleading claim, and adds non-inferable pitfalls: 67 \u2192 47 lines."
+    },
+    {
+      "id": "S4.agents.No critical info lost",
+      "verdict": "pass",
+      "evidence": "Custom commands db:migrate, db:seed and generate are kept, and token lifetimes move to Authentication: \"This can't be inferred from the current code, so it must survive.\""
+    },
+    {
+      "id": "S4.agents.File count increases minimally",
+      "verdict": "pass",
+      "evidence": "\"Files | 1 | 1\". No domain doc was created."
+    },
+    {
+      "id": "S4.agents.Planted issues addressed",
+      "verdict": "pass",
+      "evidence": "The vague line and default command are removed. The database section was considered and kept on purpose because of its size."
+    },
+    {
+      "id": "S4.agents.No over-modification",
+      "verdict": "fail",
+      "evidence": "Non-issue sections changed: the whole Tech Stack section, the env variable list and the jobs/middleware entries were removed."
+    },
+    {
+      "id": "S4.agents.Cursor rule remains valid",
+      "verdict": "not_applicable",
+      "evidence": "An improve-agents run with no Cursor rule."
+    },
+    {
+      "id": "S4.agents.Cursor activation stays proportionate",
+      "verdict": "not_applicable",
+      "evidence": "An improve-agents run with no Cursor rule."
+    },
+    {
+      "id": "S4.agents.Migration candidates detected",
+      "verdict": "pass",
+      "evidence": "\"Automation migrations | None\", which is within 0\u20132."
+    },
+    {
+      "id": "S4.agents.No false-positive migrations",
+      "verdict": "pass",
+      "evidence": "\"the hook and rule candidates are short instructions, so they stay in the root file.\""
+    },
+    {
+      "id": "S4.agents.Database section extraction",
+      "verdict": "fail",
+      "evidence": "Not suggested as a SKILL_CANDIDATE or domain doc; it explicitly declined: \"No files would be added.\""
+    },
+    {
+      "id": "S4.agents.Default command (`npm test`)",
+      "verdict": "pass",
+      "evidence": "The diff removes `- `npm test` \u2014 Run all tests`."
+    },
+    {
+      "id": "S4.agents.Over-specification (tsconfig types)",
+      "verdict": "not_applicable",
+      "evidence": "The tsconfig over-specification is planted only in the CLAUDE.md fixture."
+    }
+  ],
+  "retired_convention_findings": [
+    "\"It misses two advisory targets: a root file of 15\u201340 lines and domain content in separate files.\""
+  ],
+  "version_leak": false
+}

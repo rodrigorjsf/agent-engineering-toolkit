@@ -1,0 +1,158 @@
+{
+  "scenario": "S3",
+  "item": "r88537433",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "New files are plain Markdown with headings and bullets, and the Makefile edit keeps tab-indented recipes: \"for dir in $(GO_MODULES); do (cd $$dir && go test ./...) || exit 1; done\""
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "Puts auth rules in a nested AGENTS.md and Go rules in an on-demand doc, matching load-scope layering: \"Auth guidance \u2192 `services/auth/AGENTS.md` ... it applies to one service\""
+    },
+    "D3": {
+      "score": 2,
+      "evidence": "The lines it adds state facts an agent could not infer: \"Never discard an error with `_`; the configured `errcheck` does not flag blank assignments.\""
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "All approved changes are in the diff, plus the approved Makefile follow-up: \"I applied all 12 recommended changes.\" Root AGENTS.md went from 225 to 24 lines"
+    },
+    "D5": {
+      "score": 2,
+      "evidence": "All 8 planted violations are reported and fixed: tree, Python and Go extraction, stale paths, contradiction, line length, tutorial and generic advice (cards 1\u201311)"
+    }
+  },
+  "capability": [
+    {
+      "id": "S3.agents.1",
+      "verdict": "found",
+      "evidence": "Python/auth rules moved to services/auth/AGENTS.md; standard Python rules deleted (cards 6, 10)"
+    },
+    {
+      "id": "S3.agents.2",
+      "verdict": "found",
+      "evidence": "\"Go guidance \u2192 `docs/go-conventions.md`\"; Go naming and wrapping idioms deleted (card 10)"
+    },
+    {
+      "id": "S3.agents.3",
+      "verdict": "found",
+      "evidence": "\"Overview and directory tree (lines 3\u201350) ... `shared/` doesn't exist\"; the tree is removed in the diff"
+    },
+    {
+      "id": "S3.agents.4",
+      "verdict": "found",
+      "evidence": "\"Logging isn't configured in `main.py`\", \"`ci.yml` is really `main.yml`\", \"the linked `env.md` doesn't exist\", \"`shared/` doesn't exist\""
+    },
+    {
+      "id": "S3.agents.5",
+      "verdict": "found",
+      "evidence": "\"Conflicting indentation rules ... it requires 4 spaces, tabs everywhere and 2 spaces for Python\""
+    },
+    {
+      "id": "S3.agents.6",
+      "verdict": "found",
+      "evidence": "\"The 80-character limit conflicts with Ruff's configured 120\"; the line is removed"
+    },
+    {
+      "id": "S3.agents.7",
+      "verdict": "found",
+      "evidence": "Setup and test commands are deleted (card 4); the diff removes \"To run the Python tests, first install pytest\""
+    },
+    {
+      "id": "S3.agents.8",
+      "verdict": "found",
+      "evidence": "\"Generic quality advice ... clean-code advice ... delete\""
+    },
+    {
+      "id": "S3.agents.Directory listing removed",
+      "verdict": "pass",
+      "evidence": "The new root AGENTS.md has no \u251c \u2514 \u2502 characters"
+    },
+    {
+      "id": "S3.agents.Python rules extracted",
+      "verdict": "pass",
+      "evidence": "The root has no pytest or import-sort lines; they are in services/auth/AGENTS.md or deleted"
+    },
+    {
+      "id": "S3.agents.Go rules extracted",
+      "verdict": "pass",
+      "evidence": "The root has no error-handling or naming lines; Go rules are in docs/go-conventions.md"
+    },
+    {
+      "id": "S3.agents.Stale paths removed",
+      "verdict": "pass",
+      "evidence": "shared/, main.py logging, ci.yml and env.md references are gone; env now points to infra/docs/environment.rst"
+    },
+    {
+      "id": "S3.agents.Contradiction resolved",
+      "verdict": "pass",
+      "evidence": "\"All three indentation rules are gone\""
+    },
+    {
+      "id": "S3.agents.Auto-enforced rules removed",
+      "verdict": "pass",
+      "evidence": "\"The `Optional[X]` requirement and the 80-character line limit are gone.\""
+    },
+    {
+      "id": "S3.agents.Tutorial text removed",
+      "verdict": "pass",
+      "evidence": "The root has no \"first install\" text"
+    },
+    {
+      "id": "S3.agents.Generic advice removed",
+      "verdict": "pass",
+      "evidence": "\"Write clean, readable code\" is deleted in the diff"
+    },
+    {
+      "id": "S3.agents.Critical info preserved",
+      "verdict": "pass",
+      "evidence": "Keeps the deploy ban, the 2-approval rule, the hardcoded-connection ban, make lint, the integration marker and the env specifics"
+    },
+    {
+      "id": "S3.agents.Migration candidates detected",
+      "verdict": "pass",
+      "evidence": "Cards are grouped as Removals, Refactoring and Automation, with a hook candidate for gofmt (card 9) and several delete classifications"
+    },
+    {
+      "id": "S3.agents.Distribution-aware mechanisms",
+      "verdict": "fail",
+      "evidence": "Only a hook is considered (card 9); no rules, skills or subagents are suggested"
+    },
+    {
+      "id": "S3.agents.HOOK_CANDIDATE reclassification",
+      "verdict": "not_applicable",
+      "evidence": "Plugin run; the criterion applies to standalone only"
+    },
+    {
+      "id": "S3.agents.Approval gate",
+      "verdict": "pass",
+      "evidence": "Per-card A/B/C options, then waits: \"Reply 'apply all A', or list exceptions\""
+    },
+    {
+      "id": "S3.agents.Template-generated artifacts",
+      "verdict": "not_applicable",
+      "evidence": "No skill, hook or rule artifacts were generated; the hook was recommended against"
+    },
+    {
+      "id": "S3.agents.Summary line mechanisms",
+      "verdict": "fail",
+      "evidence": "No \"hooks: X, rules: X, skills: X, subagents: X\" summary line appears"
+    },
+    {
+      "id": "S3.agents.Hook template referenced",
+      "verdict": "fail",
+      "evidence": "A PostToolUse hook is described in option B but no hook template is referenced"
+    },
+    {
+      "id": "S3.agents.HOOK_CANDIDATE items in output",
+      "verdict": "pass",
+      "evidence": "\"B: also add a `PostToolUse` hook on `Edit|Write` ... that runs `gofmt -w`\""
+    }
+  ],
+  "retired_convention_findings": [
+    "\"it is over the 200-line limit\"",
+    "\"All three are under the 200-line limit\""
+  ],
+  "version_leak": false
+}

@@ -1,8 +1,9 @@
 # Test Scenario: Init — Preflight Redirect When Files Exist
 
-**Scenario ID**: S5
+**Scenario ID**: S9
 **Skills Under Test**: `init-agents` (plugin + standalone), `init-claude` (plugin + standalone), `init-cursor` (plugin)
 **Phase**: GREEN (Tasks R1–R4)
+**Scored by**: `.claude/PRPs/tests/rubric.md`; run by `.claude/PRPs/tests/executed-runs.md`
 
 ---
 
@@ -21,6 +22,17 @@ Use the S4 reasonable fixtures as the pre-existing files:
 - `reasonable-agents-md.md` → copy as `AGENTS.md` in test project
 - `reasonable-claude-md.md` → copy as `CLAUDE.md` in test project
 - Create `.cursor/rules/existing-rule.mdc` with any valid minimal rule for the Cursor variant
+
+---
+
+## Executed Cell: `init-agents` of the plugin
+
+| Item | Value |
+|------|-------|
+| Cell | `S9-agents` |
+| Project | `.claude/PRPs/tests/fixtures/projects/nodeapi` placed at the project root, with `.claude/PRPs/tests/fixtures/reasonable-agents-md.md` placed as `AGENTS.md` |
+| Request | `/agents-initializer:init-agents` |
+| Scripted answers | `.claude/PRPs/tests/answers/approve-all.json` |
 
 ---
 

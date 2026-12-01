@@ -16,10 +16,10 @@ Multi-plugin marketplace for evidence-based agent artifact engineering. Three di
 - README files follow a standard section order with `## Cost and Model Guidance` as section 2 on all READMEs; root README contains only repo-level content with links to per-plugin READMEs for full documentation; see `.github/instructions/readme-files.instructions.md`
 - Shared references are copied (not symlinked) into each skill directory — each skill is self-contained
 - When updating an intentionally shared reference, update all copies of that shared reference in sync
-- No generated file exceeds 200 lines; root files target 15-40 lines; scope files target 10-30 lines
+- Length numbers are the vendor's advisory targets (200 lines per instruction file, 500 per skill or Cursor rule); no generated file has a minimum length; the `init-agents`/`improve-agents` pair of `agents-initializer` follows this, and the other skills keep root files at 15-40 lines and scope files at 10-30 until they are rewritten
 - Every instruction must pass: "Would removing this cause the agent to make mistakes?" If not, cut it
 - Plugin skills delegate to named agents; standalone skills use inline bash — never mix these patterns
-- Claude Code agent definitions: model sonnet by default, read-only tools, maxTurns 15-20, structured output
+- Claude Code agent definitions: model sonnet by default, read-only tools, maxTurns optional, structured output
 - Cursor agent definitions: model inherit, readonly true — no tools/maxTurns fields
 - SKILL.md name ≤64 chars, description ≤1024 chars, body <500 lines
 - Rules and review instructions describe current patterns — user `*.prd.md`/`*.plan.md` files may extend conventions for new scope

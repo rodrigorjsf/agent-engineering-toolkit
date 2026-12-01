@@ -116,9 +116,9 @@ This slice populates the `create-skill` and `improve-skill` reference inventorie
 | `references/skill-authoring-guide.md` | Derived (≤200 lines) | `docs/cursor/skills/agent-skills-guide.md`; `docs/shared/skills-standard/agentskills-specification.md` |
 | `references/skill-format-reference.md` | Derived | `docs/cursor/skills/agent-skills-guide.md`; `docs/shared/skills-standard/agentskills-specification.md` |
 | `references/skill-validation-criteria.md` | Derived | `docs/cursor/skills/agent-skills-guide.md`; `docs/shared/skills-standard/agentskills-specification.md` |
-| `references/behavioral-guidelines.md` | Verbatim copy | `plugins/agent-customizer/skills/create-skill/references/behavioral-guidelines.md` |
-| `references/prompt-engineering-strategies.md` | Verbatim copy | `plugins/agent-customizer/skills/create-skill/references/prompt-engineering-strategies.md` |
-| `references/artifact-format-routing.md` | Derived | `docs/adr/0007-skill-body-semantic-tag-convention.md`; `docs/html-structure/thariq-html-effectiveness.md` (currency: could not verify) |
+| `references/behavioral-guidelines.md` | Copy of the agent-customizer `create-skill` reference, which that skill no longer ships | self-contained |
+| `references/prompt-engineering-strategies.md` | Verbatim copy | `plugins/agent-customizer/skills/create-hook/references/prompt-engineering-strategies.md` |
+| `references/artifact-format-routing.md` | Derived | `docs/adr/0007-skill-body-semantic-tag-convention.md` (superseded by `docs/adr/0019-plugin-component-bodies-are-plain-markdown.md`); `docs/html-structure/thariq-html-effectiveness.md` (currency: could not verify) |
 
 ### improve-skill
 
@@ -128,8 +128,8 @@ This slice populates the `create-skill` and `improve-skill` reference inventorie
 | `references/skill-format-reference.md` | Derived | `docs/cursor/skills/agent-skills-guide.md`; `docs/shared/skills-standard/agentskills-specification.md` |
 | `references/skill-validation-criteria.md` | Derived | `docs/cursor/skills/agent-skills-guide.md`; `docs/shared/skills-standard/agentskills-specification.md` |
 | `references/skill-evaluation-criteria.md` | Derived | `docs/cursor/skills/agent-skills-guide.md`; `docs/shared/skills-standard/agentskills-specification.md`; Industry Research (`docs/general-llm/Evaluating-AGENTS-paper.pdf`, Deletion Test section) |
-| `references/behavioral-guidelines.md` | Verbatim copy | `plugins/agent-customizer/skills/create-skill/references/behavioral-guidelines.md` |
-| `references/prompt-engineering-strategies.md` | Verbatim copy | `plugins/agent-customizer/skills/create-skill/references/prompt-engineering-strategies.md` |
+| `references/behavioral-guidelines.md` | Copy of the agent-customizer `create-skill` reference, which that skill no longer ships | self-contained |
+| `references/prompt-engineering-strategies.md` | Verbatim copy | `plugins/agent-customizer/skills/create-hook/references/prompt-engineering-strategies.md` |
 
 The two verbatim files are copied (not symlinked) into both `create-skill/references/` and `improve-skill/references/`. When the canonical copy under `agent-customizer` changes, every copy listed above must be re-validated for byte equivalence.
 
@@ -148,8 +148,6 @@ The two verbatim files are copied (not symlinked) into both `create-skill/refere
 | `docs/cursor/skills/agent-skills-guide.md` | 7 |
 | `docs/shared/skills-standard/agentskills-specification.md` | 7 |
 | `docs/cursor/hooks/hooks-guide.md` | 7 |
-| `plugins/agent-customizer/skills/create-skill/references/behavioral-guidelines.md` | 2 |
-| `plugins/agent-customizer/skills/create-skill/references/prompt-engineering-strategies.md` | 2 |
 
 ---
 

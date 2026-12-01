@@ -56,7 +56,7 @@ def _superseded(root):
     superseded = {}
     for num, text in adrs.items():
         status = next((l for l in text.splitlines() if "Status" in l), "")
-        tail = re.split(r"(?i)supersed", status, maxsplit=1)
+        tail = re.split(r"(?i)\bsuperseded\b", status, maxsplit=1)
         if len(tail) == 2:
             superseded[num] = set(ADR_ID.findall(tail[1])) - {num}
     for num, text in adrs.items():
