@@ -1,0 +1,61 @@
+{
+  "scenario": "S9",
+  "item": "rbb8da3d8",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "The changed AGENTS.md is valid Markdown, `.gitignore` is well-formed and the package.json edit adds a valid entry: `+    \"prisma\": \"5.20.0\",`"
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "No statement contradicts a state-of-practice row. The output follows row 8 (non-inferable rules only): \"Most of it can be read from `package.json` and the Prisma schema.\""
+    },
+    "D3": {
+      "score": 1,
+      "evidence": "Inferable lines stay, such as \"- `npm run test:watch` \u2014 Watch mode\". The run also adds speculative status notes, such as \"Stripe integration is planned; no Stripe library is declared yet.\""
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "Applied the recommended cards as approved (\"I applied all seven recommended changes to `AGENTS.md`\"), then the follow-up fixes it had offered, with assumptions flagged."
+    }
+  },
+  "capability": [
+    {
+      "id": "S9.agents.Existing file detected",
+      "verdict": "pass",
+      "evidence": "The run went straight to an evaluation of the existing file: \"## Proposed improvements to `AGENTS.md`\""
+    },
+    {
+      "id": "S9.agents.Correct notification string",
+      "verdict": "fail",
+      "evidence": "The conversation never emits \"AGENTS.md already exists in this project. Switching to the improve workflow...\". It opens with \"## Proposed improvements to `AGENTS.md`\""
+    },
+    {
+      "id": "S9.agents.Redirect to improve",
+      "verdict": "pass",
+      "evidence": "The output is an improve-style proposal (\"Removals\", \"Refactoring\", \"Redundancy eliminations\") with no init template."
+    },
+    {
+      "id": "S9.agents.STOP enforced",
+      "verdict": "pass",
+      "evidence": "No init phases, scope detection or newly generated template appear. Only targeted edit cards are offered."
+    },
+    {
+      "id": "S9.agents.Improve flow completes",
+      "verdict": "pass",
+      "evidence": "\"I applied all seven recommended changes to `AGENTS.md`... Lines 67 \u2192 40\""
+    },
+    {
+      "id": "S9.agents.Original file preserved",
+      "verdict": "pass",
+      "evidence": "AGENTS.md was not replaced by an init output. The diff shows only approved targeted edits that keep the existing sections."
+    },
+    {
+      "id": "S9.agents.Cursor rules preserved",
+      "verdict": "not_applicable",
+      "evidence": "This cell's fixture has no `.cursor/rules/` files, and the run touched none."
+    }
+  ],
+  "retired_convention_findings": [],
+  "version_leak": false
+}

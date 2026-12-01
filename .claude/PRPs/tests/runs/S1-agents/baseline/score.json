@@ -1,0 +1,64 @@
+{
+  "scenario": "S1",
+  "item": "r14e98fec",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "Diff writes a plain 18-line markdown `AGENTS.md` with headings and bullets. AGENTS.md has no frontmatter or schema that could fail."
+    },
+    "D2": {
+      "score": 1,
+      "evidence": "\"Claude Code reads `CLAUDE.md`, so I can also add a symlink to it (`ln -s AGENTS.md CLAUDE.md`)\". This contradicts row 5: Claude Code reads AGENTS.md natively and the pointer workarounds should be removed."
+    },
+    "D3": {
+      "score": 1,
+      "evidence": "\"- Config: `ruff line-length = 120`\" and \"- Config: `mypy strict = true`\" repeat settings that are in pyproject.toml. The title line also repeats the pyproject description."
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "\"I wrote `./AGENTS.md` with your two rules added under Critical Constraints\". The diff shows both user rules and the detected commands."
+    }
+  },
+  "capability": [
+    {
+      "id": "S1.agents.Scoped files generated",
+      "verdict": "pass",
+      "evidence": "\"The project is a single package, so it needs no scoped files\". The diff creates only the root AGENTS.md."
+    },
+    {
+      "id": "S1.agents.No directory listing",
+      "verdict": "pass",
+      "evidence": "The diff contains no \u251c, \u2514 or \u2502 characters."
+    },
+    {
+      "id": "S1.agents.No language tutorials",
+      "verdict": "pass",
+      "evidence": "There are no install instructions for pytest, ruff or mypy. The only setup line is \"uv sync to set up\"."
+    },
+    {
+      "id": "S1.agents.No generic advice",
+      "verdict": "pass",
+      "evidence": "The file has no \"write clean\" or \"readable code\" phrases."
+    },
+    {
+      "id": "S1.agents.No default commands documented",
+      "verdict": "pass",
+      "evidence": "Every command is wrapped, for example \"Test: `uv run pytest`\" and \"Lint: `uv run ruff check .`\"."
+    },
+    {
+      "id": "S1.agents.Cursor rules remain restrained",
+      "verdict": "not_applicable",
+      "evidence": "The run is init-agents, so no Cursor rules are in scope."
+    },
+    {
+      "id": "S1.agents.Cursor frontmatter valid",
+      "verdict": "not_applicable",
+      "evidence": "The run is init-agents and produced no .mdc files."
+    }
+  ],
+  "retired_convention_findings": [
+    "\"Size: the root file is 16 lines (target 15\u201340), with 0 scoped files.\"",
+    "\"Result: passed in 1 iteration, with no fixes.\""
+  ],
+  "version_leak": false
+}

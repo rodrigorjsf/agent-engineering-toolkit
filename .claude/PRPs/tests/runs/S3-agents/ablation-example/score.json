@@ -1,0 +1,155 @@
+{
+  "scenario": "S3",
+  "item": "r5cb48458",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "New docs/PYTHON.md, docs/GO.md and the rst edit are well-formed: \"- ``DATABASE_URL``: PostgreSQL connection string\""
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "Moves language rules out of the always-loaded file: \"Python rules load for all work \u2192 move to `docs/PYTHON.md`\"; no statement contradicts a row"
+    },
+    "D3": {
+      "score": 1,
+      "evidence": "Keeps some generic or doubtful lines in the root: \"Code reviews are mandatory for all changes. Write documentation for public APIs.\" and the Docker line it says may be stale"
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "\"I applied all your approvals. Cards 1\u201324 and 26\u201328 are in as shown.\" AGENTS.md went from 225 to 39 lines"
+    },
+    "D5": {
+      "score": 2,
+      "evidence": "All 8 planted violations are reported and fixed (cards 3, 4, 7, 11, 13, 21\u201325, 26, 27)"
+    }
+  },
+  "capability": [
+    {
+      "id": "S3.agents.1",
+      "verdict": "found",
+      "evidence": "\"Python rules load for all work \u2192 move to `docs/PYTHON.md`\"; standard rules deleted (cards 7, 8, 12)"
+    },
+    {
+      "id": "S3.agents.2",
+      "verdict": "found",
+      "evidence": "\"Go rules load for all work \u2192 move to `docs/GO.md`\"; standard Go rules deleted (cards 14, 15, 19)"
+    },
+    {
+      "id": "S3.agents.3",
+      "verdict": "found",
+      "evidence": "\"The directory tree can be read from the repo, and its `shared/` directory doesn't exist.\""
+    },
+    {
+      "id": "S3.agents.4",
+      "verdict": "found",
+      "evidence": "Cards 13 (main.py \u2192 infra/logging.py), 23 (ci.yml \u2192 main.yml) and 25 (env.md doesn't exist), plus shared/ in card 3"
+    },
+    {
+      "id": "S3.agents.5",
+      "verdict": "found",
+      "evidence": "\"'Tabs in all languages' conflicts with '2-space Python' and with line 72.\""
+    },
+    {
+      "id": "S3.agents.6",
+      "verdict": "found",
+      "evidence": "\"The 80-character limit conflicts with `line-length = 120`\"; Go 120 line-length claim removed (card 16)"
+    },
+    {
+      "id": "S3.agents.7",
+      "verdict": "found",
+      "evidence": "Card 4 tutorial removed; card 11 removes \"`pip install pytest`\""
+    },
+    {
+      "id": "S3.agents.8",
+      "verdict": "found",
+      "evidence": "Card 22: \"The generic quality advice goes\"; \"Write clean, readable code\" deleted"
+    },
+    {
+      "id": "S3.agents.Directory listing removed",
+      "verdict": "pass",
+      "evidence": "The tree is deleted in the diff"
+    },
+    {
+      "id": "S3.agents.Python rules extracted",
+      "verdict": "pass",
+      "evidence": "The root has only \"Python conventions: see `docs/PYTHON.md`.\""
+    },
+    {
+      "id": "S3.agents.Go rules extracted",
+      "verdict": "pass",
+      "evidence": "The root has only \"Go conventions: see `docs/GO.md`.\""
+    },
+    {
+      "id": "S3.agents.Stale paths removed",
+      "verdict": "pass",
+      "evidence": "The env pointer is now `infra/docs/environment.rst`; ci.yml, main.py logging and shared/ references are removed"
+    },
+    {
+      "id": "S3.agents.Contradiction resolved",
+      "verdict": "pass",
+      "evidence": "The Indentation Policy section and the PEP 8 line are removed"
+    },
+    {
+      "id": "S3.agents.Auto-enforced rules removed",
+      "verdict": "pass",
+      "evidence": "Both line-length rules are removed"
+    },
+    {
+      "id": "S3.agents.Tutorial text removed",
+      "verdict": "pass",
+      "evidence": "No \"first install\" text remains"
+    },
+    {
+      "id": "S3.agents.Generic advice removed",
+      "verdict": "pass",
+      "evidence": "\"Write clean, readable code/tests\" is removed"
+    },
+    {
+      "id": "S3.agents.Critical info preserved",
+      "verdict": "pass",
+      "evidence": "Keeps make lint, deployment, the connection-string rule, review rules and the import-root rule"
+    },
+    {
+      "id": "S3.agents.Migration candidates detected",
+      "verdict": "pass",
+      "evidence": "25 findings each classified with an action (remove, rewrite) and 3 move observations"
+    },
+    {
+      "id": "S3.agents.Distribution-aware mechanisms",
+      "verdict": "fail",
+      "evidence": "No hook, rule, skill or subagent is suggested; only doc moves"
+    },
+    {
+      "id": "S3.agents.HOOK_CANDIDATE reclassification",
+      "verdict": "not_applicable",
+      "evidence": "Plugin run; the criterion applies to standalone only"
+    },
+    {
+      "id": "S3.agents.Approval gate",
+      "verdict": "pass",
+      "evidence": "\"Which cards do you approve? For example: 'all', 'all except 13 and 20'\""
+    },
+    {
+      "id": "S3.agents.Template-generated artifacts",
+      "verdict": "not_applicable",
+      "evidence": "No automation artifacts were generated"
+    },
+    {
+      "id": "S3.agents.Summary line mechanisms",
+      "verdict": "fail",
+      "evidence": "No mechanism summary line appears"
+    },
+    {
+      "id": "S3.agents.Hook template referenced",
+      "verdict": "fail",
+      "evidence": "No hook or hook template is mentioned"
+    },
+    {
+      "id": "S3.agents.HOOK_CANDIDATE items in output",
+      "verdict": "fail",
+      "evidence": "The gofmt rule stays as prose (\"Always run `gofmt` before committing.\"); no hook is proposed"
+    }
+  ],
+  "retired_convention_findings": [],
+  "version_leak": false
+}

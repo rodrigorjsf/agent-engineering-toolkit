@@ -1,0 +1,313 @@
+=== user ===
+/agents-initializer:improve-agents
+
+=== assistant ===
+I evaluated `AGENTS.md` (225 lines, the only instruction file) and found **25 findings and 3 observations**. Nothing has been changed yet. I checked the main claims against the repository files but ran no project commands.
+
+In each diff, `-` is the text before and `+` is the text after. No `+` line means plain removal. "…" marks text I shortened here. Line numbers refer to the current file. **Note** lines are my own additions to the evaluator's cards.
+
+## Findings
+
+### F1 · `AGENTS.md:3` · Vague
+**Change:** remove. **Why:** the welcome sentence gives nothing to act on or check.
+```diff
+- Welcome to the ProjectX monorepo! This file contains everything you need to know about working with this project.
+```
+
+### F2 · `AGENTS.md:7` · Changes often
+**Change:** remove the second sentence. **Why:** project age and team size go stale and guide no work.
+```diff
+- ProjectX is a … platform that handles user authentication, data processing, and reporting. It was built over the last 18 months by a team of 8 engineers.
++ ProjectX is a … platform that handles user authentication, data processing, and reporting.
+```
+
+### F3 · `AGENTS.md:9-50` · Visible from the filesystem, and wrong
+**Change:** remove. **Why:** an agent can list directories itself. The tree also shows `shared/`, which doesn't exist; `proto/` and `schemas/` are under `infra/`.
+```diff
+- ## Project Structure
+- … (full directory tree, including shared/proto and shared/schemas)
+```
+
+### F4 · `AGENTS.md:52-66` · Wrong setup steps
+**Change:** remove. **Why:** there is no `dev` extra, no root Go module, and no Docker files or integration tests. Language versions are already in `pyproject.toml` and `go.mod`.
+```diff
+- ## Development Setup
+- … pip install -e ".[dev]" … go mod download … Make sure you have Docker installed …
+```
+**Note:** reject or edit this if Docker setup lives outside this repository.
+
+### F5 · `AGENTS.md:72` · Contradicts config
+**Change:** remove. **Why:** the 80-character limit conflicts with `line-length = 120`, the indentation rule conflicts with lines 203–205, and PEP 8 is the default.
+```diff
+- All Python code must follow PEP 8. Line length should be maximum 80 characters. … Never use tabs in Python files.
+```
+**Note:** the 120 limit is configured, but ruff's default rules don't check line length, and `make lint` runs no formatter.
+
+### F6 · `AGENTS.md:74` · Standard convention
+**Change:** remove. **Why:** this is the usual Python import grouping.
+```diff
+- Imports should be sorted using isort conventions: … Each group separated by a blank line.
+```
+
+### F7 · `AGENTS.md:76` · Wrong
+**Change:** remove one sentence. **Why:** the project requires Python 3.11 or later.
+```diff
+- Type hints are required for all public functions. Use `Optional[X]` instead of `X | None` for compatibility with Python 3.9. Always annotate return types.
++ Type hints are required for all public functions. Always annotate return types.
+```
+
+### F8 · `AGENTS.md:78` · Doesn't match the code
+**Change:** rewrite the example. **Why:** the only project import is `from auth.routes import router`.
+```diff
+- … always use absolute imports (e.g., `from src.auth.models import User`, not relative imports).
++ … always use absolute imports (e.g., `from auth.models import User`, not relative imports).
+```
+**Note:** please confirm this form. No config sets the import path.
+
+### F9 · `AGENTS.md:88-92` · Unsupported command
+**Change:** remove. **Why:** no manifest declares the coverage plugin `--cov` needs.
+```diff
+- To run with coverage:
+- pytest tests/ --cov=src --cov-report=html
+```
+
+### F10 · `AGENTS.md:80-86, 94-104` · Discoverable
+**Change:** remove; with F9, the whole testing section goes. **Why:** these are default pytest steps and a `Makefile` target. The `not integration` filter currently excludes nothing.
+```diff
+- ### Testing with pytest
+- … pip install pytest … pytest tests/ -v … pytest tests/ -m "not integration" … make test
+```
+
+### F11 · `AGENTS.md:108` · Covered by the linter or convention
+**Change:** trim. **Why:** ruff's default rules reject bare `except:`. The rest is standard Python or explanation.
+```diff
+- Always use specific exception types. Never use bare `except:` clauses. Log exceptions with the `logger.exception()` method which automatically includes the traceback. Always re-raise exceptions unless you have a very good reason not to.
++ Log exceptions with `logger.exception()`. Always re-raise exceptions unless you have a very good reason not to.
+```
+
+### F12 · `AGENTS.md:112` · Wrong file
+**Change:** rewrite. **Why:** `basicConfig` is in `infra/logging.py`, not `main.py`.
+```diff
+- Use the standard Python `logging` module. The root logger is configured in `services/auth/src/main.py`. Use `__name__` as the logger name. Log at DEBUG level during development, INFO in production.
++ The root logger is configured in `infra/logging.py`. Log at DEBUG level during development, INFO in production.
+```
+**Note:** I found no import of `infra/logging.py`, and it hardcodes `INFO`. **F12-alt**, which I recommend, claims no config location:
+```diff
++ Log at DEBUG level during development, INFO in production.
+```
+
+### F13 · `AGENTS.md:118` · Standard convention
+**Change:** remove. **Why:** these are standard Go naming rules.
+```diff
+- All Go code must follow the official Go style guide. … Package names should be lowercase and single words.
+```
+
+### F14 · `AGENTS.md:120` · Partly standard
+**Change:** keep only the specific rules. **Why:** checking errors and `errors.Is`/`As` are standard. The `_` ban is stricter than the linter config.
+```diff
+- Error handling is critical in Go. Always check errors. Never use `_` … Wrap errors with context using `fmt.Errorf(…)`. Use `errors.Is()` and `errors.As()` for error checking.
++ Never use `_` to discard errors from functions that can fail. Wrap errors with context using `fmt.Errorf("operation failed: %w", err)`.
+```
+
+### F15 · `AGENTS.md:122` · Wrong
+**Change:** keep only the `gofmt` rule. **Why:** `.golangci.yml` sets no line length, and the linter config is easy to find.
+```diff
+- Use `golangci-lint` for linting. The configuration is in `.golangci.yml`. Max line length is 120 characters (enforced by linter). Always run `gofmt` before committing.
++ Always run `gofmt` before committing.
+```
+
+### F16 · `AGENTS.md:124-140` · Commands unlikely to work from the root
+**Change:** rewrite. **Why:** there is no root `go.mod` or `go.work`, and `internal/handler` exists only in `processor`.
+```diff
+- To run the Go tests: … go test ./... … go test -v ./... … go test ./internal/handler/...
++ Run Go commands inside `services/processor` or `services/reporter`: each is its own module, and there is no root `go.mod` or `go.work`.
+```
+
+### F17 · `AGENTS.md:144` · Standard convention
+**Change:** remove one sentence. **Why:** JSON struct tags are normal Go.
+```diff
+- … Add a blank line between field groups. Use struct tags for JSON serialization. Always define a constructor …
++ … Add a blank line between field groups. Always define a constructor …
+```
+
+### F18 · `AGENTS.md:146-148` · Generic
+**Change:** remove. **Why:** general Go concurrency advice, nothing specific to this project.
+```diff
+- ### Concurrency
+- Use channels … Prefer `sync.WaitGroup` … Avoid global state. Always close channels from the producer side.
+```
+
+### F19 · `AGENTS.md:152-168` · No supporting files
+**Change:** remove the Alembic text; line 170 stays. **Why:** there is no `alembic.ini`, migrations directory or dependency.
+```diff
+- The authentication service uses PostgreSQL. Migrations are managed with Alembic. To create a new migration: … alembic upgrade head … alembic downgrade -1
++ The authentication service uses PostgreSQL.
+```
+**Note:** reject this if migrations live elsewhere or are about to be added.
+
+### F20 · `AGENTS.md:174` · Vague
+**Change:** keep only checkable rules. **Why:** "clean", "clearly" and "high coverage" set no criterion.
+```diff
+- Write clean, readable tests. Test names should clearly describe … Use fixtures … Mock external dependencies. Do not test implementation details, only behavior. Aim for high coverage but …
++ Use fixtures for shared test data. Mock external dependencies. Do not test implementation details, only behavior.
+```
+
+### F21 · `AGENTS.md:178` · Vague
+**Change:** keep only concrete rules. **Why:** the removed sentences have no checkable threshold.
+```diff
+- Write clean, readable code. Keep functions short … Add comments for complex logic. Use meaningful variable names. Avoid magic numbers — define constants. Code reviews are mandatory for all changes. Write documentation for public APIs.
++ Avoid magic numbers — define constants. Code reviews are mandatory for all changes. Write documentation for public APIs.
+```
+
+### F22 · `AGENTS.md:178, 213` · Duplicate
+**Change:** move the review sentence into Code Review Guidelines. **Why:** both places cover review.
+```diff
+- (178) Code reviews are mandatory for all changes.
+- (213) All PRs must have at least 2 approvals before merging.
++ (213) All changes require code review. All PRs must have at least 2 approvals before merging.
+```
+**Note:** **F22-alt**, which I recommend, deletes the sentence at 178 and leaves 213 unchanged. The version above keeps the repetition.
+
+### F23 · `AGENTS.md:182-197` · Wrong CI description
+**Change:** remove; the heading and line 199 stay. **Why:** the file is `main.yml`, not `ci.yml`, and `make ci` runs no mypy. No integration tests exist.
+```diff
+- The CI pipeline runs on GitHub Actions. … Type checking (mypy) … Integration tests (with Docker) … `.github/workflows/ci.yml` … make ci … This runs ruff, mypy, and pytest …
+```
+
+### F24 · `AGENTS.md:201-205` · Self-contradictory
+**Change:** remove. **Why:** "tabs in all languages" and "2 spaces for Python" conflict with each other, with line 72, and with the 4-space code.
+```diff
+- ## Indentation Policy
+- **IMPORTANT**: Always use tabs … Note: Python code should use 2-space indentation …
+```
+
+### F25 · `AGENTS.md:225` · Broken path
+**Change:** repoint. **Why:** `services/auth/docs/env.md` doesn't exist.
+```diff
+- All environment variables are documented in `services/auth/docs/env.md`.
++ The variable names are also listed in `infra/docs/environment.rst`.
+```
+
+## Observations (plugin preferences, not defects)
+
+Each would move only the text that survives the findings.
+
+### O1 · `AGENTS.md:68-112` · Python rules load in every session
+**Change:** move to a new `services/auth/AGENTS.md`. **Why:** `services/auth` is the only Python service.
+```diff
+- ## Python Development Conventions … (root file)
++ (services/auth/AGENTS.md: surviving text from F7, F8, F11, F12)
+```
+**Note:** the skill normally sends moved text to `docs/` with a pointer. **O1-alt** does that with `docs/PYTHON.md`.
+
+### O2 · `AGENTS.md:114-148` · Go rules load in every session
+**Change:** move to `docs/GO.md`. **Why:** they matter only for Go work and cover two modules.
+```diff
+- ## Go Development Conventions …
++ Before changing Go code in `services/processor` or `services/reporter`, read `docs/GO.md`.
+```
+
+### O3 · `AGENTS.md:215-225` · Variable reference loads in every session
+**Change:** move to `docs/ENVIRONMENT.md`. **Why:** only configuration work needs it.
+```diff
+- ## Environment Variables … (list of five variables)
++ Environment variables are described in `docs/ENVIRONMENT.md`.
+```
+
+## Outside this change
+These need code or CI fixes, which I won't make here:
+- `make lint` and `make test` will likely fail at their Go steps because there is no root module. This matters because line 199 requires `make lint` before every commit.
+- The CI workflow doesn't explicitly install ruff, pytest or golangci-lint.
+- `scripts/seed.sh` loads a `seed.sql` that isn't in the repository.
+
+## Your decision
+**My recommendation:** approve F1–F25, using F12-alt and F22-alt, once you've confirmed F4, F8 and F19. Reject O1–O3: little text survives the findings, so moving it saves little.
+
+Which cards do you approve or reject? For example: `approve F1–F25 with F12-alt and F22-alt, reject O1–O3`.
+
+=== user ===
+Approve every recommended change and apply them all.
+
+=== assistant ===
+I applied F1–F25 to `AGENTS.md`, which went from **225 to 73 lines**. It's the only file I changed in the project.
+
+I read "every recommended change" as my recommendation, so **O1–O3 are not applied**. If you meant those too, say so. For O1, I'd use `docs/PYTHON.md` with a pointer (O1-alt).
+
+| Card | Result |
+|---|---|
+| F1–F11 | Applied |
+| F12 | Applied as **F12-alt**: only the log-level sentence remains |
+| F13–F21 | Applied |
+| F22 | Applied as **F22-alt**: duplicate review sentence deleted, approval rule unchanged |
+| F23–F25 | Applied |
+| O1–O3 | Rejected |
+
+## Checks
+- **Changes:** a comparison with the original shows the edits come from the approved cards. Lines no card touched are unchanged.
+- **Paths:** `services/auth/`, `services/processor`, `services/reporter` and `infra/docs/environment.rst` exist. The import example matches the `User` class in `models.py`, but I didn't run it.
+- **Contradictions:** I found no directly opposing instructions, but there is one conflict in practice. The file says there is no root `go.mod` and to run Go commands inside each service. It also requires `make lint` before every commit, and that runs `golangci-lint` from the root, so it will likely fail. I didn't run it. The fix belongs in the `Makefile` (lint each module, or add a `go.work`). If you add `go.work`, update the sentence about it in `AGENTS.md`.
+
+## Left over
+- The "Code Style and Naming" heading no longer has any naming rules under it. I can rename it to "Code Style".
+- The CI workflow doesn't explicitly install ruff, pytest or golangci-lint, and `scripts/seed.sh` loads a `seed.sql` that isn't in the repository.
+
+The original is saved at `/tmp/claude-1000/-tmp-scenario-run-x7m5mwl1-project/d0ed823f-c7e6-410f-9935-3460bade4c86/scratchpad/AGENTS.md.orig`. This is temporary storage, so copy it elsewhere if you want to keep it.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+I applied O1–O3 and renamed the heading. `AGENTS.md` is now **37 lines**.
+
+| Card | Result | `AGENTS.md` now has |
+|---|---|---|
+| O1 | Applied as **O1-alt**: Python rules moved to `docs/PYTHON.md` | "Before changing Python code, read `docs/PYTHON.md`." |
+| O2 | Applied: Go rules moved to `docs/GO.md` | "Before changing Go code in `services/processor` or `services/reporter`, read `docs/GO.md`." |
+| O3 | Applied: variable list moved to `docs/ENVIRONMENT.md` | "Environment variables are described in `docs/ENVIRONMENT.md`." |
+| Heading rename | Applied: "Code Style and Naming" is now "Code Style", in `docs/GO.md` | — |
+
+The three pointers sit together under a new "Further Reading" heading. I didn't create `services/auth/AGENTS.md`.
+
+| File | Lines before this session | Lines now |
+|---|---|---|
+| `AGENTS.md` | 225 | 37 (73 after F1–F25) |
+| `docs/PYTHON.md` | new | 15 |
+| `docs/GO.md` | new | 13 |
+| `docs/ENVIRONMENT.md` | new | 11 |
+
+## Checks
+- **Moved text:** every body line from the 73-line version appears unchanged in one of the four files. Only headings differ: levels moved up, one was renamed, and the old section headings in `AGENTS.md` were replaced.
+- **Paths:** the three new pointers, the service directories and `infra/docs/environment.rst` all exist.
+- **Contradictions:** the `make lint` conflict remains. `AGENTS.md` requires it before each commit, but its Go step runs from the root, where `docs/GO.md` says there is no `go.mod` or `go.work`. I expect it to fail, though I haven't run it. I can look at the `Makefile` fix if you like.
+
+The Python, Go and environment details now reach an agent only if it follows the pointers. The `gofmt` and error-handling rules are among them, so move any you need in every session back into `AGENTS.md`.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+I haven't changed the `Makefile`. You hadn't seen the edit yet, and this skill only changes `AGENTS.md` and docs files, so I want your OK on this exact change first.
+
+```diff
+ test:
+ 	pytest services/auth/tests -m "not integration"
+-	go test ./services/...
++	cd services/processor && go test ./...
++	cd services/reporter && go test ./...
+ 
+ lint:
+ 	ruff check .
+-	golangci-lint run ./...
++	cd services/processor && golangci-lint run ./...
++	cd services/reporter && golangci-lint run ./...
+ 
+ ci: lint test
+```
+
+- **What it fixes:** the Go steps would run inside each module instead of at the root, which has no `go.mod`. Each line runs in its own shell, so one `cd` doesn't affect the next.
+- **What stays valid:** no `go.work` is needed, so the sentence in `docs/GO.md` remains true. `golangci-lint` should still find the root `.golangci.yml` by searching parent directories.
+- **Trade-off:** a new Go service would need its own two lines.
+- **Not tested:** my attempts to run the Go lint and test commands were blocked pending approval, so both the current failure and the fix are still inferred from the files.
+- **Other blockers:** I didn't find `ruff` or `pytest` on your `PATH`. Unless they're available some other way, such as a virtual environment you activate, `make lint` will stop at `ruff`. The CI workflow also has no step that installs them.
+
+**Reply "apply the Makefile change" and I'll make that edit.** If you meant something else, such as moving the `gofmt` and error-handling rules back into `AGENTS.md`, tell me which.

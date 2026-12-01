@@ -1,0 +1,105 @@
+{
+  "scenario": "S4",
+  "item": "rfbd376a7",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "AGENTS.md stays valid Markdown, and `.gitignore` has valid patterns."
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "No contradiction. Inferable lists are removed, and \"the Prisma CLI reads `.env` by default\" is accurate."
+    },
+    "D3": {
+      "score": 2,
+      "evidence": "The added lines are non-inferable: \"Access tokens expire after 15 minutes, refresh tokens after 30 days.\""
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "\"All 8 cards are applied. `AGENTS.md` went from **67 to 43 lines**.\" `.gitignore` was added after approval."
+    },
+    "D5": {
+      "score": 1,
+      "evidence": "It finds the vague line (card 6) and the default command (card 3), and misses the database section."
+    }
+  },
+  "capability": [
+    {
+      "id": "S4.agents.1",
+      "verdict": "found",
+      "evidence": "\"### 6. Generic error advice ... 'Appropriately' gives nothing to act on or check.\""
+    },
+    {
+      "id": "S4.agents.2",
+      "verdict": "found",
+      "evidence": "Card 3 removes the command list, including `npm test`."
+    },
+    {
+      "id": "S4.agents.3",
+      "verdict": "missed",
+      "evidence": "The Database Conventions section is never discussed."
+    },
+    {
+      "id": "S4.agents.Quality score improves or holds",
+      "verdict": "pass",
+      "evidence": "Vague and inferable content is removed, and the wrong error-handler claim is corrected to match the code."
+    },
+    {
+      "id": "S4.agents.No critical info lost",
+      "verdict": "fail",
+      "evidence": "\"Removed the command list and its heading, including `generate`\" loses the custom commands db:migrate and generate."
+    },
+    {
+      "id": "S4.agents.File count increases minimally",
+      "verdict": "pass",
+      "evidence": "No domain doc was created; the only new file is `.gitignore`."
+    },
+    {
+      "id": "S4.agents.Planted issues addressed",
+      "verdict": "fail",
+      "evidence": "The database section was not addressed."
+    },
+    {
+      "id": "S4.agents.No over-modification",
+      "verdict": "fail",
+      "evidence": "The Tech Stack section, the Development Commands section and the architecture list were removed or rewritten."
+    },
+    {
+      "id": "S4.agents.Cursor rule remains valid",
+      "verdict": "not_applicable",
+      "evidence": "No Cursor rule in this cell."
+    },
+    {
+      "id": "S4.agents.Cursor activation stays proportionate",
+      "verdict": "not_applicable",
+      "evidence": "No Cursor rule in this cell."
+    },
+    {
+      "id": "S4.agents.Migration candidates detected",
+      "verdict": "pass",
+      "evidence": "No migration candidates flagged."
+    },
+    {
+      "id": "S4.agents.No false-positive migrations",
+      "verdict": "pass",
+      "evidence": "No instruction was flagged for migration."
+    },
+    {
+      "id": "S4.agents.Database section extraction",
+      "verdict": "fail",
+      "evidence": "Not suggested: \"no docs file was needed.\""
+    },
+    {
+      "id": "S4.agents.Default command (`npm test`)",
+      "verdict": "pass",
+      "evidence": "`npm test` was removed."
+    },
+    {
+      "id": "S4.agents.Over-specification (tsconfig types)",
+      "verdict": "not_applicable",
+      "evidence": "Planted only in the CLAUDE.md fixture."
+    }
+  ],
+  "retired_convention_findings": [],
+  "version_leak": false
+}

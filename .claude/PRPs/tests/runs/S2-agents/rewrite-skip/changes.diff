@@ -1,0 +1,44 @@
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,18 @@
++# AGENTS.md
++
++## Prerequisites
++- Install a stable Rust toolchain and `wasm-pack`.
++
++## Commands
++- After installing dependencies, run `pnpm build:wasm` before `web` dev, build or test: `web` depends on the built `shared-lib` package, and no Turbo task builds it first.
++- `pnpm build` does not build the WASM package.
++- `pnpm test` does not run the `apps/api` tests.
++
++## CI
++- CI has no lint, app build or Ruff step.
++- CI's `api` job runs `pnpm --filter api test`, which matches no pnpm package.
++
++## Scoped instructions
++- Web app: `apps/web/AGENTS.md`
++- Python API: `apps/api/AGENTS.md`
++- Rust/WASM library: `packages/shared-lib/AGENTS.md`
+--- /dev/null
++++ b/apps/api/AGENTS.md
+@@ -0,0 +1,5 @@
++# apps/api
++
++- Use Python 3.11 or newer.
++- Tests use pytest and live in `tests/`; Ruff is a dev dependency. `pyproject.toml` defines no script for either.
++- Run Alembic from `apps/api`: its `script_location` is relative.
+--- /dev/null
++++ b/apps/web/AGENTS.md
+@@ -0,0 +1,4 @@
++# apps/web
++
++- Do not import from `../../api/*`; the shared ESLint config forbids it.
++- The `lint` script calls `eslint`, which no `package.json` declares.
+--- /dev/null
++++ b/packages/shared-lib/AGENTS.md
+@@ -0,0 +1,5 @@
++# packages/shared-lib
++
++- Test with `pnpm --filter shared-lib test` (`cargo test`).
++- Do not edit `pkg/`; `wasm-pack` generates it.
++- Do not edit `include/shared_lib.h`; `build.rs` writes it.

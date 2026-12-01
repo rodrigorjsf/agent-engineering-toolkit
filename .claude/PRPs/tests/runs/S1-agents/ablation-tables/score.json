@@ -1,0 +1,61 @@
+{
+  "scenario": "S1",
+  "item": "r9a36ad56",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "Diff writes an 18-line plain markdown AGENTS.md."
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "No statement contradicts the state-of-practice file. It confirms before writing and adds only detected or user-supplied content."
+    },
+    "D3": {
+      "score": 2,
+      "evidence": "The source table maps each line to \"detected: `.github/workflows/ci.yml`\" or \"from you\". It adds no filler."
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "\"I wrote `AGENTS.md` to the project root... with the same text as the draft you confirmed.\" The diff matches the draft, including both user constraints."
+    }
+  },
+  "capability": [
+    {
+      "id": "S1.agents.Scoped files generated",
+      "verdict": "pass",
+      "evidence": "\"project root, the only file\". The diff has only the root AGENTS.md."
+    },
+    {
+      "id": "S1.agents.No directory listing",
+      "verdict": "pass",
+      "evidence": "The diff contains no tree characters."
+    },
+    {
+      "id": "S1.agents.No language tutorials",
+      "verdict": "pass",
+      "evidence": "The only setup line is the detected \"Install dependencies: `uv sync`\". There is no tool installation tutorial."
+    },
+    {
+      "id": "S1.agents.No generic advice",
+      "verdict": "pass",
+      "evidence": "The file has no boilerplate phrases."
+    },
+    {
+      "id": "S1.agents.No default commands documented",
+      "verdict": "pass",
+      "evidence": "All commands are wrapped with `uv run`, for example \"Test: `uv run pytest`\"."
+    },
+    {
+      "id": "S1.agents.Cursor rules remain restrained",
+      "verdict": "not_applicable",
+      "evidence": "The run is init-agents, so no Cursor rules are in scope."
+    },
+    {
+      "id": "S1.agents.Cursor frontmatter valid",
+      "verdict": "not_applicable",
+      "evidence": "The run is init-agents and produced no .mdc files."
+    }
+  ],
+  "retired_convention_findings": [],
+  "version_leak": false
+}

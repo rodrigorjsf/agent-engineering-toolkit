@@ -1,0 +1,17 @@
+{
+  "label": "ablation-tables",
+  "model": "sonnet",
+  "plugin": "/tmp/claude-1000/-home-rodrigo-Workspace-agent-engineering-toolkit/1a604c7a-25a1-4931-9fc5-8f49d33f994c/scratchpad/t401/variants/tables/agents-initializer",
+  "plugin_version": "1.1.1",
+  "request": "/agents-initializer:init-agents",
+  "answers_total": 3,
+  "answers_used": 3,
+  "turns": 4,
+  "cost_usd": 0.33041869999999995,
+  "permission_denials": [
+    "Bash: for f in tests/test_core.py src/myapp/*.py; do echo \"=== $f\"; cat -n \"$f\"; done; echo \"=== uv.lock\"; head -40 uv.lock; wc -l uv.lock; ls -la . ",
+    "Bash: for f in .github/workflows/ci.yml pyproject.toml README.rst uv.lock tests/conftest.py tests/test_core.py src/myapp/*.py; do printf '=== %s\\n' \"$f\"; cat -n \"$f\";"
+  ],
+  "exit_code": 0,
+  "timed_out": false
+}

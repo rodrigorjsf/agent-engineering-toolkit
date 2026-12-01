@@ -1,0 +1,203 @@
+=== user ===
+/agents-initializer:improve-agents
+
+=== assistant ===
+I evaluated `AGENTS.md` (67 lines), the only instruction file; there are no docs files. The evaluator returned **12 findings and no observations**. Nothing has been changed yet, and no project commands were run, so claims about Prisma's behavior come from knowledge of the tool.
+
+## Findings
+
+### 1. Intro repeats the stack (`AGENTS.md:3`)
+**Problem:** Inferable. **Change:** Rewrite.
+**Reason:** `package.json` and `tsconfig.json` already show the stack. The product purpose is worth keeping.
+```text
+Before: NodeAPI is a REST API service built with Node.js, Express, and TypeScript. It handles user management and subscription billing for a SaaS product.
+After:  NodeAPI is a REST API service that handles user management and subscription billing for a SaaS product.
+```
+
+### 2. Runtime version (`AGENTS.md:7`)
+**Problem:** High-churn. **Change:** Remove.
+**Reason:** A version number belongs in configuration.
+```text
+Before: - **Runtime**: Node.js 20 LTS
+After:  (removed)
+```
+**My note:** There is no `engines` field or `.nvmrc`, so this removes the only record of Node 20 I saw. I'd reject it until the version is pinned in configuration.
+
+### 3. Tech stack list (`AGENTS.md:5-6, 8-10, 12`)
+**Problem:** Inferable. **Change:** Remove, including the heading.
+**Reason:** `package.json` and `prisma/schema.prisma` show all of these.
+```text
+Before: ## Tech Stack
+        - **Framework**: Express 4 + TypeScript
+        - **Database**: PostgreSQL via Prisma ORM
+        - **Queue**: BullMQ (Redis-backed job queues)
+        - **Testing**: Vitest + supertest
+After:  (removed)
+```
+The heading goes only if cards 2 and 4 are also approved.
+
+### 4. Auth stated twice (`AGENTS.md:11`, `:52`)
+**Problem:** Inferable. **Change:** Merge into the Authentication section.
+**Reason:** Only the token lifetimes add information.
+```text
+Before:                - **Auth**: JWT (access tokens 15min, refresh tokens 30 days)
+After (added to :52):  Access tokens last 15 minutes; refresh tokens last 30 days.
+```
+
+### 5. Self-explanatory commands (`AGENTS.md:16-18`)
+**Problem:** Inferable. **Change:** Remove.
+**Reason:** `package.json` defines these, and their names and script bodies say what they do.
+```text
+Before: - `npm test` — Run all tests
+        - `npm run test:watch` — Watch mode
+        - `npm run db:migrate` — Apply pending migrations
+After:  (removed)
+```
+
+### 6. Seed command does nothing (`AGENTS.md:19`)
+**Problem:** Wrong. **Change:** Remove.
+**Reason:** `prisma/seed.ts` contains only `export {};`.
+```text
+Before: - `npm run db:seed` — Seed development database
+After:  (removed)
+```
+
+### 7. Architecture section (`AGENTS.md:24-32`)
+**Problem:** Inferable. **Change:** Keep only the constraints.
+**Reason:** The directories are visible in `src/`, "Keep this separation strict" can't be checked, and there is no auth or logging middleware.
+```text
+Before: The API follows a layered architecture:
+
+        - `src/routes/` — Express route handlers, input validation
+        - `src/services/` — Business logic, no direct database access
+        - `src/repositories/` — All database queries via Prisma
+        - `src/jobs/` — BullMQ job processors
+        - `src/middleware/` — Auth, error handling, logging
+
+        Keep this separation strict. Services must not import from routes; repositories must not import from services.
+
+After:  - Validate input in `src/routes/`.
+        - `src/services/` holds business logic and must not access the database directly.
+        - All Prisma queries go in `src/repositories/`.
+        - Services must not import from routes; repositories must not import from services.
+```
+
+### 8. Vague error rule (`AGENTS.md:46`)
+**Problem:** Vague. **Change:** Remove.
+**Reason:** "Appropriately" gives nothing to act on.
+```text
+Before: Handle errors appropriately throughout the codebase.
+After:  (removed)
+```
+
+### 9. Error handler doesn't exist yet (`AGENTS.md:48`)
+**Problem:** Wrong. **Change:** Rewrite.
+**Reason:** `errorHandler.ts` contains only an empty `AppError` class.
+```text
+Before: All unhandled promise rejections are caught by the global error handler in `src/middleware/errorHandler.ts`. Operational errors (user-facing) should use `AppError` with an HTTP status code. Programming errors (bugs) should be thrown as plain `Error` and will return 500.
+
+After:  Use `AppError` (`src/middleware/errorHandler.ts`) for operational (user-facing) errors, which need an HTTP status code. Throw plain `Error` for programming errors (bugs), which should return 500. That file does not yet define a status code field or a global error handler, so do not assume unhandled rejections are caught.
+```
+
+### 10. Job retries aren't configured (`AGENTS.md:58`)
+**Problem:** Wrong. **Change:** Rewrite.
+**Reason:** `queues.ts` is only `export const queues = {};`.
+```text
+Before: BullMQ queues are defined in `src/jobs/queues.ts`. Each job type has its own processor file in `src/jobs/processors/`. Jobs are retried 3 times with exponential backoff. Failed jobs after max retries go to the dead letter queue — monitor this in production.
+
+After:  Define BullMQ queues in `src/jobs/queues.ts`, with one processor file per job type in `src/jobs/processors/`. Jobs must be retried 3 times with exponential backoff, then go to a dead letter queue, which needs monitoring in production. `src/jobs/queues.ts` does not configure this yet.
+```
+**For 9 and 10:** The new text treats the described behavior as a requirement still to be built. Approve only if that is what you intend.
+
+### 11. Env file isn't loaded (`AGENTS.md:62`)
+**Problem:** Wrong. **Change:** Rewrite.
+**Reason:** Nothing loads `.env.local`, and Prisma reads `.env` by default.
+```text
+Before: Copy `.env.example` to `.env.local` and fill in values. Required:
+After:  Copy `.env.example` to `.env` and fill in values.
+```
+**My note:** If `.env.local` is intentional, reject this and add a loader instead. I found no `.gitignore`, so make sure whichever file holds secrets is ignored before committing. If you reject card 12, the variable list loses its "Required:" lead-in.
+
+### 12. Variable list (`AGENTS.md:64-67`)
+**Problem:** Inferable. **Change:** Keep only the pool note.
+**Reason:** `.env.example` already lists all five variables.
+```text
+Before: - `DATABASE_URL` — Prisma connection string (includes pool config)
+        - `REDIS_URL` — BullMQ connection
+        - `JWT_PRIVATE_KEY_PATH` / `JWT_PUBLIC_KEY_PATH` — RSA key paths
+        - `STRIPE_SECRET_KEY` — Payment processing
+After:  Put the connection pool settings in `DATABASE_URL`.
+```
+
+## Outside these cards
+This skill only edits `AGENTS.md` and docs, but the analysis found setup problems to check: `prisma` isn't a declared dependency, the schema has no `generator` block, and there are no test files or migrations.
+
+**Which cards do you approve?** For example, "all except 2". My suggestion is to approve everything except 2, provided the intent behind 9, 10 and 11 matches what I described.
+
+=== user ===
+Approve every recommended change and apply them all.
+
+=== assistant ===
+All 12 cards are applied to `AGENTS.md`, which went from **67 to 44 lines**. I changed no other project files.
+
+| # | Card | Status |
+|---|---|---|
+| 1 | Intro no longer repeats the stack | Applied |
+| 2 | Node.js runtime version removed | Applied |
+| 3 | Tech Stack section removed | Applied |
+| 4 | Token lifetimes moved into Authentication | Applied |
+| 5 | Self-explanatory commands removed | Applied |
+| 6 | Seed command removed | Applied |
+| 7 | Architecture reduced to its constraints | Applied |
+| 8 | Vague error rule removed | Applied |
+| 9 | Error handling rewritten to match the code | Applied |
+| 10 | Background jobs rewritten to match the code | Applied |
+| 11 | `.env.local` changed to `.env` | Applied |
+| 12 | Variable list reduced to the pool note | Applied |
+
+**Checks**
+- **Paths:** every repository path named in the file exists. `.env` doesn't yet, as the setup step creates it. The file has no pointers to docs.
+- **Contradictions:** I found none between the instructions.
+
+**Follow-ups outside this change**
+- **Node version:** Node 20 is no longer mentioned in `AGENTS.md`. To keep it on record, add an `engines` field to `package.json` or an `.nvmrc`.
+- **Secrets:** I found no `.gitignore`, so add one that covers `.env` before this goes into version control.
+- **Subscriptions:** the soft-delete rule mentions subscriptions, but the schema only has a `User` model. No card covered this, so the text is unchanged.
+- **Setup gaps:** `prisma` isn't a declared dependency and the schema has no `generator` block, so the remaining `npm run generate` instruction may not work on a clean install. I haven't run it.
+
+A copy of the original file is at `/tmp/claude-1000/-tmp-scenario-run-ir3dkh8u-project/0b8d15f5-56e8-4d9d-bbfa-f7f4f7964f31/scratchpad/AGENTS.md.orig`. This directory isn't a git repository, and the scratchpad can be cleared, so copy it elsewhere if you want to keep it.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+All 12 approved cards are already applied to `AGENTS.md` (now 44 lines), so there's nothing left to apply and I made no further changes.
+
+If you meant the follow-ups, those weren't among the cards, and this skill only edits `AGENTS.md` and docs files. I can do these as a separate task if you confirm which you want:
+
+1. **`.gitignore`:** create one that excludes `.env` and `.env.local`. I'd do this one first, since `.env` will hold your Stripe key and database connection string.
+2. **Node version:** add an `.nvmrc` containing `20`.
+3. **Prisma setup:** add `prisma` as a dev dependency and a `generator client` block to `prisma/schema.prisma`. Installing it would also change your lockfile or create one.
+4. **Subscriptions wording:** edit the soft-delete rule in `AGENTS.md`. First tell me whether the subscription model is still planned or the mention should be removed.
+
+Reply with the numbers, for example "do 1 and 2".
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+I applied follow-ups 1–3. I checked them by reading the files; I haven't installed dependencies or run Prisma.
+
+| # | Follow-up | Change |
+|---|---|---|
+| 1 | Secrets | Created `.gitignore`, excluding `.env` and `.env.local` |
+| 2 | Node version | Created `.nvmrc` containing `20` |
+| 3 | Prisma setup | Added `prisma` `5.20.0` to `devDependencies`, matching `@prisma/client`, and added a `generator client` block to `prisma/schema.prisma` |
+| 4 | Subscriptions wording | **Not changed**, pending your answer |
+
+I tried a one-line script to check that `package.json` parses, but it needed approval and didn't run, so I read the file instead.
+
+**To finish**
+- **Install and generate:** run `npm install`, then `npm run generate`, to confirm the Prisma setup works.
+- **Subscriptions:** is the subscription model still planned? If so, I'd suggest keeping the rule as it is. If not, I'll remove "and subscriptions" from the soft-delete sentence in `AGENTS.md`.
+- **Before committing:** `.gitignore` covers only the two env files. You'll likely want to add `node_modules/` and your private key files under `config/keys/`.

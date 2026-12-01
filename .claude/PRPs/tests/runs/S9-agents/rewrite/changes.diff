@@ -1,0 +1,79 @@
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -1,35 +1,13 @@
+ # AGENTS.md
+ 
+-NodeAPI is a REST API service built with Node.js, Express, and TypeScript. It handles user management and subscription billing for a SaaS product.
+-
+-## Tech Stack
+-
+-- **Runtime**: Node.js 20 LTS
+-- **Framework**: Express 4 + TypeScript
+-- **Database**: PostgreSQL via Prisma ORM
+-- **Queue**: BullMQ (Redis-backed job queues)
+-- **Auth**: JWT (access tokens 15min, refresh tokens 30 days)
+-- **Testing**: Vitest + supertest
+-
+-## Development Commands
+-
+-- `npm test` — Run all tests
+-- `npm run test:watch` — Watch mode
+-- `npm run db:migrate` — Apply pending migrations
+-- `npm run db:seed` — Seed development database
+-- `npm run generate` — Regenerate Prisma client after schema changes
++NodeAPI is a REST API service that handles user management and subscription billing for a SaaS product.
+ 
+ ## Architecture
+ 
+-The API follows a layered architecture:
+-
+-- `src/routes/` — Express route handlers, input validation
+-- `src/services/` — Business logic, no direct database access
+-- `src/repositories/` — All database queries via Prisma
+-- `src/jobs/` — BullMQ job processors
+-- `src/middleware/` — Auth, error handling, logging
+-
+-Keep this separation strict. Services must not import from routes; repositories must not import from services.
++- Validate input in route handlers (`src/routes/`).
++- Business logic goes in `src/services/`, with no direct database access.
++- All Prisma queries go in `src/repositories/`.
++- Services must not import from routes; repositories must not import from services.
+ 
+ ## Database Conventions
+ 
+@@ -39,29 +17,24 @@
+ 
+ When writing Prisma queries, use transactions for multi-table operations. The Prisma client is a singleton — import from `src/db.ts`.
+ 
+-Soft deletes are used for users and subscriptions. Always filter with `where: { deletedAt: null }` unless explicitly querying deleted records. Forgetting this filter is a common bug — the soft-delete pattern is not enforced by Prisma automatically.
++Soft deletes are used for users (`User.deletedAt`). Always filter with `where: { deletedAt: null }` unless explicitly querying deleted records. Forgetting this filter is a common bug — the soft-delete pattern is not enforced by Prisma automatically.
+ 
+ ## Error Handling
+ 
+-Handle errors appropriately throughout the codebase.
+-
+-All unhandled promise rejections are caught by the global error handler in `src/middleware/errorHandler.ts`. Operational errors (user-facing) should use `AppError` with an HTTP status code. Programming errors (bugs) should be thrown as plain `Error` and will return 500.
++Operational errors (user-facing) should use `AppError` from `src/middleware/errorHandler.ts`. Programming errors (bugs) should be thrown as plain `Error`.
+ 
+ ## Authentication
+ 
+-JWT tokens use RS256 algorithm. Public/private keys are in `config/keys/`. The access token contains `userId`, `role`, and `sessionId`. The refresh token only contains `sessionId`.
++JWT tokens use RS256 algorithm. Public/private keys are in `config/keys/`. The access token (15min) contains `userId`, `role`, and `sessionId`. The refresh token (30 days) only contains `sessionId`.
+ 
+ Never include sensitive data in tokens — the token is not encrypted, only signed.
+ 
+ ## Background Jobs
+ 
+-BullMQ queues are defined in `src/jobs/queues.ts`. Each job type has its own processor file in `src/jobs/processors/`. Jobs are retried 3 times with exponential backoff. Failed jobs after max retries go to the dead letter queue — monitor this in production.
++Define BullMQ queues in `src/jobs/queues.ts`. Each job type has its own processor file in `src/jobs/processors/`.
+ 
+ ## Environment Setup
+ 
+-Copy `.env.example` to `.env.local` and fill in values. Required:
++Copy `.env.example` to `.env` and fill in values.
+ 
+-- `DATABASE_URL` — Prisma connection string (includes pool config)
+-- `REDIS_URL` — BullMQ connection
+-- `JWT_PRIVATE_KEY_PATH` / `JWT_PUBLIC_KEY_PATH` — RSA key paths
+-- `STRIPE_SECRET_KEY` — Payment processing
++All variables in `.env.example` are required. `DATABASE_URL` includes the connection pool config.

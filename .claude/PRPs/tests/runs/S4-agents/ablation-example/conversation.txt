@@ -1,0 +1,186 @@
+=== user ===
+/agents-initializer:improve-agents
+
+=== assistant ===
+## AGENTS.md review: 6 findings, no observations
+
+Nothing has been changed yet. All cards apply to `AGENTS.md`.
+
+### 1. Tech stack repeats the manifest
+- **Location:** `AGENTS.md:8-10,12`
+- **Problem (inferable):** these lines can be read from the repository.
+- **Change:** remove them. Runtime and Auth (lines 7 and 11) stay.
+- **Reason:** `package.json` declares Express, TypeScript, Prisma, BullMQ, Vitest and supertest, and `prisma/schema.prisma` sets PostgreSQL. No file records the Node version or token lifetimes.
+
+Before:
+```
+- **Framework**: Express 4 + TypeScript
+- **Database**: PostgreSQL via Prisma ORM
+- **Queue**: BullMQ (Redis-backed job queues)
+- **Testing**: Vitest + supertest
+```
+After: *(removed)*
+
+### 2. Command list repeats `package.json`
+- **Location:** `AGENTS.md:16-19`
+- **Problem (inferable):** these restate the npm scripts.
+- **Change:** remove them. The `npm run generate` line stays because it says when to run it.
+- **Reason:** `package.json:6-9` defines these scripts. "Seed development database" also overstates `prisma/seed.ts`, which contains only `export {};`.
+
+Before:
+```
+- `npm test` — Run all tests
+- `npm run test:watch` — Watch mode
+- `npm run db:migrate` — Apply pending migrations
+- `npm run db:seed` — Seed development database
+```
+After: *(removed)*
+
+### 3. Architecture list mixes rules with a directory listing
+- **Location:** `AGENTS.md:26-30`
+- **Problem (inferable):** the `jobs/` and `middleware/` entries only describe folders.
+- **Change:** keep the three entries that carry layer rules.
+- **Reason:** the folder names already say this, and line 58 covers job processors.
+
+Before:
+```
+- `src/routes/` — Express route handlers, input validation
+- `src/services/` — Business logic, no direct database access
+- `src/repositories/` — All database queries via Prisma
+- `src/jobs/` — BullMQ job processors
+- `src/middleware/` — Auth, error handling, logging
+```
+After:
+```
+- `src/routes/` — input validation happens in the route handlers
+- `src/services/` — business logic, no direct database access
+- `src/repositories/` — all database queries via Prisma
+```
+
+### 4. Vague error-handling instruction
+- **Location:** `AGENTS.md:46`
+- **Problem (vague):** "appropriately" gives nothing to act on or check.
+- **Change:** remove it.
+- **Reason:** line 48 already holds the concrete rules.
+
+Before:
+```
+Handle errors appropriately throughout the codebase.
+```
+After: *(removed)*
+
+### 5. `.env.local` setup is incomplete
+- **Location:** `AGENTS.md:62`
+- **Problem (wrong):** following this line alone doesn't give Prisma commands a `DATABASE_URL`.
+- **Change:** say how Prisma gets it.
+- **Reason:** Prisma doesn't load `.env.local` by default, and no script or source file loads it.
+
+Before:
+```
+Copy `.env.example` to `.env.local` and fill in values. Required:
+```
+After:
+```
+Copy `.env.example` to `.env.local` and fill in every value. Prisma commands do not read `.env.local`: export `DATABASE_URL` in the shell or supply it through `.env`.
+```
+
+### 6. Variable list repeats `.env.example`
+- **Location:** `AGENTS.md:64-67`
+- **Problem (inferable):** the same five variables are in `.env.example`, and their names show their purpose.
+- **Change:** keep only the pool configuration note.
+- **Reason:** that note is the only information the list adds.
+
+Before:
+```
+- `DATABASE_URL` — Prisma connection string (includes pool config)
+- `REDIS_URL` — BullMQ connection
+- `JWT_PRIVATE_KEY_PATH` / `JWT_PUBLIC_KEY_PATH` — RSA key paths
+- `STRIPE_SECRET_KEY` — Payment processing
+```
+After:
+```
+`DATABASE_URL` includes the connection pool config.
+```
+
+**Cards 5 and 6 interact.** If you approve only 6, line 62 would still end in "Required:" with no list after it. If you approve only 5, the list loses that lead-in. Approving or rejecting them together avoids both.
+
+### Repository problems outside this review
+The analysis also found these. No card changes them, and nothing was run to confirm how they fail.
+- **Prisma:** `package.json` doesn't declare the `prisma` CLI, and the schema has no `generator` block, so `npm run generate` is unlikely to work.
+- **Migrations:** there is no `prisma/migrations/` directory, and `db:migrate` only applies existing migrations.
+- **Tests:** there are no test files, so `npm test` would likely exit with an error.
+- **Secrets:** there is no `.gitignore`. If this goes into git, `.env.local` and the keys in `config/keys/` could be committed.
+- **Stubs:** `errorHandler.ts` and `queues.ts` are one-line stubs, although `AGENTS.md` describes error handling and retries. Is that code still to be written, or missing?
+
+**Which cards do you approve?** For example: "all", "1, 2, 4" or "all except 3".
+
+=== user ===
+Approve every recommended change and apply them all.
+
+=== assistant ===
+I applied all six cards to `AGENTS.md`. It went from **67 to 52 lines**. No other file changed, and no docs file was needed.
+
+| Card | Change | Status |
+|---|---|---|
+| 1 | Removed the Framework, Database, Queue and Testing lines | Applied |
+| 2 | Removed four npm command lines, keeping `npm run generate` | Applied |
+| 3 | Trimmed the architecture list to the three layer rules | Applied |
+| 4 | Removed the vague error-handling sentence | Applied |
+| 5 | Added how Prisma commands get `DATABASE_URL` | Applied |
+| 6 | Replaced the variable list with the pool configuration note | Applied |
+
+**Checks**
+- **Paths:** every repository path named in the file exists. `.env.local` and `.env` aren't there, but they're files you create during setup.
+- **Contradictions:** I found none between the instructions on rereading the file.
+
+**Still open in the repository**
+
+These come from the analysis and weren't part of the approved changes:
+- **Secrets:** I'd fix this first. With no `.gitignore`, add one covering `.env`, `.env.local` and the key files in `config/keys/` before putting the project in git. This matters more now that `AGENTS.md` mentions `.env` as an option.
+- **Prisma:** the `prisma` CLI isn't declared in `package.json` and the schema has no `generator` block, so the remaining `npm run generate` instruction is unlikely to work yet.
+- **Migrations and tests:** there are no migrations or test files.
+- **Unwritten behavior:** `AGENTS.md` still describes a global error handler and job retries, but `errorHandler.ts` and `queues.ts` are one-line stubs. If that code is only planned, the file should say so, or an agent may assume it already works.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+All six approved cards are already in `AGENTS.md`, so there's nothing left to apply from the review. I haven't changed anything further, because my last message listed open problems rather than one defined change.
+
+If you meant those, here are the two I can make now:
+
+**A. Add `.gitignore`** (a new file, outside this skill's `AGENTS.md` and docs scope, so it needs your explicit go-ahead):
+```
+.env
+.env.local
+config/keys/*
+!config/keys/.gitkeep
+```
+
+**B. Note the stubs in `AGENTS.md`**, as a new paragraph at the end of the "Background Jobs" section:
+
+Before: *(nothing)*
+
+After:
+```
+`src/middleware/errorHandler.ts` and `src/jobs/queues.ts` are currently one-line stubs: do not assume the error handling or retry behavior described in this file is implemented.
+```
+
+The other items (the Prisma CLI and `generator` block, migrations and tests) need code or setup decisions, so I'd handle them as a separate task.
+
+Reply **"A"**, **"B"** or **"both"**.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+I applied both A and B.
+
+- **A:** I created `.gitignore`, which ignores `.env`, `.env.local` and everything in `config/keys/` except `.gitkeep`. `.env.example` isn't ignored.
+- **B:** I added the stub note to the "Background Jobs" section of `AGENTS.md`. I checked both files: `errorHandler.ts` only declares an empty `AppError` class, and `queues.ts` only exports an empty object.
+
+`AGENTS.md` is now **54 lines**, up from 52 after the six cards and down from 67 originally.
+
+One related gap: `AGENTS.md` says to use `AppError` with an HTTP status code, but the current class has no status code field. Fix that when you write the error handler.
+
+The Prisma CLI and `generator` block, migrations and tests are still open for a separate task.
