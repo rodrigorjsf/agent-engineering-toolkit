@@ -32,7 +32,7 @@ the generated files are in place. Treat the first execution as a one-time invest
 
 ### Academic Research
 
-- **[Evaluating AGENTS study](docs/general-llm/Evaluating-AGENTS-paper.pdf)** (ETH Zurich, Feb 2026) — The first rigorous study of context file effectiveness. LLM-generated files reduce performance by 3%; developer-written minimal files improve it by 4%.
+- **[Evaluating AGENTS study](docs/general-llm/Evaluating-AGENTS-paper.pdf)** (ETH Zurich, Feb 2026) — The first rigorous study of context file effectiveness. LLM-generated context files did not improve task success (−0.5% on SWE-bench Lite, −2% on CTXbench, neither significant) and raised cost by 20–23%; a root `AGENTS.md` cut median wall-clock time by 28.64% in a separate efficiency study (Lulla et al., 2026).
 
 ### Anthropic Official Documentation
 
