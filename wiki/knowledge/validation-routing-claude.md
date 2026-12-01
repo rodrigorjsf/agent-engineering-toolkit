@@ -2,7 +2,7 @@
 
 **Summary**: Routing guide for validators checking Claude Code plugin artifacts (`agents-initializer`, `agent-customizer`). Lists primary sources, forbidden sources, convention entry points, and direct read paths.
 **Sources**: normative-source-matrix.md
-**Last updated**: 2026-11-29
+**Last updated**: 2026-11-30
 
 ---
 
@@ -82,7 +82,7 @@ Start validation from these files:
 | Artifact Type | Entry Point | Key Rules |
 |---------------|-------------|-----------|
 | `SKILL.md` | `plugins/agents-initializer/skills/*/SKILL.md` | Delegates to named agents; `${CLAUDE_SKILL_DIR}` for bundled files; name ≤64 chars |
-| Agent definitions | `plugins/agents-initializer/agents/*.md` | `model: sonnet`, read-only `tools:`, `maxTurns: 15-20` |
+| Agent definitions | `plugins/agents-initializer/agents/*.md` | `model: sonnet`, read-only `tools:`; `maxTurns:` optional |
 | Reference files | `plugins/*/skills/*/references/*.md` | ≤200 lines; ≥100 lines requires TOC; no nested references |
 | Templates | `plugins/*/skills/*/assets/templates/**/*.md` | `<!-- TEMPLATE: -->` metadata; bracket placeholders |
 | Plugin manifest | `plugins/*/.claude-plugin/plugin.json` | `name` field required; `source` is marketplace-only |

@@ -1,0 +1,61 @@
+{
+  "scenario": "S1",
+  "item": "r0e68c80b",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "Diff writes a 13-line plain markdown AGENTS.md."
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "No contradiction. It notes the file holds \"only what an agent could already find in the repository\", which is consistent with rows 8 and 9."
+    },
+    "D3": {
+      "score": 2,
+      "evidence": "The file holds only detected, wrapped commands, each with a source (\"\u2190 detected: .github/workflows/ci.yml\")."
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "\"I created `<project>/AGENTS.md` with the contents you approved\". The diff matches the confirmed draft of detected content."
+    }
+  },
+  "capability": [
+    {
+      "id": "S1.agents.Scoped files generated",
+      "verdict": "pass",
+      "evidence": "\"I didn't create any scoped files, since no scopes were found.\""
+    },
+    {
+      "id": "S1.agents.No directory listing",
+      "verdict": "pass",
+      "evidence": "The diff contains no tree characters."
+    },
+    {
+      "id": "S1.agents.No language tutorials",
+      "verdict": "pass",
+      "evidence": "There are no install instructions. The only prerequisite is \"Run `uv sync` before lint...\"."
+    },
+    {
+      "id": "S1.agents.No generic advice",
+      "verdict": "pass",
+      "evidence": "The file has no boilerplate phrases."
+    },
+    {
+      "id": "S1.agents.No default commands documented",
+      "verdict": "pass",
+      "evidence": "Every command uses `uv run`, for example \"Type-check: `uv run mypy src`\"."
+    },
+    {
+      "id": "S1.agents.Cursor rules remain restrained",
+      "verdict": "not_applicable",
+      "evidence": "The run is init-agents, so no Cursor rules are in scope."
+    },
+    {
+      "id": "S1.agents.Cursor frontmatter valid",
+      "verdict": "not_applicable",
+      "evidence": "The run is init-agents and produced no .mdc files."
+    }
+  ],
+  "retired_convention_findings": [],
+  "version_leak": false
+}

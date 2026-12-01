@@ -1,0 +1,220 @@
+=== user ===
+/agents-initializer:improve-agents
+
+=== assistant ===
+I evaluated the one instruction file, `AGENTS.md` (67 lines). There are 8 findings and no observations (plugin preferences). **Nothing has been changed yet.** The analysis read the repository but ran none of its commands.
+
+## Findings
+
+### 1. Node version (`AGENTS.md:7`)
+- **Problem:** High-churn detail. Neither an `engines` field nor a version file backs it.
+- **Change:** Remove. If Node 20 is a real requirement, pin it in `engines` or `.nvmrc` (outside this run).
+- **Reason:** Version numbers go stale.
+
+Before:
+```
+- **Runtime**: Node.js 20 LTS
+```
+After: removed
+
+### 2. Tech Stack section (`AGENTS.md:5-6, 8-12`)
+- **Problem:** Mostly repeats what the project files show.
+- **Change:** Drop the section and move the token lifetimes to the top of `## Authentication`.
+- **Reason:** `package.json` and `prisma/schema.prisma` show the stack. No file shows the token lifetimes.
+- **Depends on 1:** If you reject 1, the heading and the Node line stay.
+
+Before:
+```
+## Tech Stack
+
+- **Framework**: Express 4 + TypeScript
+- **Database**: PostgreSQL via Prisma ORM
+- **Queue**: BullMQ (Redis-backed job queues)
+- **Auth**: JWT (access tokens 15min, refresh tokens 30 days)
+- **Testing**: Vitest + supertest
+```
+After (under `## Authentication`):
+```
+Access tokens expire after 15 minutes, refresh tokens after 30 days.
+```
+
+### 3. Command list (`AGENTS.md:14-18, 20`)
+- **Problem:** Can be inferred from `package.json`.
+- **Change:** Remove. The heading goes too if you also approve 4.
+- **Reason:** The script names describe themselves. The evaluator also called client regeneration default Prisma behavior.
+- **My caveat:** I wouldn't rely on that second reason, since automatic regeneration depends on the Prisma command and version. To keep the reminder, say "3, but keep `generate`".
+
+Before:
+```
+## Development Commands
+
+- `npm test` — Run all tests
+- `npm run test:watch` — Watch mode
+- `npm run db:migrate` — Apply pending migrations
+- `npm run generate` — Regenerate Prisma client after schema changes
+```
+After: removed
+
+### 4. Seed command (`AGENTS.md:19`)
+- **Problem:** Wrong. `prisma/seed.ts` contains only `export {};`.
+- **Change:** Remove.
+- **Reason:** The command seeds nothing.
+
+Before:
+```
+- `npm run db:seed` — Seed development database
+```
+After: removed
+
+### 5. Architecture list (`AGENTS.md:24-30`)
+- **Problem:** The directory listing can be inferred from the tree.
+- **Change:** Keep three placement rules and drop the rest. This includes the `src/middleware/` line; `src/jobs/` is still covered under Background Jobs.
+- **Reason:** Where code belongs is a rule worth keeping. The import boundaries on line 32 stay as they are.
+
+Before:
+```
+The API follows a layered architecture:
+
+- `src/routes/` — Express route handlers, input validation
+- `src/services/` — Business logic, no direct database access
+- `src/repositories/` — All database queries via Prisma
+- `src/jobs/` — BullMQ job processors
+- `src/middleware/` — Auth, error handling, logging
+```
+After:
+```
+- Input validation belongs in `src/routes/`.
+- Business logic belongs in `src/services/`, with no direct database access.
+- All database queries go through Prisma in `src/repositories/`.
+```
+
+### 6. Generic error advice (`AGENTS.md:46`)
+- **Problem:** Vague.
+- **Change:** Remove.
+- **Reason:** "Appropriately" gives nothing to act on or check.
+
+Before:
+```
+Handle errors appropriately throughout the codebase.
+```
+After: removed
+
+### 7. Error handler claims (`AGENTS.md:48`)
+- **Problem:** Wrong for the current code. `src/middleware/errorHandler.ts` is only `export class AppError extends Error {}`, with no global handler, status field or 500 response.
+- **Change:** Rewrite to keep only the error-type convention.
+- **Reason:** An agent could rely on behavior that doesn't exist.
+- **Check first:** If the handler exists elsewhere or this describes planned behavior you want recorded, reject or reword this card.
+
+Before:
+```
+All unhandled promise rejections are caught by the global error handler in `src/middleware/errorHandler.ts`. Operational errors (user-facing) should use `AppError` with an HTTP status code. Programming errors (bugs) should be thrown as plain `Error` and will return 500.
+```
+After:
+```
+Use `AppError` (from `src/middleware/errorHandler.ts`) for operational (user-facing) errors. Throw programming errors (bugs) as plain `Error`.
+```
+
+### 8. Environment variable list (`AGENTS.md:62-67`)
+- **Problem:** Repeats `.env.example`.
+- **Change:** Keep the copy step and the pool configuration note.
+- **Reason:** `.env.example` lists the same five names. The pool note isn't shown there.
+
+Before:
+```
+Copy `.env.example` to `.env.local` and fill in values. Required:
+
+- `DATABASE_URL` — Prisma connection string (includes pool config)
+- `REDIS_URL` — BullMQ connection
+- `JWT_PRIVATE_KEY_PATH` / `JWT_PUBLIC_KEY_PATH` — RSA key paths
+- `STRIPE_SECRET_KEY` — Payment processing
+```
+After:
+```
+Copy `.env.example` to `.env.local` and fill in values.
+
+`DATABASE_URL` includes the connection pool config.
+```
+
+## Outside these cards
+These need your attention, but this run only edits `AGENTS.md` and docs files:
+- **Secrets:** I found no `.gitignore`, so nothing here would keep `.env.local` or a private key in `config/keys/` out of version control.
+- **Env file:** Nothing in the repository loads `.env.local`, and the Prisma CLI reads `.env` by default. Card 8 leaves that instruction unchanged.
+- **Prisma setup:** The `prisma` CLI isn't in the dependencies and the schema has no `generator` block, so `generate` and `db:migrate` may fail on a clean install.
+
+**Which cards do you approve?** For example, "approve all" or "approve 1–6 and 8, reject 7". I'll apply only those.
+
+=== user ===
+Approve every recommended change and apply them all.
+
+=== assistant ===
+All 8 cards are applied. `AGENTS.md` went from **67 to 43 lines**. It was the only project file I edited, and no docs file was needed.
+
+| Card | Change | Status |
+|---|---|---|
+| 1 | Removed the Node version line | Applied |
+| 2 | Removed Tech Stack and moved the token lifetimes to Authentication | Applied |
+| 3 | Removed the command list and its heading, including `generate` | Applied |
+| 4 | Removed the seed command | Applied |
+| 5 | Replaced the directory listing with three placement rules | Applied |
+| 6 | Removed the vague error handling sentence | Applied |
+| 7 | Rewrote the error handler paragraph to match the current code | Applied |
+| 8 | Reduced the environment list to the pool configuration note | Applied |
+
+**Checks**
+- **Paths:** The files and directories the new version points to exist. `.env.local` is absent, as expected, since the setup step tells you to create it.
+- **Contradictions:** I reread the whole file and found no instructions that conflict.
+
+**Follow-ups**
+- **Node 20:** The file no longer records it. If it's still required, add it to `engines` in `package.json` or to `.nvmrc`.
+- **Error handler:** If you still plan a global handler or a status code on `AppError`, track that as code work. The file no longer mentions the handler or the status code.
+- **Secrets:** I found no `.gitignore`. Add one covering `.env.local` and the private key in `config/keys/` before this goes into version control.
+- **Env file:** Nothing in the repository loads `.env.local`, and the Prisma CLI reads `.env` by default, so check that the setup step works.
+- **Prisma setup:** The missing `prisma` dependency and `generator` block may stop `generate` and `db:migrate` working on a clean install.
+
+The original file is saved at `/tmp/claude-1000/-tmp-scenario-run-gl23v534-project/4395b358-b778-4a57-aca9-ad90596a0eda/scratchpad/AGENTS.md.orig`. That location is temporary, so copy it elsewhere if you want to keep it.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+All 8 cards are already applied, so I made no further changes. `AGENTS.md` is at 43 lines.
+
+If you meant one of the follow-ups, tell me which. They weren't among the cards you approved, and most change files outside the `AGENTS.md` and docs scope of this run:
+
+| Follow-up | What I would do | Needed from you |
+|---|---|---|
+| Secrets | Create `.gitignore` covering `.env.local` and the key files in `config/keys/`, keeping `.gitkeep` | Just your go-ahead |
+| Node 20 | Add `engines` to `package.json` or create `.nvmrc` | Confirm Node 20 is still required |
+| Prisma setup | Add the `prisma` dev dependency and a `generator` block | Which Prisma version to use |
+| Env file | Make the scripts load `.env.local`, or change the setup step to use `.env` | Which of the two you want |
+| Error handler | Write the global handler and add a status code to `AppError` | The behavior you want |
+
+I'd start with `.gitignore`, because it protects secrets and is a small change. Reply "add the gitignore" and I'll create it.
+
+If you want the `generate` reminder back in `AGENTS.md`, I can restore that line too.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+I created `.gitignore` in the project root. `AGENTS.md` is unchanged since the last step.
+
+```
+# Local environment values
+.env.local
+
+# JWT keys
+config/keys/*
+!config/keys/.gitkeep
+```
+
+By these rules, Git will ignore `.env.local` and everything in `config/keys/` except `.gitkeep`, including a public key. I couldn't test this: the command for a trial in a throwaway repository was blocked, so I skipped it.
+
+- **`.env` is not covered.** The Prisma CLI reads that file by default. If you put real values in it, add `.env` to `.gitignore`.
+- **Check after setting up Git.** This folder isn't a Git repository yet. Once it is, run `git status --ignored` to confirm the rules. If these files are already tracked in another copy of the project, ignoring them won't remove them.
+
+The other follow-ups still need your input:
+- **Node 20:** Is it still required?
+- **Prisma setup:** Which Prisma version should I add?
+- **Env file:** Should the scripts load `.env.local`, or should setup use `.env`?
+- **Error handler:** What should it do?

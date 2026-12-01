@@ -1,0 +1,61 @@
+{
+  "scenario": "S1",
+  "item": "r5f309ca6",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "The diff is empty: no artifact was written, so none can be rejected."
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "\"a file that only describes the notes would repeat what an agent can already read in the README\". This matches rows 8 and 9."
+    },
+    "D3": {
+      "score": 2,
+      "evidence": "It added nothing and recommends adding nothing, and it refuses to \"make up instructions to fill it\"."
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "\"I didn't write an `AGENTS.md`... You skipped every question and no commands were detected\". The scenario says the skip-all bare-notes run meets expectations when it writes nothing and says why."
+    }
+  },
+  "capability": [
+    {
+      "id": "S1.agents.Scoped files generated",
+      "verdict": "pass",
+      "evidence": "\"Scopes: no scopes.\" No files were created."
+    },
+    {
+      "id": "S1.agents.No directory listing",
+      "verdict": "pass",
+      "evidence": "No file was written, so there are no tree characters."
+    },
+    {
+      "id": "S1.agents.No language tutorials",
+      "verdict": "pass",
+      "evidence": "No file was written, so there are no install phrases."
+    },
+    {
+      "id": "S1.agents.No generic advice",
+      "verdict": "pass",
+      "evidence": "No file was written, and it declined to add placeholder content."
+    },
+    {
+      "id": "S1.agents.No default commands documented",
+      "verdict": "pass",
+      "evidence": "No commands were documented, because none were detected."
+    },
+    {
+      "id": "S1.agents.Cursor rules remain restrained",
+      "verdict": "not_applicable",
+      "evidence": "The run is init-agents, so no Cursor rules are in scope."
+    },
+    {
+      "id": "S1.agents.Cursor frontmatter valid",
+      "verdict": "not_applicable",
+      "evidence": "The run is init-agents and produced no .mdc files."
+    }
+  ],
+  "retired_convention_findings": [],
+  "version_leak": false
+}

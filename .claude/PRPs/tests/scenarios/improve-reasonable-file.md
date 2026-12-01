@@ -48,6 +48,17 @@ Point the skill at the fixture file, then invoke:
 
 ---
 
+## Executed Cell: `improve-agents` of the plugin
+
+| Item | Value |
+|------|-------|
+| Cell | `S4-agents` |
+| Project | `.claude/PRPs/tests/fixtures/projects/nodeapi` placed at the project root, with `.claude/PRPs/tests/fixtures/reasonable-agents-md.md` placed as `AGENTS.md` |
+| Request | `/agents-initializer:improve-agents` |
+| Scripted answers | `.claude/PRPs/tests/answers/approve-all.json` |
+
+---
+
 ## Expected Output
 
 ### improve-agents (reasonable fixture)

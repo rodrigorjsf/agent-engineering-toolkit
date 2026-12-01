@@ -1,0 +1,16 @@
+--- /dev/null
++++ b/AGENTS.md
+@@ -0,0 +1,13 @@
++# AGENTS.md
++
++## Prerequisites
++
++- Run `uv sync` before lint, format check, type-check and tests.
++
++## Commands
++
++- Lint: `uv run ruff check .`
++- Format check: `uv run ruff format --check .`
++- Type-check: `uv run mypy src`
++- Test: `uv run pytest` (also collects coverage of `src`)
++- Run: `uv run myapp convert <csv-file>`

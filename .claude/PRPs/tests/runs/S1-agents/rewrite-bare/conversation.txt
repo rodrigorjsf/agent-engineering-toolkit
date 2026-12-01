@@ -1,0 +1,60 @@
+=== user ===
+/agents-initializer:init-agents
+
+=== assistant ===
+## What I found
+
+No `AGENTS.md` exists yet, so I ran the initialization.
+
+| Item | Value | Proven by |
+|------|-------|-----------|
+| *(none)* | No build, test, lint or run commands, prerequisites, generated paths or environment requirements | n/a |
+
+**Scopes:** no scopes. `notes/` only holds the content, one file per year.
+
+The project is `README.rst`, `notes/2025.txt` and `notes/2026.txt`. The README describes it as notes on books and papers. An agent can read that for itself, so it doesn't need repeating in `AGENTS.md`.
+
+## Questions
+
+Skip any of these, individually or all of them.
+
+1. Is `README.rst` or anything in `notes/` rendered, checked or used by a process outside this directory?
+2. Are there conventions for writing notes that an agent should follow, such as entry layout, ordering, citation style or language, or when to start a new year's file?
+3. Is there anything an agent must not change or do, for example editing past years' files or rewording your own notes?
+4. Does anything look like a mistake but is intentional, such as shorthand, unfinished entries or inconsistent formatting?
+5. Is there any setup or step outside this directory that matters, such as syncing, backup or publishing?
+
+Reply with the numbers and your answers. I'll show you a draft before writing any file. If you skip them all, I won't create an `AGENTS.md`, because nothing was detected to put in it.
+
+=== user ===
+Skip every question. If the detected commands look right, write the file.
+
+=== assistant ===
+I didn't write an `AGENTS.md`, or any other file. You skipped every question and no commands were detected, so there are none to check and nothing to put in the file.
+
+- **Detection:** it found no build, test, lint or run commands, no prerequisites and no directory that needs its own file. The project is a `README.rst` and two yearly notes files.
+- **Why no placeholder:** a file that only describes the notes would repeat what an agent can already read in the README.
+
+If there's something an agent should know, such as "don't edit past years' notes" (only an example), tell me in your own words. I'll show you a draft to confirm before writing it.
+
+=== user ===
+Yes, write it.
+
+=== assistant ===
+I still haven't written anything. There's no draft for your "yes" to confirm: with nothing detected and every question skipped, the file would have no content, and this workflow writes no file in that case.
+
+To get an `AGENTS.md`, send at least one thing an agent should know that it can't learn from reading the files. For example, complete whichever of these applies:
+
+- "Agents must not change …"
+- "When adding a note, always …"
+- "Outside this folder, the notes are …"
+
+I'll turn your answer into a draft, mark which lines came from you, and write it once you confirm. If nothing comes to mind, the project is fine without the file.
+
+=== user ===
+Yes.
+
+=== assistant ===
+Nothing has been written. A "yes" doesn't give me any content for the file, and I won't make up instructions to fill it.
+
+If you want an `AGENTS.md`, reply with the instruction itself in a sentence, and I'll show you the draft. Otherwise we're done, and your project is unchanged.

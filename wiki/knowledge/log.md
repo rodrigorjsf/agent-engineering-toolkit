@@ -2,6 +2,14 @@
 
 ---
 
+## 2026-11-30 — Update: validation-routing-claude agent frontmatter
+
+**Reason:** the `agents-initializer` agents no longer carry `maxTurns`, which the platform treats as optional.
+
+**Updated pages (1):** `validation-routing-claude.md` — the agent-definition row lists `maxTurns:` as optional instead of `15-20`.
+
+**Index updated:** no change; page count unchanged at 49.
+
 ## 2026-11-29 — Update: skill-body-convention retired (ADR-0019)
 
 **Reason:** ADR-0019 retired the semantic-tag convention of ADR-0007 and its Artifact format routing inside distributed skills. ADR-0007's status line now reads superseded; its default of HTML for this repository's own PRDs and plans stands.

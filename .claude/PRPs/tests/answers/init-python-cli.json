@@ -1,0 +1,5 @@
+[
+  "Two things the code does not show: the CLI has a 200 ms start-up budget, so heavy imports go inside functions rather than at module top; and the sample CSV files under tests/ come from a partner system, so they are never reformatted. Write the file if that looks right.",
+  "Yes, write it.",
+  "Yes."
+]

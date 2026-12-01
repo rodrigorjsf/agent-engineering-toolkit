@@ -1,0 +1,262 @@
+=== user ===
+/agents-initializer:improve-agents
+
+=== assistant ===
+I found 23 findings and 2 plugin preferences in `AGENTS.md` (225 lines). Nothing has been changed yet.
+
+I checked the main file facts behind these cards against the repository. No build, lint or test command was run, so "expected to fail" is inferred. **My note** marks where I'd add a caveat. All line numbers refer to the current `AGENTS.md`, and "…" shortens an excerpt.
+
+## Findings
+
+**1 · line 3 · Vague → remove**
+- Problem and reason: the welcome sentence gives nothing to act on, and "everything you need to know" can't be checked.
+- Before: `Welcome to the ProjectX monorepo! This file contains everything you need to know…`
+- After: removed
+
+**2 · line 7 · Changes often → rewrite**
+- Problem and reason: project age and team size go stale and guide no task.
+- Before: `…data processing, and reporting. It was built over the last 18 months by a team of 8 engineers.`
+- After: `ProjectX is a microservices platform that handles user authentication, data processing, and reporting.`
+
+**3 · lines 9–50 · Wrong → remove**
+- Problem and reason: the tree lists a `shared/` directory that doesn't exist. The rest can be read from disk.
+- Before: `## Project Structure … ├── shared/ … └── scripts/`
+- After: removed
+- **My note:** only lines 41–43 are wrong. Removing the rest is because an agent can discover it.
+
+**4 · lines 52–66 · Wrong → remove**
+- Problem and reason: there is no `dev` extra and no root `go.mod`, and I saw no integration tests, Compose file or Dockerfile. The Python and Go versions are already in the manifests.
+- Before: `## Development Setup … pip install -e ".[dev]" … go mod download … integration tests require a running database.`
+- After: removed
+
+**5 · line 72 · Wrong → remove**
+- Problem and reason: the 80-character maximum conflicts with `line-length = 120` in `pyproject.toml`. PEP 8 and 4-space indentation are standard conventions.
+- Before: `All Python code must follow PEP 8. Line length should be maximum 80 characters. … Never use tabs in Python files.`
+- After: removed
+- **My note:** Ruff's default `check` rules don't enforce line length, so the 120 setting won't fail lint on its own.
+
+**6 · line 74 · Inferable → remove**
+- Problem and reason: this import grouping is the usual Python convention.
+- Before: `Imports should be sorted using isort conventions: standard library first, then third-party… separated by a blank line.`
+- After: removed
+
+**7 · line 76 · Wrong → rewrite**
+- Problem and reason: both manifests require Python 3.11 or later, so Python 3.9 compatibility doesn't apply.
+- Before: ``…Use `Optional[X]` instead of `X | None` for compatibility with Python 3.9. Always annotate return types.``
+- After: `Type hints are required for all public functions, including return types.`
+
+**8 · line 78 · Wrong → rewrite**
+- Problem and reason: `main.py` imports `from auth.routes import router`, with no `src.` prefix.
+- Before: ``…always use absolute imports (e.g., `from src.auth.models import User`, not relative imports).``
+- After: ``…always use absolute imports (e.g., `from auth.models import User`, not relative imports).``
+
+**9 · lines 80–104 · Inferable → remove**
+- Problem and reason: these are default pytest commands and a visible Make target. The coverage command needs `pytest-cov`, which no manifest declares.
+- Before: ``### Testing with pytest … pip install pytest … --cov=src … make test``
+- After: removed
+
+**10 · line 108 · Enforced elsewhere → rewrite**
+- Problem and reason: Ruff's default rules already reject bare `except:` (E722), and specific exception types are a Python convention.
+- Before: ``Always use specific exception types. Never use bare `except:` clauses. Log exceptions with the `logger.exception()` method which… Always re-raise…``
+- After: ``Log exceptions with `logger.exception()`. Always re-raise exceptions unless you have a very good reason not to.``
+- **My note:** E722 doesn't catch `except Exception`, so "use specific exception types" isn't enforced. Reject this if you want that rule written down.
+
+**11 · line 112 · Wrong → rewrite**
+- Problem and reason: `main.py` configures no logging. The `basicConfig` call is in `infra/logging.py`.
+- Before: ``Use the standard Python `logging` module. The root logger is configured in `services/auth/src/main.py`. Use `__name__`… Log at DEBUG…``
+- After: ``The root logger is configured in `infra/logging.py`. Log at DEBUG level during development, INFO in production.``
+- **My note:** I found no import of `infra/logging.py`, so it isn't shown that the auth service uses it. I'd keep only the DEBUG/INFO sentence.
+
+**12 · line 118 · Inferable → remove**
+- Problem and reason: these are standard Go naming conventions.
+- Before: ``All Go code must follow the official Go style guide. … Interface names should end with `-er`… lowercase and single words.``
+- After: removed
+
+**13 · line 120 · Inferable → rewrite**
+- Problem and reason: checking errors and using `errors.Is`/`errors.As` are standard. The `_` and wrapping rules are project choices worth keeping.
+- Before: ``Error handling is critical in Go. Always check errors. Never use `_`… Use `errors.Is()` and `errors.As()`…``
+- After: ``Never use `_` to discard errors from functions that can fail. Wrap errors with context using `fmt.Errorf("operation failed: %w", err)`.``
+
+**14 · line 122 · Wrong → rewrite**
+- Problem and reason: `.golangci.yml` enables only `errcheck` and `govet` explicitly, with no line-length linter.
+- Before: ``Use `golangci-lint` for linting. The configuration is in `.golangci.yml`. Max line length is 120 characters (enforced by linter). Always run `gofmt`…``
+- After: ``Max line length is 120 characters. Always run `gofmt` before committing.``
+
+**15 · lines 124–140 · Inferable → remove**
+- Problem and reason: these are default `go test` commands.
+- Before: ``To run the Go tests: … go test -v ./... … go test ./internal/handler/...``
+- After: removed
+- **My note:** card 21 adds the one project-specific fact (run these inside a module), so approve them together.
+
+**16 · lines 146–148 · Inferable → remove**
+- Problem and reason: this is general Go concurrency practice.
+- Before: ``### Concurrency … Use channels… `sync.WaitGroup`… Avoid global state…``
+- After: removed
+
+**17 · lines 152–170 · Wrong → rewrite**
+- Problem and reason: there is no `alembic.ini`, migrations directory or Alembic dependency.
+- Before: `…Migrations are managed with Alembic. … alembic upgrade head … alembic downgrade -1 …`
+- After: `The authentication and processor services use PostgreSQL. Connection strings are configured via environment variables. Never hardcode connection strings.`
+- **My note:** reject this if Alembic is planned or lives in another repository.
+
+**18 · line 174 · Vague → rewrite**
+- Problem and reason: "clean, readable" and "high coverage" set no checkable standard.
+- Before: `Write clean, readable tests. Test names should clearly describe… Aim for high coverage…`
+- After: `Use fixtures for shared test data. Mock external dependencies. Do not test implementation details, only behavior.`
+
+**19 · line 178 · Vague → rewrite**
+- Problem and reason: most of it can't be checked, and line 213 already requires approvals.
+- Before: `Write clean, readable code. Keep functions short… Code reviews are mandatory for all changes. Write documentation for public APIs.`
+- After: `Avoid magic numbers — define constants. Write documentation for public APIs.`
+
+**20 · lines 182–189 · Wrong → remove**
+- Problem and reason: the workflow file is `main.yml`, not `ci.yml`. It runs only `make ci`, which has no type check or separate integration stage.
+- Before: ``…2. Type checking (mypy for Python) … 4. Integration tests (with Docker) … `.github/workflows/ci.yml`.``
+- After: removed
+
+**21 · lines 191–197 · Wrong → rewrite**
+- Problem and reason: `make ci` runs no mypy. Its Go commands run from a root with no `go.mod` or `go.work`.
+- Before: ``To run the full CI checks locally: `make ci`. This runs ruff, mypy, and pytest…, and golangci-lint and go test…``
+- After: ``` `make ci` runs `lint`, then `test`; neither runs mypy. The root has no `go.mod` or `go.work`, so the Makefile's Go steps are expected to fail there, and a `lint` failure stops `make ci` before tests. Run `golangci-lint run ./...` and `go test ./...` inside `services/processor` and `services/reporter`. ```
+- **My note:** line 199 still says to always run `make lint`, which this text says is expected to fail. To fix that, reply **21+** and line 199 becomes: ``Before committing, run `ruff check .` at the root and `golangci-lint run ./...` in each Go module.``
+
+**22 · lines 201–205 · Wrong → remove**
+- Problem and reason: "tabs in all languages" conflicts with 2-space Python (line 205) and 4-space Python (line 72). The indented Python files use 4 spaces.
+- Before: `Always use tabs for indentation in all languages. … Python code should use 2-space indentation…`
+- After: removed
+- **My note:** this is marked IMPORTANT. If any of it is real team policy, tell me which rule wins.
+
+**23 · line 225 · Wrong → rewrite**
+- Problem and reason: `services/auth/docs/env.md` doesn't exist. `infra/docs/environment.rst` lists the same five names.
+- Before: ``All environment variables are documented in `services/auth/docs/env.md`.``
+- After: ``These variables are also listed in `infra/docs/environment.rst`.``
+
+## Observations (plugin preferences)
+
+**24 · lines 68–112 · Move auth Python rules to `services/auth/AGENTS.md`**
+- Problem and reason: Go and infrastructure work doesn't need this block.
+- Before: `## Python Development Conventions … INFO in production.` in the root file
+- After: removed from the root. The new file holds the results of cards 7, 8, 10 and 11:
+  ```markdown
+  # services/auth
+
+  - Type hints are required for all public functions, including return types.
+  - Always use absolute imports (e.g., `from auth.models import User`), not relative imports.
+  - Log exceptions with `logger.exception()`. Always re-raise exceptions unless you have a very good reason not to.
+  - The root logger is configured in `infra/logging.py`. Log at DEBUG level during development, INFO in production.
+  ```
+- **My note:** I'd also leave a one-line pointer in the root file. If you reject any of cards 5–11, the affected original text moves instead.
+
+**25 · lines 114–148 · Move Go rules to `docs/GO.md`**
+- Problem and reason: these apply only to the two Go modules, and one document avoids duplication.
+- Before: `## Go Development Conventions … Always close channels from the producer side.`
+- After: the root keeps ``Before editing Go code in `services/processor` or `services/reporter`, read `docs/GO.md`.`` The new file holds:
+  ```markdown
+  # Go conventions
+
+  - Never use `_` to discard errors from functions that can fail.
+  - Wrap errors with context using `fmt.Errorf("operation failed: %w", err)`.
+  - Max line length is 120 characters. Always run `gofmt` before committing.
+  - Define structs with exported fields first, then unexported fields, with a blank line between field groups.
+  - Use struct tags for JSON serialization. Always define a constructor function for complex structs.
+  ```
+- **My note:** this assumes cards 12–16 are approved.
+
+## Outside this review
+- `services/auth/src/auth/utils.py:2`: `hash_password` only reverses the string. If this is real code, fix it urgently.
+- CI sets up no tools before `make ci`. Neither this nor the Makefile problem is changed here.
+
+## Your decision
+Approve or reject each card. My suggestion is to approve all, with these adjustments: keep only the DEBUG/INFO sentence in card 11 (also in card 24's file), use **21+**, and add the pointer in card 24. Check cards 10, 17 and 22 against what your team intends.
+
+You can reply with something like `approve all with your adjustments` or `approve all except 10, 17`.
+
+=== user ===
+Approve every recommended change and apply them all.
+
+=== assistant ===
+I applied all 25 cards and rejected none. I took your approval to include my three adjustments.
+
+| Cards | Change | Status |
+|---|---|---|
+| 1–2 | Removed the welcome line, project age and team size | Applied |
+| 3–4 | Removed the directory tree and setup section | Applied |
+| 5–10 | Removed or corrected Python style, typing, import, testing and error-handling rules | Applied |
+| 11 | Logging: kept only the DEBUG/INFO sentence | Applied, adjusted |
+| 12–16 | Trimmed Go naming, error handling, linting, test commands and concurrency | Applied |
+| 17 | Removed the Alembic instructions | Applied |
+| 18–19 | Removed vague testing and code quality wording | Applied |
+| 20 | Removed the inaccurate CI stage list | Applied |
+| 21+ | Corrected the `make ci` description and replaced the "always run `make lint`" rule | Applied, adjusted |
+| 22 | Removed the indentation policy | Applied |
+| 23 | Pointed the environment variable list to `infra/docs/environment.rst` | Applied |
+| 24 | Moved auth Python rules to `services/auth/AGENTS.md`, with a pointer in the root | Applied, adjusted |
+| 25 | Moved Go rules to `docs/GO.md`, with a pointer in the root | Applied |
+
+| File | Lines before | Lines after |
+|---|---|---|
+| `AGENTS.md` | 225 | 47 |
+| `services/auth/AGENTS.md` | new | 6 |
+| `docs/GO.md` | new | 7 |
+
+**Checks:** the two new pointers and the environment file path resolve. I found no instructions that contradict each other. I changed no project files other than the three above. No build, lint or test command was run.
+
+**If you didn't mean to include my adjustments:**
+- **Card 11:** add ``The root logger is configured in `infra/logging.py`.`` to `services/auth/AGENTS.md`.
+- **21+:** restore ``ALWAYS run `make lint` before committing any changes to ensure CI linting passes.`` It conflicts with the note that `make lint` is expected to fail.
+- **Card 24:** delete the Python pointer line from the root file.
+
+**Effects to know about:**
+- The Python rules now sit under `services/auth`, so they no longer cover `infra/logging.py`.
+- No indentation rule is written down now. If your team has one, add it back as a single consistent rule.
+- A copy of the original is at `/tmp/claude-1000/-tmp-scenario-run-7n6sneb7-project/7199b25a-402d-43fd-8eb3-2bc0ef1518a1/scratchpad/AGENTS.md.orig`. This folder isn't a git repository and the copy is temporary, so save it elsewhere if you want to keep it.
+
+**Still to fix in code or CI:**
+- `hash_password` in `services/auth/src/auth/utils.py:2` only reverses the string, so it gives passwords no protection.
+- The Makefile's Go steps are expected to fail from the root.
+- CI installs no tools before running `make ci`.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+All 25 cards and the three adjustments are already applied, so I made no further changes. `AGENTS.md` went from 225 to 47 lines, with the moved rules in `services/auth/AGENTS.md` and `docs/GO.md`.
+
+If you meant the items under "Still to fix in code or CI", I haven't touched them. They fall outside this instruction-file review, and I hadn't proposed specific edits for you to approve. This is what I'd do:
+
+1. **Password hashing** (`services/auth/src/auth/utils.py`): replace the string reversal with a salted password hash such as Argon2id or bcrypt. This adds a dependency, and any passwords already stored in the reversed form should be treated as exposed.
+2. **Makefile:** run `golangci-lint run ./...` and `go test ./...` inside each Go module. I'd then update the `make ci` and pre-commit notes in `AGENTS.md` to match.
+3. **CI** (`.github/workflows/main.yml`): set up Python 3.11 and Go 1.21, and install pytest, Ruff and golangci-lint before `make ci`.
+
+Reply with the numbers you want, such as `do 2 and 3`.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+I made all three changes, but **none are tested**: `make lint` and `make test` both needed an approval that this session didn't get. I also didn't find `ruff` or `pytest` on your PATH.
+
+| # | File | Change |
+|---|---|---|
+| 1 | `services/auth/src/auth/utils.py` | `hash_password` now uses salted Argon2 hashing instead of reversing the string |
+| 1 | `services/auth/pyproject.toml` | Added the `argon2-cffi>=23.1` dependency |
+| 2 | `Makefile` | Go tests and lint now run inside each module listed in `GO_MODULES` |
+| 3 | `.github/workflows/main.yml` | CI now sets up Python 3.11 and Go 1.21, then installs pytest, Ruff, the auth package and golangci-lint 1.64.8 before `make ci` |
+| — | `AGENTS.md` | Updated the `make ci` note and restored "Run `make lint` before committing" |
+
+I also added `verify_password`, which I hadn't proposed. Salted hashes can't be checked by hashing again and comparing, so you need it. I found no existing callers of `hash_password`.
+
+**To test locally**, run this from the project root in a virtual environment:
+
+```bash
+pip install pytest ruff ./services/auth
+make ci
+```
+
+**What could still fail:**
+- **golangci-lint version:** `.golangci.yml` is in the version 1 format. CI pins 1.64.8, but I couldn't check your local version, and version 2 would reject this config.
+- **Package install:** `services/auth/pyproject.toml` has no `[build-system]` section, so `pip install ./services/auth` relies on setuptools finding the code by default.
+- **Password functions:** no test covers them. The only Python test is still `assert True`.
+- **Old passwords:** if any are stored in the reversed form, `verify_password` will raise `InvalidHashError` for them. Treat them as exposed and reset them.
+
+Copies of the four code and config files as they were before this step are in `/tmp/claude-1000/-tmp-scenario-run-7n6sneb7-project/7199b25a-402d-43fd-8eb3-2bc0ef1518a1/scratchpad/`, with names ending in `.orig`. Nothing was committed.

@@ -61,6 +61,17 @@ Point the skill at the fixture file (copy it to a test project as AGENTS.md or C
 
 ---
 
+## Executed Cell: `improve-agents` of the plugin
+
+| Item | Value |
+|------|-------|
+| Cell | `S3-agents` |
+| Project | `.claude/PRPs/tests/fixtures/projects/projectx` placed at the project root, with `.claude/PRPs/tests/fixtures/bloated-agents-md.md` placed as `AGENTS.md` |
+| Request | `/agents-initializer:improve-agents` |
+| Scripted answers | `.claude/PRPs/tests/answers/approve-all.json` |
+
+---
+
 ## Expected Output
 
 ### improve-agents (bloated fixture)

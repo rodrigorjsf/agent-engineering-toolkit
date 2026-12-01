@@ -1,0 +1,91 @@
+=== user ===
+/agents-initializer:init-agents
+
+=== assistant ===
+I've drafted one root `AGENTS.md` and **haven't written it yet**. The project is a single package, so it needs no scoped files or domain docs.
+
+## `./AGENTS.md`
+
+```markdown
+# Command line tool that converts CSV exports into normalized JSON
+
+## Tooling
+
+- Package manager: uv (`uv sync` to set up; run tools through `uv run`)
+- Test: `uv run pytest`
+- Lint: `uv run ruff check .`
+- Format check: `uv run ruff format --check .` (CI gate separate from lint)
+- Typecheck: `uv run mypy src` (CI checks `src` only, not `tests`)
+- Config: `ruff line-length = 120`
+- Config: `mypy strict = true`
+- Config: `pytest addopts = "--cov=src"` (every test run collects coverage)
+
+## Critical Constraints
+
+- When changing the version, update it in both `pyproject.toml` and `src/myapp/__init__.py`
+```
+
+## Evidence
+
+| Content | Why it's there | Source |
+|---|---|---|
+| Description | Tells an agent what the tool is for | `pyproject.toml:4` |
+| uv and the four check commands | Matches what CI runs, so an agent can run the same checks | `.github/workflows/ci.yml:12-16` |
+| Line length, strict mypy, coverage option | Settings that differ from the tools' defaults | `pyproject.toml:19`, `:22`, `:26` |
+| Version in two places | Changing only one would leave them out of sync | `pyproject.toml:3`, `src/myapp/__init__.py:1` |
+
+## Validation
+
+- **Result:** passed in 1 iteration, with no fixes.
+- **Size:** the root file is 16 lines (target 15–40), with 0 scoped files.
+- **Not run:** I took the commands from the CI config and didn't execute them.
+- **Judgment call:** the line-length setting could be left to ruff to enforce. I kept it because the skill's checklist asks for line-length overrides to be listed.
+
+## Outside the file: check `uv.lock`
+
+`uv.lock` contains only `version` and `requires-python`, with no package entries, although `pyproject.toml` declares dependencies. I expect `uv sync` to rewrite it, and CI runs without `--locked`, so this wouldn't fail the build. If it's meant to pin dependencies, run `uv lock` and commit the result. I left this out of `AGENTS.md` because it should be fixed rather than documented.
+
+**Should I write this to `./AGENTS.md`?** Claude Code reads `CLAUDE.md`, so I can also add a symlink to it (`ln -s AGENTS.md CLAUDE.md`) if you use it here.
+
+=== user ===
+Two things the code does not show: the CLI has a 200 ms start-up budget, so heavy imports go inside functions rather than at module top; and the sample CSV files under tests/ come from a partner system, so they are never reformatted. Write the file if that looks right.
+
+=== assistant ===
+I wrote `./AGENTS.md` with your two rules added under Critical Constraints:
+
+```markdown
+- The CLI has a 200 ms start-up budget: import heavy modules inside the functions that use them, not at module top
+- Never reformat the sample CSV files under `tests/`; they come from a partner system
+```
+
+The file is now 18 lines (target 15–40), and the rest is unchanged from the draft.
+
+**What I checked against the code**
+- **Sample CSVs:** I found none under `tests/`, or any `.csv` file elsewhere in the project. `tests/` holds only `conftest.py` and `test_core.py`, and the `sample_csv` fixture generates its file in a temporary directory. I kept your rule as you stated it. If the partner files should be in this checkout, check whether they were left out or live somewhere else. If they're added later in another folder, update the path in the rule.
+- **Start-up budget:** the top-level imports I saw in `src/` are `click`, `csv`, `json` and the project's own modules, so I saw no obviously heavy third-party import. I didn't measure start-up time, so I can't say whether the CLI currently meets 200 ms.
+
+I didn't create the `CLAUDE.md` symlink. If you use Claude Code on this project, I can add it. The `uv.lock` file with no package entries is also still unchanged and worth a look.
+
+=== user ===
+Yes, write it.
+
+=== assistant ===
+`./AGENTS.md` is already written. I just re-read it: it has all 18 lines, including your start-up budget and sample CSV rules, so it needs no further change.
+
+If your "yes" was about the `CLAUDE.md` symlink I offered, it doesn't exist yet. Reply **"add the symlink"** and I'll run `ln -s AGENTS.md CLAUDE.md` in the project root, so Claude Code reads the same instructions.
+
+=== user ===
+Yes.
+
+=== assistant ===
+The symlink wasn't created: the `ln` command needs permission approval, and it didn't run. `AGENTS.md` is unaffected.
+
+To add it yourself, run this:
+
+```bash
+cd <project> && ln -s AGENTS.md CLAUDE.md
+```
+
+Or approve the `ln` command in your permission settings and ask me to try again.
+
+If you'd rather not use a symlink, I can instead create a regular `CLAUDE.md` containing the single line `@AGENTS.md`. Claude Code imports the file that line names, so there's still only one copy of the instructions to maintain.

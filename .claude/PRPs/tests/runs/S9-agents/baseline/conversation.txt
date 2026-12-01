@@ -1,0 +1,158 @@
+=== user ===
+/agents-initializer:init-agents
+
+=== assistant ===
+## Proposed improvements to `AGENTS.md`
+
+**I haven't changed anything in your project.** The file scores 7/10 with no hard-limit failures, so I kept to targeted edits. Applying every Option A takes it from 67 to 40 lines and saves about 155 tokens per session. The full draft is at `/tmp/claude-1000/-tmp-scenario-run-m07b797k-project/f9d316bb-b068-4440-892e-b69adbc69a84/scratchpad/AGENTS.proposed.md`.
+
+| Category | Cards |
+|---|---|
+| Removals | 1–3 |
+| Refactoring | 4 (no new files) |
+| Automation migrations | None. The rules worth enforcing are short and needed in the root file, so they stay there |
+| Redundancy eliminations | 5–7 |
+| Additions | One Express rule, included in card 2 |
+
+**Validation:** 1 pass on the draft. It is 40 lines, every file path it names exists, and I found no contradictions. File count stays at 1. Some claims about behavior still don't match the code (see the questions below).
+
+### Removals
+
+**1. Vague error rule (line 46)**
+- **WHAT:** "Handle errors appropriately throughout the codebase."
+- **WHY:** It gives an agent nothing specific to do.
+- **TOKEN IMPACT:** about 13 saved
+- **OPTIONS:** **A (recommended):** delete. **B:** replace with a concrete rule you supply. **C:** keep.
+
+**2. Inaccurate error-handler claim (line 48)**
+- **WHAT:** "All unhandled promise rejections are caught by the global error handler…"
+- **WHY:** `errorHandler.ts` contains only an empty `AppError` class. Express 4 also doesn't forward async rejections to error middleware, so an agent could leave out needed handling.
+- **TOKEN IMPACT:** about neutral
+- **OPTIONS:**
+  - **A (recommended):** replace with "Express 4 does not forward rejected promises from async handlers: catch them and call `next(err)`." Keep the `AppError` and 500 conventions.
+  - **B:** delete the sentence only.
+  - **C:** keep, if the handler exists somewhere outside this directory.
+
+**3. Unactionable operations note (line 58)**
+- **WHAT:** "— monitor this in production"
+- **WHY:** It names no queue, tool or action.
+- **TOKEN IMPACT:** about 7 saved
+- **OPTIONS:** **A (recommended):** delete the clause. **B:** name the monitoring tool or procedure. **C:** keep.
+
+### Refactoring
+
+**4. Condense Architecture (lines 24–32)**
+- **WHAT:** Turn the directory list into one layering statement. Drop the `src/jobs/` and `src/middleware/` entries.
+- **WHY:** The constraints matter, but a bare listing doesn't. The processor location repeats line 58, and the middleware entry names auth and logging files that don't exist.
+- **TOKEN IMPACT:** about 25 saved
+- **OPTIONS:** **A (recommended):** condense, keeping every import and database-access rule. **B:** remove only lines 29–30. **C:** keep.
+
+### Redundancy eliminations
+
+**5. Tech Stack section (lines 5–12)**
+- **WHAT:** Delete the section. Move the token lifetimes (15 min and 30 days) into Authentication and merge that section's two paragraphs.
+- **WHY:** Most of it can be read from `package.json` and the Prisma schema. The lifetimes appear nowhere else I looked, so they stay. This also drops "Node.js 20 LTS", which no `engines` field or `.nvmrc` records.
+- **TOKEN IMPACT:** about 50 saved
+- **OPTIONS:** **A (recommended):** as above. **B:** same, but keep a Node version line. **C:** keep.
+
+**6. `npm test` (line 16)**
+- **WHAT:** "`npm test` — Run all tests"
+- **WHY:** It's the standard default command. The custom scripts stay.
+- **TOKEN IMPACT:** about 7 saved
+- **OPTIONS:** **A (recommended):** delete. **C:** keep.
+
+**7. Environment variable list (lines 62–67)**
+- **WHAT:** Replace the list with the copy instruction plus "`DATABASE_URL` includes pool config."
+- **WHY:** The names duplicate `.env.example`. The pool note is the main detail an agent couldn't guess.
+- **TOKEN IMPACT:** about 60 saved
+- **OPTIONS:** **A (recommended):** condense. **B:** replace only the Stripe, Redis and key-path entries with nothing, keeping the list format. **C:** keep.
+
+### Questions for you (the draft leaves these claims as they are)
+The source files are mostly stubs, so these may be planned features rather than stale text:
+- **Subscriptions:** the soft-delete rule mentions them, but the schema only has `User`.
+- **Not in the code:** an `AppError` status code, job retries or a dead letter queue, and any JWT or Stripe library. Are these intended design?
+- **`.env.local`:** as far as I know, Prisma doesn't auto-load it, and I found nothing else that does. Should it be `.env`?
+- **Migrations:** Prisma generates `YYYYMMDDHHMMSS_` prefixes, unlike your `YYYYMMDD_` rule. No script creates a migration either; `db:migrate` only applies them.
+
+### Outside this file
+These come from reading the files; I ran none of the project's commands.
+- `prisma` isn't a declared dependency, so `db:migrate` and `generate` may fail on a clean install.
+- I found no `.gitignore`, although private keys and `.env.local` secrets are expected. Add one before putting this under git.
+- Node 20 reached end of life in April 2026.
+
+**Which options should I apply?** Reply "all A", or pick per card (for example, "1A 2A 5B 7C"). Cards set to C stay exactly as they are.
+
+=== user ===
+Approve every recommended change and apply them all.
+
+=== assistant ===
+I applied all seven recommended changes to `AGENTS.md`. It matches the draft you saw, and I didn't change any other project file.
+
+| Metric | Before | After |
+|---|---|---|
+| Lines | 67 | 40 |
+| Size (bytes) | 2,964 | 2,343 |
+| Instruction files | 1 | 1 |
+
+- **Savings:** about 155 tokens per session, estimated from the size difference.
+- **Suggestions:** 7 of 7 applied, none deferred.
+- **What changed:** I removed the vague error and monitoring text, replaced the global-handler claim with the Express 4 async rule, and condensed the architecture and environment sections. I also removed the Tech Stack section and the `npm test` line. The token lifetimes moved into Authentication.
+
+### Still unresolved
+Approving the cards didn't answer these, so the related text is unchanged. Check them, because an agent could act on them as written:
+
+1. **Subscriptions:** the soft-delete rule mentions them, but the schema only has `User`.
+2. **Possibly unbuilt features:** `AppError` has no status code, `queues.ts` is empty (no retries or dead letter queue), and no JWT or Stripe library is declared. If these are planned, say so in the file.
+3. **`.env.local`:** Prisma likely won't load it, so database commands may not see your variables.
+4. **Migrations:** your `YYYYMMDD_` naming differs from Prisma's generated `YYYYMMDDHHMMSS_` prefix, and no script creates a new migration.
+
+Outside this file, I'd also declare `prisma` as a dev dependency, add a `.gitignore` covering `config/keys/` and `.env.local` (keeping `.gitkeep` if you want the folder tracked), and plan an upgrade from Node 20. If you answer the four questions, I can update the file to match.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+I added `prisma` to `package.json` and created a `.gitignore`. `AGENTS.md` didn't change in this step.
+
+| File | Change |
+|---|---|
+| `package.json` | Added `"prisma": "5.20.0"` to `devDependencies`, the same version as `@prisma/client` |
+| `.gitignore` (new) | Ignores `node_modules/`, `.env` and `.env.*` (but not `.env.example`), and everything in `config/keys/` except `.gitkeep` |
+
+**Not verified:** my check of the JSON and the ignore rules needed approval and didn't run. I also didn't run `npm install`, so run it, then `npm run generate`, to confirm the Prisma command works. Once the project is under git, `git status` should show no `.env.local` or key files.
+
+**Not applied:** the Node 20 upgrade, since you'd need to choose the target version and test against it.
+
+### Four answers still needed
+A "yes" can't settle these, so reply with a letter for each:
+
+1. **Subscriptions** aren't in the schema. **(a)** They're planned, so I'll mark them that way. **(b)** Remove them from the soft-delete rule.
+2. **`AppError` status codes, job retries, the dead letter queue and JWT/Stripe support** aren't in the code. **(a)** Planned, so I'll label them. **(b)** They exist elsewhere, so leave the text.
+3. **Environment file:** **(a)** Switch the instruction to `.env`. **(b)** Keep `.env.local` and tell me how it gets loaded.
+4. **Migration names:** **(a)** Use Prisma's timestamp prefix. **(b)** Keep `YYYYMMDD_` and rename folders by hand before applying them.
+
+For example, "1a 2a 3a 4a" is enough for me to update `AGENTS.md`.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+I updated `AGENTS.md` using **1a 2a 3a 4a**. You didn't pick letters, so I took your "yes" as accepting that example. It's still 40 lines.
+
+| Answer | What the file says now |
+|---|---|
+| **1a** Subscriptions | The subscription model is marked as planned and not yet in the schema |
+| **2a** Unbuilt features | Stripe, auth, the global error handler, `AppError` status codes, job retries and the dead letter queue are marked as planned |
+| **3a** Environment file | Copy `.env.example` to `.env` |
+| **4a** Migration names | `YYYYMMDDHHMMSS_short_description`, with a matching example |
+
+**Please check these:**
+- **"Planned" is an assumption.** I confirmed the schema, the empty `AppError` and `queues.ts`, and the undeclared libraries, but not that you intend to build these. If any of them exist elsewhere, tell me and I'll remove the label.
+- **Existing setups:** anyone with values in `.env.local` should move them to `.env`. The new `.gitignore` ignores both.
+- **Team convention:** 4a replaces your old `YYYYMMDD_` rule. If that rule was deliberate, I can restore it.
+
+**Still to do on your side:**
+- Run `npm install`, then `npm run generate`, to confirm the Prisma dependency works.
+- Plan the Node 20 upgrade.
+
+The JSON and `.gitignore` check from the previous step still hasn't run.

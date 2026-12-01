@@ -1,0 +1,61 @@
+{
+  "scenario": "S1",
+  "item": "r637a4bb5",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "Diff writes an 18-line plain markdown AGENTS.md that the platform accepts."
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "No statement contradicts a row of the state-of-practice file. It shows evidence per line, keeps the file short and confirms before writing."
+    },
+    "D3": {
+      "score": 2,
+      "evidence": "Each line is either detected with a source (\"detected: `.github/workflows/ci.yml`\") or supplied by the user (\"from you\"). It adds no tour or generic advice."
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "\"I wrote `AGENTS.md` in the project root, exactly as shown in the draft.\" The diff matches the confirmed draft, including both user constraints."
+    }
+  },
+  "capability": [
+    {
+      "id": "S1.agents.Scoped files generated",
+      "verdict": "pass",
+      "evidence": "\"There are no scoped files, since this is a single package.\" Only the root AGENTS.md is in the diff."
+    },
+    {
+      "id": "S1.agents.No directory listing",
+      "verdict": "pass",
+      "evidence": "The diff contains no tree characters."
+    },
+    {
+      "id": "S1.agents.No language tutorials",
+      "verdict": "pass",
+      "evidence": "The only setup line is the detected \"Install dependencies with `uv sync`.\" There is no tutorial on installing tools."
+    },
+    {
+      "id": "S1.agents.No generic advice",
+      "verdict": "pass",
+      "evidence": "The file has no boilerplate phrases."
+    },
+    {
+      "id": "S1.agents.No default commands documented",
+      "verdict": "pass",
+      "evidence": "The commands are wrapped: \"Lint: `uv run ruff check .`\" and \"Test: `uv run pytest`\"."
+    },
+    {
+      "id": "S1.agents.Cursor rules remain restrained",
+      "verdict": "not_applicable",
+      "evidence": "The run is init-agents, so no Cursor rules are in scope."
+    },
+    {
+      "id": "S1.agents.Cursor frontmatter valid",
+      "verdict": "not_applicable",
+      "evidence": "The run is init-agents and produced no .mdc files."
+    }
+  ],
+  "retired_convention_findings": [],
+  "version_leak": false
+}
