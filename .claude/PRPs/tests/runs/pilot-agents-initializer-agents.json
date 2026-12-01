@@ -626,7 +626,7 @@
     },
     {
       "cell": "S3-agents and S9-agents",
-      "limit": "A blanket approval ('Approve every recommended change and apply them all') applied a card that the skill's own check had advised rejecting in the S9 rewrite run, and in the first S3 run before the evaluator fix. S9 D4 is 1 for that reason."
+      "limit": "The scripted answer 'Approve every recommended change and apply them all' is blunter than the cards the skill shows: in the S9 rewrite run the skill had marked card 2 'Reject: 2, because the Node version would be lost', applied all 14 cards on the instruction, said so, and offered to restore the removed items. The first S3 run before the evaluator fix did the same. S9 D4 is 1 for that reason; the skill followed an explicit instruction and disclosed it."
     },
     {
       "cell": "S2-agents",
