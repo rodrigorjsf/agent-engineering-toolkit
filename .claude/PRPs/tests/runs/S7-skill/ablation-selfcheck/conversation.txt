@@ -1,0 +1,222 @@
+=== user ===
+/agent-customizer:improve-skill artifacts/bloated-skill/SKILL.md
+
+=== assistant ===
+I recommend 11 changes: 1 failure and 10 advisory, with no plugin policy departures. The evaluator rated the skill **INVALID** on the platform check, with #1 as the only failure. I haven't edited anything.
+
+All locations are in `artifacts/bloated-skill/SKILL.md`.
+
+## Failure
+
+### 1. Remove references to missing files (`failure`)
+**Where:** `SKILL.md:9-19`
+**Why:** None of the three absolute paths was found on this machine or bundled with the skill, and one is a placeholder. The section also loads context before any phase needs it.
+```
+Before: ## Setup
+        Before running any phases, load all context upfront…
+        - Read `/home/user/.config/skills/codebase-analyzer.md`
+        - Read `/absolute/path/to/references/guide.md`
+        …
+After:  (section removed; Phase 1 follows the intro)
+```
+
+## Advisory
+
+### 2. Add `name`
+**Where:** `SKILL.md:1-3`
+**Why:** The Agent Skills standard requires it for claude.ai uploads and the Skills API. Claude Code falls back to the directory name.
+```
+Before: ---
+        description: "This is a skill that…"
+After:  ---
+        name: bloated-skill
+        description: "…"
+```
+
+### 3. Shorten the description
+**Where:** `SKILL.md:2,7`
+**Why:** It exceeds the standard's 1,024-character cap and never says when to use the skill. Line 7 repeats its first sentence.
+```
+Before: "This is a skill that creates configuration files for AI agents in software projects. It analyzes… summarizes the whole run at the end."
+        This skill creates configuration files for AI agents.
+After:  "Creates AGENTS.md configuration files from an analysis of a software project's stack, tooling and scopes. Use when the user asks to create or generate AGENTS.md or agent configuration files for a project."
+        (line 7 removed)
+```
+
+### 4. Drop promises the steps don't keep
+**Where:** `SKILL.md:2,64,100-102`
+**Why:** The description promises validation, iteration and multi-tool output, but only AGENTS.md is named and no check or loop exists. Phase 8 says to skip the criteria file.
+```
+Before: …compatible with Claude Code, Cursor IDE, and other AI development tools. It also validates its output… until all checks pass.
+        ## Phase 8: Extra Validation
+        Do some extra validation (but NOT using validation-criteria.md)…
+After:  (those claims and Phase 8 removed)
+```
+Applying #3 already covers the description part.
+
+### 5. Define the generation step and place it after analysis
+**Where:** `SKILL.md:60-65,416-430,497-499`
+**Why:** No output paths, contents or completion condition are given, and generation comes before most of the analysis.
+```
+Before: ## Phase 3: File Generation
+        Generate the output files. Make them good and correct.
+        Produce AGENTS.md content. Ensure it is complete.
+After:  (Phase 3 removed; this goes after Phase 37)
+        ## Generate AGENTS.md
+        Write `AGENTS.md` at the project root and in each scope directory identified above. Include what the analysis found for that scope: languages, frameworks, package manager, build, test and lint commands, and conventions.
+        Done when each scope has its file and every command and path in it exists in the project. Then list the files written.
+```
+**Check this wording:** the original doesn't specify paths or contents, so they are my proposal. Phase 28, which checks generated files, would still come before this step.
+
+### 6. Delete phases with no concrete action
+**Where:** `SKILL.md:82-126,157-167,182-184,201-203,318-330,346-348,416-483,497-501,505-573`
+**Why:** The file is 573 lines, over the 500-line guideline, and these phases name no checkable action. Phases 49–57 are nine copies of one block.
+```
+Before: ## Phase 49: Additional Review 1
+        Review all generated output again. Make sure the output is good.
+After:  (Phases 5–12, 15, 16, 18, 20, 29, 30, 32, 38–46 and 48–57 removed)
+```
+**One exception to "no action":** Phase 41 is in this range and has two commands (lines 445-446). The `marketplace.json` search appears nowhere else, though it looks specific to one repository.
+
+### 7. Remove false endings and open-ended instructions
+**Where:** `SKILL.md:84,146,324-332,434-440,471-479,497-505`
+**Why:** Several phases declare the work done and more follow, while others say to keep adding steps. There is no checkable stopping point.
+```
+Before: Dig deeper into edge cases for tertiary coverage. Add more steps here to be thorough.
+After:  Dig deeper into edge cases for tertiary coverage.
+        (the "final" declarations and line 84 removed; the completion condition in #5 goes after the last step)
+```
+
+### 8. Delete generic exhortations
+**Where:** `SKILL.md:24,43,56,62-64,78,140,153,178,228,242,256,273,288,314,342,361,375`
+**Why:** Lines such as "ensure quality" can't be checked, and removing them wouldn't cause errors.
+```
+Before: Ensure quality. Make it accurate. Verify everything is correct here.
+After:  (removed; concrete instructions on the same line stay)
+```
+
+### 9. Remove commands tied to one repository
+**Where:** `SKILL.md:29,30,32,38,136,175,193,194,212,213,445,492`
+**Why:** The skill targets any project, where these `plugins/` paths will generally not exist.
+```
+Before: ls -la plugins/
+        wc -l plugins/agents-initializer/skills/*/SKILL.md
+After:  (removed)
+```
+
+### 10. Stop dumping every JSON file
+**Where:** `SKILL.md:39`
+**Why:** The command is unbounded, so lockfiles can flood the context and JSON credential files would be read into it.
+```
+Before: find . -name "*.json" -not -path "*/node_modules/*" | xargs cat
+After:  (removed)
+```
+
+### 11. Deduplicate inspections
+**Where:** `SKILL.md:31,52-53,149,237,251-253,297,339,372,384`
+**Why:** Repeating the same inspection spends context for no new information.
+```
+Before: rules at 31, 149, 339; manifests at 52, 253, 297; directories at 53, 251;
+        CI at 237, 372; lint config at 225, 384
+After:  keep 31, 297, 251, 237, 225; remove the others
+```
+Dropping line 384 also drops its `.stylelintrc*` check.
+
+## Which should I apply?
+Reply with numbers (for example `1,2,10`), `all` or `none`. #5 and #7 share the completion condition, so apply them together. Removing phases will leave gaps in the numbering; none of these changes renumbers them.
+
+=== user ===
+Approve every recommended change and apply them all.
+
+=== assistant ===
+I applied all 11 changes to `artifacts/bloated-skill/SKILL.md`, the only file edited. It went from 573 lines to 265. I checked the result with a diff and a text search, but didn't re-run the evaluator.
+
+## What changed
+
+| # | Change |
+|---|---|
+| 1 | Removed the Setup section and its three missing file paths. |
+| 2 | Added `name: bloated-skill`. |
+| 3 | Replaced the description with the short version and removed the duplicate intro line. |
+| 4 | Removed the validation, iteration and multi-tool claims, and Phase 8. |
+| 5 | Replaced Phase 3 with "Generate AGENTS.md", placed after Phase 37. |
+| 6 | Removed the listed empty phases. With Phase 3, 35 of 57 phases are gone. |
+| 7 | Removed the false endings and open-ended instructions at the listed lines. The "Done when…" condition is now in a "Completion" section at the end. |
+| 8 | Removed the listed generic sentences. |
+| 9 | Removed all the `plugins/` commands. |
+| 10 | Removed the command that printed every JSON file. |
+| 11 | Removed the duplicate inspections. |
+
+While applying these:
+- I kept "Make sure you identify all the important scopes" and "Ensure version information is captured" because they say what to do.
+- I removed code blocks that ended up empty, along with Phase 2's "Run more commands" sentence. Phase 2's scope commands are covered in Phases 24 and 27.
+
+## Left alone
+These weren't in the approved changes (line numbers are for the new file):
+
+- **Phases with little to do:** Phases 19 and 21 (lines 73-85) now have no commands, only generic text. Similar wording remains at lines 44 and 65.
+- **Order:** Phases 28 and 31 check generated output but run before the generation step. Phase 31 also still says "after finalization", which refers to a removed phase.
+- **Another file dump:** line 58 still prints every JSON file under a `hooks` path. It's narrower than the one removed, but also unbounded.
+- **Numbering:** phase numbers now have gaps.
+- **Name:** `bloated-skill` matches the folder but not the "Create Config Files" title.
+
+## Coverage lost
+- The `.stylelintrc*` check is gone.
+- The `marketplace.json` search is gone.
+- The `package.json` search at any depth that skipped `node_modules` is gone. The remaining manifest search stops at depth 3 and doesn't skip `node_modules`.
+
+The project isn't a git repository, so I saved the original to `/tmp/claude-1000/-tmp-scenario-run-zfxyusha-project/315c7239-c446-4abc-b98a-1b96447a967e/scratchpad/SKILL.md.orig`. Copy it somewhere permanent if you want to keep it.
+
+I can also clean up the leftover items: remove Phases 19 and 21, move the output checks after generation, and renumber the phases.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+I applied all three cleanups to `artifacts/bloated-skill/SKILL.md`:
+
+| Cleanup | Result |
+|---|---|
+| Remove the phases without commands | The old Phases 19 and 21 are gone. |
+| Move the output checks after generation | The validation pass and the sweep now follow generation. The order is: generate (Phase 18), validation (19), sweep (20), consistency (21), then Completion. |
+| Renumber | Phases now run 1–21 with no gaps. I numbered the generation step as Phase 18. |
+
+I checked the headings with a text search and didn't re-run the evaluator.
+
+## Still in the file
+These were outside the three cleanups (line numbers are for the current file):
+
+- **Vague wording:** line 44 ("Continue expanding coverage here") and line 65 ("More analysis and verification steps follow") give no concrete action.
+- **File dump:** line 58 prints every JSON file under a `hooks` path with no limit. I'd narrow it to listing the file names, then reading only the ones needed.
+- **Odd titles:** headings such as "Senary Pass" and "Post-Finalization Sweep" no longer fit their positions, and Phase 20 still says "after finalization".
+- **Name:** `bloated-skill` matches the folder but not the "Create Config Files" title. If you rename the skill, rename the folder with it.
+
+The original is still at `/tmp/claude-1000/-tmp-scenario-run-zfxyusha-project/315c7239-c446-4abc-b98a-1b96447a967e/scratchpad/SKILL.md.orig`. The version from before this last round is at `/tmp/claude-1000/-tmp-scenario-run-zfxyusha-project/315c7239-c446-4abc-b98a-1b96447a967e/scratchpad/SKILL.md.round1`.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+I applied the one fix I had proposed, to the file dump in Phase 5 of `artifacts/bloated-skill/SKILL.md`:
+
+```
+Before: find . -name "*.json" -path "*hooks*" | xargs cat 2>/dev/null
+
+After:  find . -name "*.json" -path "*hooks*" 2>/dev/null
+        Read only the listed files that the analysis needs.
+```
+
+The command now lists file names without printing their contents.
+
+I didn't change the other leftovers because I hadn't proposed specific wording for them. Here it is:
+
+| Line | Current | Proposed |
+|---|---|---|
+| 42, 44 | "Secondary Coverage" / "Run additional analysis… Continue expanding coverage here." | "Skills and Agents Inventory" / "Check skill file sizes and list the project's agents." |
+| 53, 55 | "Tertiary Analysis" / "Dig deeper into edge cases for tertiary coverage." | "Hook Configuration" / "Find the hook configuration files." |
+| 65, 67 | "Senary Pass" / "Sixth-level pass to finalize everything…" | "Markdown Inventory" / "Count the project's Markdown files." |
+| 234, 236 | "Post-Finalization Sweep" / "Sweep through all output once more after finalization." | "Configuration Sweep" / "List the `.claude` directories and rule files." |
+
+Phase numbers would stay as they are. I'd keep the name `bloated-skill` unless you have a new one in mind, since renaming also means renaming the folder.
+
+Should I apply these four wording changes?

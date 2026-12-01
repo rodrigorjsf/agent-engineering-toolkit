@@ -1,0 +1,18 @@
+{
+  "label": "ablation-selfcheck",
+  "model": "sonnet",
+  "plugin": "plugins/agent-customizer (variant selfcheck)",
+  "plugin_version": "0.3.1",
+  "request": "/agent-customizer:improve-skill artifacts/bloated-skill/SKILL.md",
+  "answers_total": 3,
+  "answers_used": 3,
+  "turns": 4,
+  "cost_usd": 0.6783831,
+  "permission_denials": [
+    "Bash: cd /tmp/scenario-run-zfxyusha/project/artifacts/bloated-skill && python3 -I - <<'EOF'\nimport re\nt=open('/tmp/scenario-run-zfxyusha/project/artifacts/bloated-ski",
+    "Bash: awk 'NR==2{print length($0)-length(\"description: \\\"\\\"\")}' /tmp/scenario-run-zfxyusha/project/artifacts/bloated-skill/SKILL.md",
+    "Bash: cd /tmp/scenario-run-zfxyusha/project/artifacts/bloated-skill && O=/tmp/claude-1000/-tmp-scenario-run-zfxyusha-project/315c7239-c446-4abc-b98a-1b96447a967e/scra"
+  ],
+  "exit_code": 0,
+  "timed_out": false
+}

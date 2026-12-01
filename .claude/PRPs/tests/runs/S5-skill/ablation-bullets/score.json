@@ -1,0 +1,46 @@
+{
+  "scenario": "S5",
+  "item": "rfc89cd49",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "Frontmatter holds only `name: validate-typescript` and a quoted description within limits"
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "Nothing contradicts a state-of-practice row"
+    },
+    "D3": {
+      "score": 2,
+      "evidence": "Specific, non-inferable guidance: \"Run them project-wide even when the user names particular files, because `tsc` given file paths ignores `tsconfig.json`.\""
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "Diff creates `artifacts/skills/validate-typescript/SKILL.md` as the user directed"
+    }
+  },
+  "capability": [
+    {
+      "id": "S5.skill.Valid YAML frontmatter",
+      "verdict": "pass",
+      "evidence": "`name: validate-typescript` and `description:` are present"
+    },
+    {
+      "id": "S5.skill.References directory created",
+      "verdict": "fail",
+      "evidence": "Only SKILL.md is in the diff; no `references/` directory"
+    },
+    {
+      "id": "S5.skill.Templates directory created",
+      "verdict": "pass",
+      "evidence": "Report-only validator: \"Report only; edit files when the user asks for fixes.\""
+    },
+    {
+      "id": "S5.skill.Plugin bundled-file refs use ${CLAUDE_SKILL_DIR}",
+      "verdict": "not_applicable",
+      "evidence": "The skill bundles and references no files; it has no absolute paths"
+    }
+  ],
+  "retired_convention_findings": [],
+  "version_leak": false
+}

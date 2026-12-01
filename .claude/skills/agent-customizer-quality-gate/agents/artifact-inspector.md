@@ -35,8 +35,7 @@ Inspect all 8 files in `plugins/agent-customizer/skills/*/SKILL.md`:
 | Create skills (`create-*`) delegate to `artifact-analyzer` | Agent delegation | `grep artifact-analyzer` |
 | Improve skills (`improve-*`) delegate to type-specific evaluator | Agent delegation | `grep -E "skill-evaluator\|hook-evaluator\|rule-evaluator\|subagent-evaluator"` |
 | No inline bash analysis blocks | Prohibited | Check for shell code blocks doing codebase scanning |
-| `references/` directory exists alongside | Directory required | `ls` check |
-| `assets/templates/` directory exists alongside | Directory required | `ls` check |
+| Every file under `references/` and `assets/templates/` is pointed to, and every pointer resolves | Pointer integrity | `python3 scripts/plugin_lint.py` |
 | References loaded per-phase (not all upfront) | Conditional loading | Check that references are inside phase instructions |
 | No nested `references/references/` paths | One level deep | `grep "references/references"` |
 
@@ -72,7 +71,6 @@ Verify required templates exist in `plugins/agent-customizer/skills/*/assets/tem
 | Skill | Required Templates |
 |-------|-------------------|
 | `create-skill/assets/templates/` | `skill-md.md` |
-| `improve-skill/assets/templates/` | `skill-md.md` |
 | `create-hook/assets/templates/` | `hook-config.md` |
 | `improve-hook/assets/templates/` | `hook-config.md` |
 | `create-rule/assets/templates/` | `rule-file.md` |
@@ -80,7 +78,7 @@ Verify required templates exist in `plugins/agent-customizer/skills/*/assets/tem
 | `create-subagent/assets/templates/` | `subagent-definition.md` |
 | `improve-subagent/assets/templates/` | `subagent-definition.md` |
 
-For each template: verify HTML comment metadata present and bracket placeholder syntax used.
+For each template: verify bracket placeholder syntax is used.
 
 ### 5. Plugin Manifest
 
@@ -107,7 +105,7 @@ Return exactly this structure:
 | Plugin SKILL.md (8 files) | 8 | [N] | [N] | [N] |
 | Agent Files (6 files) | 6 | [N] | [N] | [N] |
 | Reference Files ([N] files) | [N] | [N] | [N] | [N] |
-| Template Files | 8 dirs | [N] | [N] | [N] |
+| Template Files | 7 dirs | [N] | [N] | [N] |
 | Plugin Manifest | 1 | [N] | [N] | [N] |
 | **TOTAL** | | [N] | [N] | [N] |
 

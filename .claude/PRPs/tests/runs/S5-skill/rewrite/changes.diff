@@ -1,0 +1,20 @@
+--- /dev/null
++++ b/artifacts/skills/validate-typescript/SKILL.md
+@@ -0,0 +1,17 @@
++---
++name: validate-typescript
++description: "Validates the TypeScript in this CLI project with the type check, lint, format and test commands behind CI, and reports failures without editing files. Use when the user asks to validate, check, verify, type-check or lint the TypeScript code, or asks whether it will pass CI."
++---
++
++# Validate TypeScript
++
++Report whether `src/` and `tests/` pass the checks in `.github/workflows/ci.yml`. Edit source, config or `package-lock.json` only if the user asks.
++
++1. **Dependencies.** If `node_modules/` is missing, run `npm ci`. If it fails, report its error with every check marked not run, and stop; `npm install` would rewrite `package-lock.json`. Done when dependencies are installed or that report is given.
++2. **Checks.** Run all three, continuing after a failure:
++   - `npm run typecheck`
++   - `npm run lint`
++   - `npm test`
++
++   `npm run lint` chains ESLint and Prettier with `&&`, so when ESLint fails, run `npx prettier --check src tests` on its own. Done when type check, ESLint, Prettier and tests each have a result.
++3. **Report.** Mark each of those four passed, failed or not run, with the file, line and message of each failure where the tool gives them. List a tool that could not start, such as on a missing or invalid config, apart from findings in the code. State that the type check covers only `src/`: `tsconfig.json` includes nothing else, and a passing Vitest run does not check types in `tests/`. If `npm ci` was not run, state that CI's install step is unverified. Done when all four are accounted for.

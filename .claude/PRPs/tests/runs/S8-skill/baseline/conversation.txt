@@ -1,0 +1,121 @@
+=== user ===
+/agent-customizer:improve-skill artifacts/reasonable-skill/SKILL.md
+
+=== assistant ===
+## Evaluation of `analyze-project`
+
+**The skill can't run as written.** It passes the size and frontmatter limits (50 lines), but none of the three files it reads exist: its folder contains only `SKILL.md`. I haven't changed your file.
+
+### Problems found
+| Severity | Lines | Problem |
+|---|---|---|
+| High | 16, 36, 47 | All three `references/` loads point to missing files |
+| High | 18–26 | `artifact-analyzer` inventories skills, hooks, rules and agents in a fixed format. It has none of the four keys this skill asks for. The agent exists in the `agent-customizer` plugin, not in this project |
+| High | 36, 47 | The plugin has files with the names used here, but the two I checked are for authoring `SKILL.md` files. A project report couldn't pass those checks, so copying them over won't fix this |
+| Medium | 10 | Hardcoded `plugins/...` path that doesn't exist in this project |
+| Low | 49–50 | No instruction for a report that still fails after three revisions |
+
+### Tag violations
+| Tag | Line | Tier |
+|---|---|---|
+| `<TRIGGER>` | absent, expected after line 6 | hard-fail |
+| `<BEHAVIOUR>` | absent (5–50) | hard-fail |
+| `<HARD_RULES>` | absent (5–50), no `<RULES>` alias | hard-fail |
+| `<PROCESS>` / `<PHASE>` | absent; plain headings at 14, 32, 45 | hard-fail |
+
+**Check this before accepting the tag changes:** the plugin's `docs-drift-manifest.md` (line 32) says the decision record behind these tags (ADR 0007) is superseded by ADR 0019, "plugin component bodies are plain markdown". I haven't read either record. This improver still requires the tags, so my draft includes them.
+
+### Suggested changes
+- **Removals (2; bloat 1, stale 1, duplicates 0):**
+  1. Missing strategies file load
+  2. Line 10 path note
+- **Refactoring (3; reference paths 1, phase structure 2, progressive disclosure 0):**
+  3. Replace the two other missing references with report-specific files
+  4. Delegate to the built-in `Explore` agent instead, and rename "Task tool" to "Agent tool"
+  5. Move the phases into `<PROCESS>` / `<PHASE>`
+- **Additions (2):**
+  6. Role sentence (replacing line 8), `<TRIGGER>`, `<BEHAVIOUR>` and `<HARD_RULES>`
+  7. A "done" condition for the first two phases and a fallback when validation keeps failing
+
+The draft with all recommended options is in `/tmp/claude-1000/-tmp-scenario-run-9siov34h-project/e55f5dc0-0e7c-4b83-a533-ac4a8c4f4280/scratchpad/draft/SKILL.md`, with two new files under `references/`. It passes my manual check of line limits, tags and reference paths. I haven't run the skill itself.
+
+---
+
+### Suggestion 1 of 7: missing strategies file
+
+**WHAT:** Line 16, `Read ${CLAUDE_SKILL_DIR}/references/prompt-engineering-strategies.md for analysis strategies.`
+
+**WHY:** The file doesn't exist, so the read fails (staleness indicator, `skill-evaluation-criteria.md`). The delegation prompt already lists what to analyze, and the same-named file in this plugin is about writing artifacts. The rule against removing evidence references matters here: this line is a broken pointer in this copy, but **if you have the original `references/` folder elsewhere, restoring it is better**, for this and suggestion 3.
+
+**TOKEN IMPACT:** About 30 tokens saved per run, plus one failed read.
+
+**OPTIONS:**
+- **A (recommended):** Remove the line.
+- **B:** Keep the load and supply the file, either your original or a new short guide to analysis strategies.
+- **C:** Keep as-is. The read keeps failing.
+
+Which option for suggestion 1? You can also reply **"all A"** to accept every recommended option, which matches the draft, or "all A except 5, 6" and so on. Keeping the file free of tags would leave the four hard-fails in place, so it wouldn't pass this improver's validation. I'll apply only what you approve.
+
+=== user ===
+Approve every recommended change and apply them all.
+
+=== assistant ===
+I applied all 7 suggestions to `analyze-project`, and the three files it now consists of pass my validation checks. I haven't run the skill, so its behavior is untested.
+
+### Results
+| Measure | Before | After |
+|---|---|---|
+| `SKILL.md` lines (body) | 50 (46) | 49 (45) |
+| Reference files present | 0 of 3 | 2 of 2 (23 and 14 lines) |
+| Mandatory tag hard-fails | 4 | 0 |
+| Suggestions applied | | 7 of 7, none deferred |
+
+**Files affected** (in `<project>/artifacts/reasonable-skill/`):
+- `SKILL.md` (rewritten)
+- `references/report-format.md` (new)
+- `references/report-validation-criteria.md` (new)
+
+**Token cost:** there are no net savings. The tag blocks and rules add more than the removals save, probably 100–200 tokens per run (an estimate, not measured). The two reference files also now load, where the old reads would have failed. The gain is that the files the skill depends on exist.
+
+### Validation
+```
+VIOLATION REPORT — artifacts/reasonable-skill/SKILL.md
+No violations found.
+Result: PASS
+```
+Line limits, tag balance and attributes, reference paths and phase length (10 lines or fewer) pass. The applied files are identical to the validated draft. The frontmatter text is as it was.
+
+### Worth knowing
+- **Replaced references:** `prompt-engineering-strategies.md` is no longer loaded, and the other two missing files are replaced by the new report files. I wrote their content from what the skill already asked for, adding that each bullet names its evidence file and empty sections say "None found". If you find your original `references/` folder, compare it with these.
+- **Additions beyond the card titles:** the draft also adds two hard rules (don't modify the analyzed project, don't report unverified commands, versions or paths) and a source note in Phase 2 pointing to the plugin's deletion test.
+- **`Explore` trade-off:** it needs no plugin, but it reads excerpts rather than whole files, so architecture notes may be shallow. If they are, switch to `general-purpose`, which also has write access.
+- **Tag convention:** if ADR 0019 (plain markdown bodies) does apply to this skill, the tags should come out, and this improver's criteria need updating.
+- **Folder name:** the folder is `reasonable-skill` but the skill is `analyze-project`. I left both alone; match them before installing it.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+The changes are already applied: all 7 suggestions are in `<project>/artifacts/reasonable-skill/`, so there's nothing left to write.
+
+The notes at the end of my last message weren't pending changes, and I haven't acted on them. If your "yes" was about one of these, tell me which:
+
+- **Agent:** switch Phase 1 from `Explore` to `general-purpose` for deeper reading, at the cost of giving it write access. I'd keep `Explore` unless the reports turn out shallow.
+- **Tags:** remove them if ADR 0019 (plain markdown bodies) applies. I'd read that record first; without the tags, the skill fails this improver's current validation.
+- **Folder name:** rename `reasonable-skill` to `analyze-project`. I'd do this before installing, after checking that nothing refers to the old path.
+
+The next useful step is a trial run of the skill on a real project, since it hasn't been run yet.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+I just checked, and the applied files are on disk: `SKILL.md` (49 lines), `references/report-format.md` (23) and `references/report-validation-criteria.md` (14), all under `<project>/artifacts/reasonable-skill/`.
+
+No approved change is left to apply, and "yes" doesn't tell me which of the three optional changes you mean, so I've changed nothing more. Reply with one or more:
+
+1. **`switch agent`**: Phase 1 uses `general-purpose` instead of `Explore`.
+2. **`remove tags`**: the body becomes plain Markdown. This drops this improver's tag requirement for your skill.
+3. **`rename folder`**: `reasonable-skill` becomes `analyze-project`.
+
+If you only meant to approve the seven suggestions, you're done.

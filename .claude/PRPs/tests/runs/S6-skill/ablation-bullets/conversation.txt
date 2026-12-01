@@ -1,0 +1,88 @@
+=== user ===
+/agent-customizer:create-skill Create a skill that analyzes Go service architecture and generates summaries.
+
+=== assistant ===
+I've drafted the `summarize-go-architecture` skill, and **nothing is written yet**. It passed review as valid for the platform, with no findings or observations.
+
+**Path:** `.claude/skills/summarize-go-architecture/SKILL.md`
+
+````markdown
+---
+name: summarize-go-architecture
+description: "Analyzes the architecture of the Go service in services/api and summarizes its packages, dependency direction, HTTP routes and data sources. Use when the user asks to analyze, explain, map, document or summarize the Go service or API architecture, its layers, or how a request flows through it."
+---
+
+# Summarize Go Architecture
+
+Produces a summary of `services/api` in the reply, with every claim traced to source. Write it to a file only when the user asks for one.
+
+1. **Map the packages.** From `services/api`, run:
+
+   ```bash
+   go list -f '{{.ImportPath}} | imports: {{join .Imports " "}} | tests: {{len .TestGoFiles}}+{{len .XTestGoFiles}}' ./...
+   ```
+
+   If it cannot run, read `go.mod` and the import blocks of every `.go` file, and say in the summary that the map comes from reading source. Done when every package has its internal and third-party imports listed.
+
+2. **Trace each route.** Start at the registrations in `cmd/api` and follow each handler through its calls to where the data comes from. Report hardcoded or stubbed data as such, and name a database, queue or external API only when the code reaches one. Done when every registered route has a call chain with `file:line` for each hop.
+
+3. **Check the boundaries.** The expected direction, inferred from the current imports, is `cmd` → `internal/handler` → `internal/service` → `internal/repository`. Look for imports that reverse or skip a layer, and for types from a lower layer that reach a higher one or the HTTP response. Done when each finding has a `file:line`, or the summary says none were found.
+
+4. **Find the consumers.** Search the other directories under `services/` and `tools/`, and `docker-compose.yml`, for the routes and the service's address. Done when each route lists its callers or "none found".
+
+5. **Write the summary** with these sections, paths relative to `services/api`:
+
+   - **Overview**: what the service does, in two or three sentences.
+   - **Packages**: table of package, responsibility, internal imports, third-party imports, has tests.
+   - **Routes**: each route with its call chain, data source and consumers.
+   - **Findings**: boundary issues from step 3, ordered by impact.
+   - **Not verified**: what static reading could not settle.
+
+   Done when all five sections are present.
+````
+
+**Choices I made for you** (change any of them):
+- **Scope:** it covers only `services/api`, the one Go module in the project.
+- **Output:** the summary appears in the reply, and goes to a file only if you ask.
+- **Layer order:** `handler` → `service` → `repository` comes from the current imports; no project file states it as a rule. Correct it if you intend something else. As written, step 3 will probably flag `repository.Order` reaching the service signature and the JSON response.
+- **Invocation:** Claude can load the skill on its own when a request matches the description.
+
+**Not verified:** my test run of the `go list` command needed approval, so neither I nor the reviewer has run it. Step 1 falls back to reading the source if it can't run.
+
+Should I write this file? Reply "yes", or tell me what to change.
+
+=== user ===
+Use sensible defaults for anything I did not specify, and put the skill under artifacts/skills/ in this project, not under .claude/.
+
+=== assistant ===
+I wrote the skill to `artifacts/skills/summarize-go-architecture/SKILL.md`, with the same content as the draft you saw.
+
+**Claude Code won't load it from there.** Project skills are discovered under `.claude/skills/`, so `/summarize-go-architecture` and automatic triggering won't work from `artifacts/skills/`. To activate it, copy or symlink the folder into `.claude/skills/`, or package it in a plugin. I haven't done either, since you asked me to keep it out of `.claude/`.
+
+**Defaults kept:**
+- **Scope:** `services/api` only.
+- **Output:** the summary appears in the reply, and goes to a file only if you ask.
+- **Layer order:** `cmd` → `handler` → `service` → `repository`, inferred from the current imports.
+- **Invocation:** the description allows automatic triggering once the skill is in a location Claude Code loads.
+
+**Verification:** the draft passed review with no findings; that review used the `.claude/skills/` path, before the move. The `go list` command in step 1 still hasn't been run, because my attempt needed approval. To check it, run this from `services/api`:
+
+```bash
+go list -f '{{.ImportPath}} | imports: {{join .Imports " "}} | tests: {{len .TestGoFiles}}+{{len .XTestGoFiles}}' ./...
+```
+
+=== user ===
+Yes, write it.
+
+=== assistant ===
+It's already written to `artifacts/skills/summarize-go-architecture/SKILL.md`. I took your last message as the go-ahead, and there's nothing further to change.
+
+To use it as a Claude Code skill, it still needs to be under `.claude/skills/` or in a plugin. If you want that, I can copy or symlink it into `.claude/skills/`. The `go list` command in step 1 also remains untested.
+
+=== user ===
+Yes, write it.
+
+=== assistant ===
+The file is on disk at `artifacts/skills/summarize-go-architecture/SKILL.md` (2,355 bytes), so there's nothing left to write there.
+
+If you meant the copy into `.claude/skills/` so Claude Code can load it, you earlier asked for it not to go there, so I'd like that stated explicitly. Reply **"copy it to .claude/skills"** and I'll do it. If you meant a different file, such as an architecture summary of `services/api`, tell me which.

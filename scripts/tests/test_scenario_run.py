@@ -154,6 +154,18 @@ class RunSetupTests(BenchCase):
         self.assertNotEqual(Path(launched["cwd"]), self.bench.fixture.parent)
         self.assertFalse(Path(launched["cwd"]).exists())
 
+    def test_a_project_directory_placed_at_dot_becomes_the_project_root(self):
+        project = self.bench.root / "fixtures" / "project"
+        (project / "src").mkdir(parents=True)
+        (project / "package.json").write_text("{}")
+        (project / "src" / "index.ts").write_text("export {};\n")
+        result = self.bench.run(extra=("--place", f"{project}=."))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        files = self.bench.launched()["files"]
+        self.assertIn("package.json", files)
+        self.assertIn("src/index.ts", files)
+        self.assertIn(".claude/skills/bloated/SKILL.md", files)
+
     def test_the_working_tree_plugin_is_loaded_and_the_model_is_pinned(self):
         self.bench.run()
         argv = self.bench.launched()["argv"]

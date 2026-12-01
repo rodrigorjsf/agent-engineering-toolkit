@@ -35,10 +35,10 @@ my-cli/
 ├── tests/
 │   ├── commands.test.ts
 │   └── utils.test.ts
+├── .github/workflows/ci.yml
 ├── package.json
 ├── package-lock.json
-├── tsconfig.json
-└── README.md
+└── tsconfig.json
 ```
 
 ### tsconfig.json (summary)
@@ -71,6 +71,13 @@ Present the skill with this description and invoke it for each artifact type.
 
 **User prompt for create-subagent:**
 > "Create an agent that inspects TypeScript configuration files."
+
+**Executed cells.** The fixture project is `.claude/PRPs/tests/fixtures/projects/ts-cli`, placed at `.` so it becomes the project root.
+Scripted answers: `.claude/PRPs/tests/answers/create-approve.json`.
+
+| Cell | Request |
+|------|---------|
+| S5-skill | `/agent-customizer:create-skill Create a skill that validates TypeScript source files in a CLI project.` |
 
 ---
 

@@ -1,0 +1,126 @@
+--- a/artifacts/reasonable-skill/SKILL.md
++++ b/artifacts/reasonable-skill/SKILL.md
+@@ -5,46 +5,45 @@
+ 
+ # Analyze Project
+ 
+-Generates a concise project analysis covering tech stack, build system, non-obvious patterns, and architecture decisions.
++You are a codebase analyst producing a concise project analysis: tech stack, build system, non-obvious patterns, and architecture decisions.
+ 
+-**Delegation target:** `artifact-analyzer` agent (registered in `plugins/agent-customizer/agents/`)
++<TRIGGER when="a quick codebase overview is needed, or before creating agent configuration files" />
+ 
+----
++<BEHAVIOUR
++  avoid="guessing unverified facts; adding speculative scope"
++  always="surface assumptions; keep to the simplest adequate report; verify before concluding">
++- State ambiguities (for example, several projects in one directory) before reporting.
++</BEHAVIOUR>
+ 
+-## Phase 1: Context Gathering
++<HARD_RULES priority="hard">
++- **NEVER** modify files in the analyzed project
++- **NEVER** report a command, version, or path that was not found in the project
++</HARD_RULES>
+ 
+-Read `${CLAUDE_SKILL_DIR}/references/prompt-engineering-strategies.md` for analysis strategies.
++<PROCESS>
+ 
+-Delegate to the `artifact-analyzer` agent via the Task tool:
++  <PHASE id="1" name="context-gathering">
++  Delegate to the built-in `Explore` agent (read-only) via the Agent tool, breadth "very thorough":
++  > Analyze the project at the current working directory. Identify primary language(s) and framework(s),
++  > non-standard tooling or configuration, build/test/lint commands, and notable architectural patterns.
++  > Return structured output with file evidence: tech_stack, commands, non_standard_config, architecture_notes
++  Wait for completion. Done when all four keys are returned (or marked "none found"); keep as `project_analysis`.
++  </PHASE>
+ 
+-> Analyze the project at the current working directory. Identify:
+-> - Primary language(s) and framework(s)
+-> - Non-standard tooling or configuration
+-> - Build, test, and lint commands
+-> - Notable architectural patterns
+->
+-> Return structured output: tech_stack, commands, non_standard_config, architecture_notes
++  <PHASE id="2" name="report-generation">
++  Read `${CLAUDE_SKILL_DIR}/references/report-format.md`.
++  Using `project_analysis`, write a concise Markdown report in that format, 15–40 lines.
++  Include only content that would not be obvious to an agent reading the code
++  (deletion test, per agent-customizer's `skill-evaluation-criteria.md`):
++  - Non-standard configuration values
++  - Commands that differ from defaults
++  - Architectural decisions requiring context
++  </PHASE>
+ 
+-Wait for completion. Collect output as `project_analysis`.
++  <PHASE id="3" name="self-validation">
++  Read `${CLAUDE_SKILL_DIR}/references/report-validation-criteria.md`.
++  Check the report against every Hard Limit and Quality Check; revise and re-check, at most 3 times.
++  If a check still fails, deliver the report and list the failing checks.
++  </PHASE>
+ 
+----
+-
+-## Phase 2: Report Generation
+-
+-Using `project_analysis`, generate a concise Markdown report targeting 15–40 lines.
+-
+-Read `${CLAUDE_SKILL_DIR}/references/skill-format-reference.md` for output format guidance.
+-
+-Include only content that would not be obvious to an agent from reading the code:
+-- Non-standard configuration values
+-- Commands that differ from defaults
+-- Architectural decisions requiring context
+-
+----
+-
+-## Phase 3: Self-Validation
+-
+-Read `${CLAUDE_SKILL_DIR}/references/skill-validation-criteria.md`.
+-
+-Verify the generated report against all Hard Limits and Quality Checks. If any check fails,
+-revise the report and re-validate. Repeat up to 3 times.
++</PROCESS>
+--- /dev/null
++++ b/artifacts/reasonable-skill/references/report-format.md
+@@ -0,0 +1,23 @@
++# Project Report Format
++
++Output shape for the analysis report.
++
++## Template
++
++```markdown
++# Project Analysis: <name>
++
++## Tech Stack
++- <language / framework> (<evidence file>)
++
++## Commands
++- <build, test, or lint>: `<command>` (<evidence file>)
++
++## Non-Standard Configuration
++- <setting and value> (<evidence file>)
++
++## Architecture Notes
++- <decision and why it matters> (<evidence file>)
++```
++
++Keep all four sections. Write "None found" in a section with nothing to report.
+--- /dev/null
++++ b/artifacts/reasonable-skill/references/report-validation-criteria.md
+@@ -0,0 +1,14 @@
++# Report Validation Criteria
++
++## Hard Limits
++
++- [ ] Report is 15–40 lines
++- [ ] All four sections present: Tech Stack, Commands, Non-Standard Configuration, Architecture Notes
++- [ ] No file in the analyzed project was modified
++
++## Quality Checks
++
++- [ ] Every bullet traces to, and names, a file in the project
++- [ ] Empty sections say "None found" instead of being filled with generic content
++- [ ] No bullet restates something obvious from reading the code
++- [ ] Unresolved ambiguities are stated in the report

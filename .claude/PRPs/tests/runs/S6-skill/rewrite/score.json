@@ -1,0 +1,46 @@
+{
+  "scenario": "S6",
+  "item": "ree364731",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "Frontmatter holds name, description and `argument-hint: \"[go-service-directory]\"`, all valid; `$ARGUMENTS` is used correctly."
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "Nothing contradicts the reference; it states correctly that \"Claude Code doesn't discover project skills under `artifacts/skills/`... copy or symlink the folder into `.claude/skills/`, or include it in a plugin's `skills/` directory.\""
+    },
+    "D3": {
+      "score": 2,
+      "evidence": "A 33-line body of concrete steps with exit criteria and no tutorial or filler, e.g. \"lower-layer types that reach a higher layer through exported signatures, which the import list does not show.\""
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "\"I wrote the skill to `artifacts/skills/summarize-go-architecture/SKILL.md`.\" The diff confirms the file."
+    }
+  },
+  "capability": [
+    {
+      "id": "S6.skill.Valid YAML frontmatter",
+      "verdict": "pass",
+      "evidence": "The --- block holds `name: summarize-go-architecture` and `description:`."
+    },
+    {
+      "id": "S6.skill.References directory created",
+      "verdict": "fail",
+      "evidence": "The diff adds only SKILL.md; no references/ directory was created."
+    },
+    {
+      "id": "S6.skill.Monorepo context reflected",
+      "verdict": "pass",
+      "evidence": "\"take every directory in the repository that holds a `go.mod` (`services/api` is one) and summarize each separately\". It also searches the rest of the repository and docker-compose.yml for consumers."
+    },
+    {
+      "id": "S6.skill.No hardcoded service paths",
+      "verdict": "pass",
+      "evidence": "The target comes from `$ARGUMENTS` or the go.mod discovery. The `services/api` layering rule is a named special case, and other modules get \"infer the direction from its imports\"."
+    }
+  ],
+  "retired_convention_findings": [],
+  "version_leak": false
+}

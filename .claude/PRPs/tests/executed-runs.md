@@ -86,6 +86,10 @@ Run the judge once per scenario. Run it again on the same bundle only where two 
 `score.json` holds D1 to D5 and one verdict per capability-preservation item. To compare two versions, list the
 items where the later one is lower than the baseline and give each a reason.
 
+## Comparing a rewrite with its baseline
+
+Run the rewrite on the same cell and answers with a new `--label`, and never reuse the baseline's `--out`. Put every version of one cell into one blind bundle and judge it once, so the judge scores them in the same sitting. List each capability-preservation item where the rewrite is lower than the baseline, with a reason. To test whether a block belongs in a rewritten body, copy the plugin into a scratch directory, add the block, and pass that directory as `--plugin`; the block stays out unless its version scores higher. `.claude/PRPs/tests/runs/pilot-agent-customizer-skill.json` holds the first such comparison.
+
 ## Using a run as a gate
 
 A quality gate runs every cell of its scenarios and marks a cell GREEN when `score.json` shows every
@@ -99,6 +103,7 @@ A cell that was not run is reported `NOT RUN` with the reason, and is never coun
   no apply step to run. The runner pre-approves reading tools, `Edit`, `Write`, `Skill`, `Agent` and a few read-only
   `Bash` commands (`--allow-tool` adds one for a run); any other call is denied and listed in `meta.json` under
   `permission_denials`. Read that list before judging: a skill that could not do its work is not a valid sample.
+- A create skill proposes `.claude/skills/<name>/` by default, and a headless run cannot write there, so the scripted answers of a create cell name `artifacts/skills/` as the target (`.claude/PRPs/tests/answers/create-approve.json`). A record whose `permission_denials` lists a refused `Write` did not finish its apply step.
 - Without `--add-dir` on the plugin directory, the skill cannot read its own `references/` files, because they sit outside the project. The runner adds it.
 - `--permission-mode bypassPermissions` is not used. Claude Code's safety check refused to start it from an agent session.
 - Edits a skill makes outside the project, such as a draft in Claude Code's scratch directory, are not in `changes.diff`.

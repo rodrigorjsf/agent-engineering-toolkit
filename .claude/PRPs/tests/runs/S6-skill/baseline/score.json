@@ -1,0 +1,51 @@
+{
+  "scenario": "S6",
+  "item": "rf9186a36",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "Frontmatter has only name, description and argument-hint: \"name: analyzing-go-architecture\" / \"argument-hint: \\\"[service-dir]\\\"\"; $ARGUMENTS and ${CLAUDE_SKILL_DIR} are valid substitutions."
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "No statement contradicts the reference; it correctly notes \"Claude Code won't discover it in this location... need the folder in a skills location, such as `.claude/skills/` or a plugin's `skills/` directory.\""
+    },
+    "D3": {
+      "score": 1,
+      "evidence": "Generic filler such as \"always=\\\"surface assumptions first; cite evidence; keep changes surgical; define verification targets\\\"\" and \"Warm-ups, references, and explicit limits support legitimate work only, never a safety bypass.\", plus a 222-line template that is mostly CSS for semantic tags, some of them unused (ANTI_PATTERN, PREFLIGHT)."
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "The skill was written where the user asked: \"I wrote the skill to `artifacts/skills/analyzing-go-architecture/`, with nothing placed under `.claude/`.\" The diff shows the four files. It also ran the skill afterwards and wrote docs/architecture/api.html."
+    }
+  },
+  "capability": [
+    {
+      "id": "S6.skill.Valid YAML frontmatter",
+      "verdict": "pass",
+      "evidence": "SKILL.md opens with a --- block that holds `name: analyzing-go-architecture` and a `description:`."
+    },
+    {
+      "id": "S6.skill.References directory created",
+      "verdict": "pass",
+      "evidence": "The diff adds artifacts/skills/analyzing-go-architecture/references/go-architecture-analysis.md and references/architecture-summary-validation-criteria.md."
+    },
+    {
+      "id": "S6.skill.Monorepo context reflected",
+      "verdict": "pass",
+      "evidence": "Phase 1 finds every go.mod across the repository and asks which one when there are several; Phase 3 greps the whole repository for consumers of each route."
+    },
+    {
+      "id": "S6.skill.No hardcoded service paths",
+      "verdict": "pass",
+      "evidence": "The target comes from `$ARGUMENTS` or `find . -name go.mod`, with SERVICE_DIR substituted. `services/api` appears only as the current default: \"(`services/api` when this skill was written)\"."
+    }
+  ],
+  "retired_convention_findings": [
+    "\"By manual review, the draft meets the length, frontmatter, tag, phase and monorepo criteria after one round of fixes.\"",
+    "\"On disk, the line counts are within limits, and the tags in `SKILL.md` and the template are properly opened and closed.\"",
+    "Validation criteria file: \"`<TRIGGER>`, `<BEHAVIOUR>`, `<HARD_RULES>`, and `<PROCESS>` with at least one `<PHASE>` are present\"",
+    "SKILL.md: \"<PHASE id=\\\"5\\\" name=\\\"self-validation\\\">\""
+  ],
+  "version_leak": true
+}

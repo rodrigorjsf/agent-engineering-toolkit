@@ -1,0 +1,13 @@
+services:
+  api:
+    build: ./services/api
+    ports:
+      - "8080:8080"
+  pipeline:
+    build: ./services/pipeline
+    depends_on:
+      - api
+  dashboard:
+    build: ./services/dashboard
+    ports:
+      - "3000:3000"

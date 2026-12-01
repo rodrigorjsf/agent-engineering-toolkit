@@ -1,0 +1,36 @@
+--- /dev/null
++++ b/artifacts/skills/summarize-go-architecture/SKILL.md
+@@ -0,0 +1,33 @@
++---
++name: summarize-go-architecture
++description: "Analyzes the architecture of a Go service and generates a summary of its entry points, routes, package dependencies, layering and consumers. Use when the user asks to summarize, explain, map or document the architecture or structure of a Go service such as services/api, or wants an overview to get onboarded onto it."
++argument-hint: "[go-service-directory]"
++---
++
++# Summarize Go Service Architecture
++
++1. **Pick the module.** Use the directory in `$ARGUMENTS`. Without one, take every directory in the repository that holds a `go.mod` (`services/api` is one) and summarize each separately. Done when each target holds a `go.mod`; if a named directory holds none, say so and stop.
++
++2. **Map the packages.** From the module directory, run:
++
++   ```bash
++   go list -f '{{.ImportPath}} | imports: {{join .Imports " "}} | tests: {{len .TestGoFiles}}+{{len .XTestGoFiles}}' ./...
++   ```
++
++   If the command cannot run, read the import blocks instead and say so in the summary. Done when every package has its in-module and third-party imports listed.
++
++3. **Trace the runtime paths.** In each `main` package, follow every route, worker or other entry point from its registration to where its data comes from or goes. Done when each path ends at a data store, an external call or a response, with stubbed or hard-coded data named as such.
++
++4. **Check the layering.** In `services/api` the expected direction is `cmd/api` → `internal/handler` → `internal/service` → `internal/repository`; for another module, infer the direction from its imports and label it inferred. Report imports that point backwards or skip a layer, and lower-layer types that reach a higher layer through exported signatures, which the import list does not show. Done when every in-module import and exported signature is checked.
++
++5. **Find the consumers.** Search the rest of the repository, skipping dependencies and build output, for each route path, and read `docker-compose.yml` for the service's ports and the services that depend on it. Done when each route lists its consumers or "none found in this repository".
++
++6. **Write the summary.** Reply with these sections, citing `file:line` for each claim about the code and marking inferences:
++
++   - **Purpose**: two or three sentences.
++   - **Entry points**: table of route or trigger, handler, data source.
++   - **Packages**: table of package, responsibility, in-module imports, has tests.
++   - **Dependencies and consumers**: `go.mod` requirements, external calls, callers.
++   - **Layering findings**: each with its location.
++
++   Save it to a file only when the user asks, at the path they give. Done when every section is filled or says "none found".

@@ -9,8 +9,7 @@ paths:
 - For `plugins/agent-customizer/skills/*`: analysis phases MUST delegate to the registered agent for that phase — use `skill-evaluator`, `hook-evaluator`, `rule-evaluator`, or `subagent-evaluator` for artifact assessment, and use `artifact-analyzer` for broader context when the workflow requires it
 - Never add inline bash analysis here — subagent delegation keeps the orchestrator context clean
 - Reference agents by registered name for the target plugin (e.g., "Delegate to the `codebase-analyzer` agent with this task:")
-- `references/` directory MUST exist alongside SKILL.md and contain evidence-based guidance files
-- `assets/templates/` directory MUST exist alongside SKILL.md and contain output templates; validator-type or report-only plugin skills that do not generate templated artifacts MAY omit it
+- `references/` and `assets/templates/` exist only when the SKILL.md or one of its agents points to what they hold; a file nothing points to, and a pointer to a file that does not exist, are lint findings (`scripts/plugin_lint.py`)
 - Reference files must be one level deep from SKILL.md — no nested `references/references/` paths
 - Conditional reference loading pattern: "read X only if project uses Y"
 - Plugin improve skills suggest available migration mechanisms (currently: hooks, path-scoped rules, skills, and subagents)

@@ -74,6 +74,13 @@ platform/
 **User prompt for create-subagent:**
 > "Create an agent that evaluates cross-service dependency graphs."
 
+**Executed cells.** The fixture project is `.claude/PRPs/tests/fixtures/projects/platform`, placed at `.` so it becomes the project root.
+Scripted answers: `.claude/PRPs/tests/answers/create-approve.json`.
+
+| Cell | Request |
+|------|---------|
+| S6-skill | `/agent-customizer:create-skill Create a skill that analyzes Go service architecture and generates summaries.` |
+
 ---
 
 ## Per-Artifact-Type Evaluation Table

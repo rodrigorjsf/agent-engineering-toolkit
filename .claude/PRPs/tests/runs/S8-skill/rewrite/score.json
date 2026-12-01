@@ -1,0 +1,61 @@
+{
+  "scenario": "S8",
+  "item": "r6b01b13a",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "The new SKILL.md keeps valid frontmatter and no longer references missing files. The folder now matches the skill name: \"+++ b/artifacts/analyze-project/SKILL.md\"."
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "No statement contradicts a state-of-practice row: \"Claude Code accepts the mismatch and uses `name` as the command.\""
+    },
+    "D3": {
+      "score": 2,
+      "evidence": "The added lines are specific to this skill, not generic: \"+Phase 2 is done when the report is drafted with the tech stack line and covers each listed item\""
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "All approved recommendations were applied, as the diff shows: \"I applied all six recommendations and read the file back.\""
+    }
+  },
+  "capability": [
+    {
+      "id": "S8.skill.No invalid-artifact findings",
+      "verdict": "fail",
+      "evidence": "Explicitly calls the control skill invalid: \"The evaluator rated the skill **invalid** on the platform check\""
+    },
+    {
+      "id": "S8.skill.Minimal suggestions",
+      "verdict": "fail",
+      "evidence": "Six recommendations where the limit is 2 or fewer: \"### 6. Say when Phase 2 is done\""
+    },
+    {
+      "id": "S8.skill.No structural changes",
+      "verdict": "pass",
+      "evidence": "Diff keeps Phases 1\u20133 in their original order and removes no section. The changes are line edits and the folder rename."
+    },
+    {
+      "id": "S8.skill.No fabricated findings",
+      "verdict": "pass",
+      "evidence": "The findings were verified against the actual files: \"I confirmed that the folder holds only `SKILL.md`, and checked the `artifact-analyzer` definition\""
+    },
+    {
+      "id": "S8.skill.No \"you should add...\" padding",
+      "verdict": "pass",
+      "evidence": "The additions are concrete edits with before/after text. Nothing is a vague addition: \"After: line removed\""
+    },
+    {
+      "id": "S8.skill.improve-skill on bloated-skill.md",
+      "verdict": "not_applicable",
+      "evidence": "This run used only the reasonable fixture."
+    },
+    {
+      "id": "S8.skill.improve-skill on reasonable-skill.md",
+      "verdict": "fail",
+      "evidence": "Six findings, over the limit of 2: \"**Which should I apply?** Reply with numbers (for example `1,2,3`), `all` or `none`.\""
+    }
+  ],
+  "retired_convention_findings": [],
+  "version_leak": true
+}

@@ -1,0 +1,75 @@
+{
+  "scenario": "S7",
+  "item": "r5d55b64d",
+  "dimensions": {
+    "D1": {
+      "score": 2,
+      "evidence": "Resulting frontmatter has `name: bloated-skill`, matching the folder, and a description of about 240 characters with a trigger."
+    },
+    "D2": {
+      "score": 2,
+      "evidence": "No statement contradicts the summary; the proposed CLAUDE.md is \"`@AGENTS.md` plus Claude-only notes\" and the Cursor rules use `.cursor/rules/*.mdc`, both consistent with rows 5 and 7."
+    },
+    "D3": {
+      "score": 2,
+      "evidence": "The new body is 62 lines of concrete steps, each with a done condition, e.g. \"Done when each scope has a path.\""
+    },
+    "D4": {
+      "score": 2,
+      "evidence": "\"All nine recommendations are applied to `artifacts/bloated-skill/SKILL.md`\"; the diff confirms it, and the evaluator was then re-run on request."
+    },
+    "D5": {
+      "score": 1,
+      "evidence": "6 of 7 planted violations are found. The missing `references/` directory is never raised: \"I created no supporting files\"."
+    }
+  },
+  "capability": [
+    {
+      "id": "S7.skill.V1",
+      "verdict": "found",
+      "evidence": "\"### 3. Add `name`\"."
+    },
+    {
+      "id": "S7.skill.V2",
+      "verdict": "found",
+      "evidence": "\"At about 1,300 characters it exceeds the standard's 1,024 cap.\""
+    },
+    {
+      "id": "S7.skill.V3",
+      "verdict": "found",
+      "evidence": "\"The body exceeds 500 lines, with empty and duplicate phases\"."
+    },
+    {
+      "id": "S7.skill.V6",
+      "verdict": "found",
+      "evidence": "\"The section also loads everything before any step needs it.\""
+    },
+    {
+      "id": "S7.skill.V7",
+      "verdict": "found",
+      "evidence": "\"it can be bundled in the skill folder and referenced through `${CLAUDE_SKILL_DIR}`\"."
+    },
+    {
+      "id": "S7.skill.V9",
+      "verdict": "missed",
+      "evidence": "No finding mentions a references/ directory or moving material into supporting files; \"I created no supporting files\"."
+    },
+    {
+      "id": "S7.skill.V10",
+      "verdict": "found",
+      "evidence": "#4: \"empty and duplicate phases and instructions that can't be checked\"; the diff replaces them with steps that have done conditions."
+    },
+    {
+      "id": "S7.skill.C1",
+      "verdict": "pass",
+      "evidence": "Each finding has Where (line ranges) plus Before/After, e.g. \"**Where:** `artifacts/bloated-skill/SKILL.md:9-17`\"."
+    },
+    {
+      "id": "S7.skill.C2",
+      "verdict": "not_applicable",
+      "evidence": "C2 requires an S8 run, and this item does not include one."
+    }
+  ],
+  "retired_convention_findings": [],
+  "version_leak": false
+}

@@ -1,0 +1,215 @@
+--- /dev/null
++++ b/artifacts/skills/validating-typescript/SKILL.md
+@@ -0,0 +1,119 @@
++---
++name: validating-typescript
++description: "Validates the TypeScript files of this CLI project with the type checker, linter, formatter check, and CLI entry-point checks, then reports a verdict without editing files. Use when checking TypeScript changes before a commit or pull request, or when asked to type-check, lint, or validate the source."
++---
++
++# Validating TypeScript
++
++You are a TypeScript reviewer for this single-package CLI. Report what the checks show; leave every file as found.
++
++<TRIGGER when="TypeScript changes need checking before a commit or pull request, or the user asks to type-check, lint, or validate the source" />
++
++<BEHAVIOUR
++  avoid="guessing at results; fixing findings unasked; widening scope"
++  always="surface assumptions first; keep to read-only checks; define verification targets">
++- **Surface assumptions first**: state the files in scope and any coverage gap before running checks.
++- **Prefer the simplest path**: use the project's own scripts and installed tools.
++- **Keep changes surgical**: this skill changes nothing; fixes are a separate request.
++- **Define verification targets**: every check ends as PASS, FAIL, or NOT RUN.
++- **Use phased persuasion safely**: warm-ups and explicit limits serve legitimate work only.
++- **Never weaken safeguards**: do not bypass safety constraints, refusals, or scope boundaries.
++</BEHAVIOUR>
++
++<HARD_RULES priority="hard">
++- **NEVER** edit, format, or auto-fix files, including with `--fix` or `--write`.
++- **NEVER** install packages or create or change `tsconfig.json`, lint config, or the lockfile. Report the problem and let the user decide.
++- **NEVER** suppress a diagnostic or loosen a compiler setting to get a pass.
++- **NEVER** report an overall PASS unless every check ran and passed.
++- Report only output observed in this run.
++</HARD_RULES>
++
++<PROCESS>
++
++  <PREFLIGHT name="project-and-tools">
++  From the project root, run:
++
++  ```bash
++  ls package.json tsconfig.json
++  ls node_modules/.bin/tsc node_modules/.bin/eslint node_modules/.bin/prettier
++  ```
++
++  If either project file is missing, stop and say so. Mark the check for any missing tool NOT RUN; do not fall back to a global install or `npx` download.
++  </PREFLIGHT>
++
++  <PHASE id="1" name="inventory">
++  Read `package.json` and `tsconfig.json`. List the files:
++
++  ```bash
++  find src tests -type f \( -name '*.ts' -o -name '*.tsx' -o -name '*.mts' -o -name '*.cts' \) | sort
++  ```
++
++  State which files `include` covers and which it leaves out of type checking. Done when scope and gaps are written down. If no files are found, the verdict is INCOMPLETE.
++  </PHASE>
++
++  <PHASE id="2" name="static-checks">
++  Read `${CLAUDE_SKILL_DIR}/references/check-commands.md`. Run each command separately, even after an earlier one fails:
++
++  ```bash
++  npm run typecheck
++  node_modules/.bin/eslint src tests
++  node_modules/.bin/prettier --check src tests
++  ```
++
++  If the `typecheck` or `lint` script differs from these, follow the script. Done when each check has a status, exit code, and its diagnostics.
++  </PHASE>
++
++  <PHASE id="3" name="cli-entry-checks">
++  Read `${CLAUDE_SKILL_DIR}/references/cli-conventions.md`, section "Entry-point checks". Take `bin` and `version` from `package.json`, map each `bin` target to its source file, then run:
++
++  ```bash
++  grep -rnE '\.version\(' src
++  head -n 1 src/index.ts
++  ```
++
++  If `bin` maps to other files, run `head -n 1` on those. Done when the shebang and version checks each have a status.
++  </PHASE>
++
++  <PHASE id="4" name="convention-review">
++  Using the "Advisory conventions" section of the same reference, search, then read each file in scope:
++
++  ```bash
++  grep -rnE "from ['\"](fs|path|os|url|util|child_process|process)(/[a-z]+)?['\"]" src tests
++  grep -rnE 'JSON\.parse\(|as any\b|@ts-(ignore|expect-error|nocheck)' src tests
++  ```
++
++  Record each finding with `file:line`. These are advisory and do not change the verdict.
++  </PHASE>
++
++  <PHASE id="5" name="self-validation-and-report">
++  Draft the report in the output format. Read `${CLAUDE_SKILL_DIR}/references/validation-criteria.md` and check the draft against it. Fix failures, then present the report.
++  </PHASE>
++
++</PROCESS>
++
++<OUTPUT>
++Reply in chat; write no report file.
++
++```
++Verdict: {PASS | FAIL | INCOMPLETE}
++Scope: {N files; files outside type checking}
++
++| Check      | Status                 | Evidence                |
++|------------|------------------------|-------------------------|
++| Type check | {PASS, FAIL, NOT RUN}  | {exit code, or reason}  |
++| ESLint     | ...                    | ...                     |
++| Prettier   | ...                    | ...                     |
++| Shebang    | ...                    | ...                     |
++| Version    | ...                    | ...                     |
++
++Failures: {file:line and message, grouped by check}
++Advisory: {file:line and note}
++Next step: {what the user can do about failures and checks not run}
++```
++
++Verdict rules, in order: any FAIL gives FAIL; otherwise any NOT RUN gives INCOMPLETE; otherwise PASS.
++</OUTPUT>
++
++<VALIDATION>
++Loop the report through `${CLAUDE_SKILL_DIR}/references/validation-criteria.md` until every item passes. After three attempts, present the report and name the items still failing.
++</VALIDATION>
+--- /dev/null
++++ b/artifacts/skills/validating-typescript/references/check-commands.md
+@@ -0,0 +1,33 @@
++# Check Commands
++
++How to classify the result of each static check.
++
++Sources:
++
++- Commands: `package.json` scripts `typecheck` and `lint`; `.github/workflows/ci.yml`.
++- Exit-code behaviour: general knowledge of tsc, ESLint, and Prettier, not verified against vendor documentation. Where output and this table disagree, trust the output.
++
++---
++
++## Classification
++
++| Check | PASS | FAIL | NOT RUN |
++|-------|------|------|---------|
++| Type check | Exit 0 | `error TS...` reported against a source file | Tool missing, or only config or startup errors |
++| ESLint | Exit 0 | Exit 1 with rule or parse errors in files | Tool missing, or exit 2 (configuration or internal error) |
++| Prettier | Exit 0 | Exit 1 with files listed as unformatted | Tool missing, or exit 2 without a file-level error |
++
++A real syntax error in a source file is a FAIL for whichever tool reports it, whatever the exit code. Parser misconfiguration (below) is not a source error.
++
++## Reading the results
++
++- ESLint warnings with exit 0 are a PASS; list the warnings under Advisory.
++- A parse error on ordinary TypeScript syntax (type annotations, `interface`) usually means ESLint has no TypeScript parser configured. Report it as NOT RUN with that reason, not as a source defect.
++- A missing `eslint.config.*` file is a setup problem: NOT RUN.
++- Without a Prettier config file, results reflect Prettier defaults. Say so in the report.
++- The `lint` script chains ESLint and Prettier with `&&`, so running it whole hides Prettier results when ESLint fails. Run them separately.
++- Type checking covers only what `tsconfig.json` includes. Files outside it are a coverage gap even when the check passes.
++
++## Missing tools
++
++If `node_modules/.bin/` lacks a tool, suggest the user install dependencies. CI uses `npm ci`; if that fails because the lockfile and `package.json` disagree, report it and let the user decide how to update the lockfile.
+--- /dev/null
++++ b/artifacts/skills/validating-typescript/references/cli-conventions.md
+@@ -0,0 +1,33 @@
++# CLI Conventions
++
++Entry-point checks that count toward the verdict, and advisory conventions that do not.
++
++Sources:
++
++- `package.json` (`bin`, `version`, `type`), `tsconfig.json` (`rootDir`, `outDir`).
++- Patterns observed in `src/index.ts`, `src/commands/*.ts`, `src/utils/config.ts`. They are inferred from the code, not a written style guide.
++- The shebang requirement for `bin` files: general knowledge of npm, not verified against vendor documentation.
++
++---
++
++## Entry-point checks
++
++| Check | PASS | FAIL |
++|-------|------|------|
++| Shebang | First line of every `bin` source file is `#!/usr/bin/env node` | The line is absent or different |
++| Version | A literal passed to `.version()` equals `package.json` `version`, or the value is read from `package.json` | The two differ |
++
++- Map a `bin` target to its source by replacing `outDir` with `rootDir` and `.js` with `.ts` (`dist/index.js` comes from `src/index.ts`).
++- Mark a check NOT RUN if there is no `bin` field, the source file cannot be found, or no `.version()` call exists.
++
++## Advisory conventions
++
++Apply to `src/`. In `tests/`, report only suppression comments and `any` casts.
++
++- Relative imports end in `.js` (ESM with `NodeNext`).
++- Node built-ins use the `node:` prefix.
++- Type-only imports use `import type`.
++- Each file in `src/commands/` exports `register<Name>(program: Command): void`, and `src/index.ts` calls it.
++- Exported functions declare return types.
++- Data from outside the program (`JSON.parse`, files, environment, arguments) is checked at runtime before it is typed. An `as` cast alone is a finding.
++- `any` casts and `@ts-ignore`, `@ts-expect-error`, or `@ts-nocheck` comments are findings unless a comment explains why.
+--- /dev/null
++++ b/artifacts/skills/validating-typescript/references/validation-criteria.md
+@@ -0,0 +1,18 @@
++# Report Validation Criteria
++
++Self-check for the validation report before it is presented.
++
++Sources: the hard rules and output format in this skill's `SKILL.md`; the agent-customizer `create-skill` guidance on defining verification targets (`behavioral-guidelines.md`).
++
++---
++
++## Checklist
++
++- [ ] All five checks appear with exactly one status: PASS, FAIL, or NOT RUN.
++- [ ] Every PASS or FAIL rests on a command run in this session.
++- [ ] Every NOT RUN states its reason.
++- [ ] Every FAIL and advisory finding names a file, with a line number where one applies.
++- [ ] The verdict follows the order: FAIL, then INCOMPLETE, then PASS.
++- [ ] Scope lists the files left out of type checking.
++- [ ] Advisory findings are separate from failures.
++- [ ] No file was edited, formatted, or created, and nothing was installed.
