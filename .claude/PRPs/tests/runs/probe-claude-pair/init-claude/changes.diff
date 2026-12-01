@@ -1,0 +1,28 @@
+--- /dev/null
++++ b/CLAUDE.md
+@@ -0,0 +1,25 @@
++# myapp: command line tool that converts CSV exports into normalized JSON
++
++## Tooling
++
++- Package manager: `uv`
++- Setup: `uv sync`
++
++CI runs these checks, in this order:
++
++- Lint: `uv run ruff check .`
++- Format check: `uv run ruff format --check .`
++- Typecheck: `uv run mypy src` (CI does not type-check `tests`)
++- Test: `uv run pytest`
++
++Non-default config:
++
++- Ruff: `line-length = 120`
++- mypy: `strict = true`
++- pytest: `addopts = "--cov=src"`, so every run collects coverage
++
++## Critical Constraints
++
++- The CLI has a 200 ms start-up budget: import heavy modules inside the functions that use them, not at module top
++- Sample CSV files under `tests/` come from a partner system: never reformat them
++- The version is declared in both `pyproject.toml` and `src/myapp/__init__.py`; change both together

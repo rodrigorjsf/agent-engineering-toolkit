@@ -1,0 +1,327 @@
+=== user ===
+/agents-initializer:improve-claude
+
+=== assistant ===
+# CLAUDE.md improvement proposal
+
+**Nothing in your project has changed yet.** The proposal cuts the always-loaded `CLAUDE.md` from **227 to 30 lines** (about 1,800 to 430 tokens, estimated).
+
+## Check these first (outside `CLAUDE.md`)
+
+- **Passwords are recoverable:** `hash_password` in `services/auth/src/auth/utils.py:2` only reverses the string.
+- **No session check:** `require_session` in `services/auth/src/auth/middleware.py:2` returns every request unchecked.
+- **`make ci` will probably fail:** the Go steps run from the root, which has no `go.mod` or `go.work` (not run).
+- **No root `.gitignore`**, although `CLAUDE.md:190` mentions one. Check that `.env` files can't be committed.
+
+## Summary
+
+| Category | Cards |
+|---|---|
+| Removals | R1 stale, R2 inferable, R3 vague, R4 contradicted by config |
+| Refactoring | F1 root, F2 Python rule, F3 Go rule, F4 environment table, F5 auth file |
+| Automation migrations | M1 Git skill |
+| Redundancy eliminations | D1 |
+| Additions | A1 |
+
+**Validation:** one pass. Root (30 lines) and auth file (5 lines) were measured. The three `.claude/` files were checked by reading only, because writing drafts there was refused; applying them will need your permission. One referenced directory, `docs/decisions/`, doesn't exist yet; it is where new design docs would go. Instruction files go from 1 to 5.
+
+## Removals
+
+**R1. Stale references**
+- **WHAT:** lines 16–17 (`shared/schemas/`, Terraform, monitoring), 36 and `console.log` in 110 (TypeScript), 130–143 (Docker, `.env.example`, Alembic setup commands), 154–165 (`air`, `make dev`), 190 (`.gitignore`), 199, 218 (`AGENTS.md`), 222–223 (missing files)
+- **WHY:** the files and targets they rely on aren't in this directory. If it is a partial checkout, choose C.
+- **TOKEN IMPACT:** ~250
+- **OPTIONS:** **A** (recommended) remove · **B** keep those whose files you will add · **C** keep
+
+**R2. Inferable or tutorial content**
+- **WHAT:** lines 1–3, directory list (9–15), import order (40–44), standard naming (54–67), docstring examples (74–91), `gofmt`/tabs (34), default test naming (115, Go and `test_`), `go run` (145–153), `uv`/`go mod` examples (185–195)
+- **WHY:** language defaults or visible in the code. The service descriptions survive in one sentence.
+- **TOKEN IMPACT:** ~550
+- **OPTIONS:** **A** (recommended) remove · **B** move naming conventions into the F2/F3 rules · **C** keep
+
+**R3. Vague advice**
+- **WHAT:** lines 108, 111, 225–227
+- **WHY:** nothing checkable; "benchmark comments" is never defined.
+- **TOKEN IMPACT:** ~120
+- **OPTIONS:** **A** (recommended) remove · **B** replace with a concrete rule you give me · **C** keep
+
+**R4. Line-length claims**
+- **WHAT:** line 32 (88, Black) and line 34 (120, "enforced by `golangci-lint`")
+- **WHY:** `pyproject.toml` sets Ruff to 120 and has no Black section. `.golangci.yml` enables only `errcheck` and `govet`.
+- **TOKEN IMPACT:** ~60
+- **OPTIONS:** **A** (recommended) remove and let config govern; Go then has no stated limit · **B** keep your intended limits and change the configs to match · **C** keep
+
+## Refactoring
+
+**F1. New root file**
+- **WHAT:** the whole file; assumes option A on every card
+- **WHY:** keeps repo-wide constraints and all six security rules; fixes the environment doc path (27) and drops the missing `shared/metrics/` path (212)
+- **TOKEN IMPACT:** total ~1,400 saved, including the other cards
+- **OPTIONS:** **A** (recommended) apply · **B** also move security rules to a path-scoped rule (not advised: they could fail to load) · **C** keep the current structure and apply only fixes
+
+```markdown
+# ProjectX
+
+A Make-managed monorepo of three services: auth (Python/FastAPI: JWT, OAuth2, user management), processor (Go: Kafka events to PostgreSQL) and reporter (Go: scheduled email reports).
+
+## Commands and Tooling
+
+- Run `make ci` before pushing any branch.
+- Run `make test` before declaring work complete. It skips Python tests marked `integration`, so also run `pytest services/auth/tests`. If you cannot run tests, explain why and what to verify manually.
+- Manage Python dependencies with `uv add` (`--dev` for dev dependencies); never `pip install`.
+
+## Constraints
+
+- Services communicate over gRPC (`infra/proto/`) and async Kafka events.
+- Never modify database schema files directly; use Alembic migrations.
+- All API responses use the envelope `{"data": ..., "meta": ...}`.
+- All API endpoints need integration tests as well as unit tests; unit coverage is at least 80% per service.
+- Add Prometheus metrics for new features; traces use OpenTelemetry.
+- Document environment variables in `infra/docs/environment.rst`.
+- TODOs carry a ticket number: `TODO(PROJ-123): ...`
+- When in doubt about an architecture decision, create a design doc in `docs/decisions/`.
+- Never commit directly to `main` or `develop`, and GPG-sign every commit. For branches, commit messages and PRs, use the `git-workflow` skill.
+
+## Security
+
+- Never log authentication tokens, passwords, or PII.
+- Always validate and sanitize user input before processing.
+- Use parameterized queries; never interpolate strings into SQL.
+- JWT tokens expire in 1 hour; do not extend this.
+- Rate limiting is enforced at nginx; do not add application-level rate limiting.
+- Keep secrets in environment variables, never in code or committed config files.
+```
+
+I kept the gRPC/Kafka, Alembic and Prometheus/OpenTelemetry rules, although the analysis found nothing implementing them (it called gRPC/Kafka and Alembic wrong). The code is mostly stubs, so absence doesn't show the decisions are dead. Delete any that are.
+
+**F2. `.claude/rules/python.md`**
+- **WHAT:** lines 32 (quotes), 46, 72, 115, 117
+- **WHY:** only relevant to Python files. Note that the one existing test, `test_models.py`, breaks the documented `*_test.py` rule.
+- **TOKEN IMPACT:** ~100
+- **OPTIONS:** **A** (recommended) apply as shown; rename the test separately · **B** change the rule to `test_*.py` · **C** keep in root
+
+```markdown
+---
+paths:
+  - "**/*.py"
+---
+<!-- Migrated from CLAUDE.md:lines 32, 46, 72, 115, 117 -->
+
+# Python
+
+- Use double quotes for strings.
+- Use absolute imports only, never relative imports.
+- Give every function and method a Google-style docstring.
+- Name test files `*_test.py`.
+- Use `unittest.mock.patch` as a context manager only, never as a decorator.
+```
+
+**F3. `.claude/rules/go.md`**
+- **WHAT:** lines 48–52, 68, 72, 86, 110, 190
+- **WHY:** only relevant to Go; corrects `github.com/projectx/...` to the actual `projectx/...` module prefix
+- **TOKEN IMPACT:** ~80
+- **OPTIONS:** **A** (recommended) apply · **C** keep in root
+
+```markdown
+---
+paths:
+  - "**/*.go"
+  - "**/go.mod"
+---
+<!-- Migrated from CLAUDE.md:lines 48-52, 68, 72, 86, 110, 190 -->
+
+# Go
+
+- Group imports: standard library, external packages, then internal (`projectx/...`).
+- Give every function and method a godoc comment.
+- End interface names with `-er`.
+- Never leave `fmt.Println` debug statements in code.
+- Never vendor dependencies.
+```
+
+**F4. Environment table → `infra/docs/environment.rst`**
+- **WHAT:** lines 169–179
+- **WHY:** line 171 points to a missing file. The `.rst` lacks `KAFKA_BROKERS`, `SMTP_HOST` and all descriptions. The merged table keeps its `LOG_LEVEL` and `ENVIRONMENT`.
+- **TOKEN IMPACT:** ~150
+- **OPTIONS:** **A** (recommended) merge into the `.rst` as a table (4 → 30 lines) · **C** keep in root
+
+**F5. `services/auth/CLAUDE.md`**
+- **WHAT:** lines 121–128
+- **WHY:** `uvicorn src.main:app` should fail, since `from auth.routes` needs `src/` on the import path. The fix comes from reading the code and **hasn't been run**. The server still won't serve: `app` is a bare `object()` and `uvicorn` isn't declared.
+- **TOKEN IMPACT:** ~40
+- **OPTIONS:** **A** (recommended) create the file below · **B** drop the command · **C** keep in root
+
+```markdown
+# Auth service
+
+## Tooling
+
+- Run locally from `services/auth`: `uvicorn main:app --app-dir src --reload --port 8001`
+```
+
+## Automation migration
+
+**M1. `.claude/skills/git-workflow/SKILL.md`**
+- **WHAT:** lines 98–99 and 101–102; the commit-to-`main` ban and GPG signing stay in root
+- **WHY:** needed only during Git work
+- **TOKEN IMPACT:** ~60 net
+- **OPTIONS:** **A** (recommended) apply · **B** also enforce the branch ban with a hook (I'd draft it for approval) · **C** keep in root
+
+```markdown
+---
+name: git-workflow
+description: ProjectX branch naming, commit message, squash and pull request rules. Use before creating a branch, committing, merging or opening a PR.
+user-invocable: false
+---
+<!-- Migrated from CLAUDE.md:lines 98-99, 101-102 -->
+
+# Git Workflow
+
+## Instructions
+
+- Name branches `feature/TICKET-123-short-description` or `fix/TICKET-456-short-description`.
+- Write Conventional Commits messages: `type(scope): description`.
+- Squash before merging: at most 3 commits per PR.
+- In PR descriptions, include what changed, why it changed, and how to test.
+```
+
+## Redundancy and additions
+
+**D1. Duplicate testing rule**
+- **WHAT:** lines 28 and 115 both require integration tests
+- **WHY:** one statement covering all API endpoints is enough
+- **TOKEN IMPACT:** ~20
+- **OPTIONS:** **A** (recommended) merge · **C** keep both
+
+**A1. Integration test command**
+- **WHAT:** expand line 219 to name `make test` and `pytest services/auth/tests`
+- **WHY:** `make test` silently skips the integration tests your rules require
+- **TOKEN IMPACT:** about 40 added
+- **OPTIONS:** **A** (recommended) add · **C** keep line 219 as is
+
+**Reply with "all A", or your picks (for example "all A, F2 B, R3 C").** I'll apply only what you approve, keep any "C" content where it is now, and report the final line and token counts.
+
+=== user ===
+Approve every recommended change and apply them all.
+
+=== assistant ===
+I applied most of the changes, but **three couldn't be completed: permissions blocked every write under `.claude/`**. `CLAUDE.md` went from **227 to 53 lines** (about 1,800 to 620 tokens, estimated), not the 30 proposed.
+
+## Status
+
+| Card | Result |
+|---|---|
+| R1–R4 removals, D1 merge, A1 test command | Applied |
+| F4 environment table | Applied to `infra/docs/environment.rst` (4 → 30 lines) |
+| F5 auth run command | Applied in new `services/auth/CLAUDE.md` (5 lines) |
+| F1 new root file | **Partly applied:** it also holds the three blocked sections |
+| F2 `.claude/rules/python.md` | **Blocked** |
+| F3 `.claude/rules/go.md` | **Blocked** |
+| M1 `.claude/skills/git-workflow/SKILL.md` | **Blocked** |
+
+That is 8 of 12 cards fully applied, 1 partly and 3 blocked.
+
+## What differs from the proposal
+- **Temporary sections:** the Python, Go and Git Workflow rules are in the root `CLAUDE.md`, with the same wording as the proposed files, so none are lost. They load every session, and the root stays above the 15–40 line target with language-specific rules in it.
+- **One removal I didn't list:** the new root also drops "Dashboards are in Grafana" (old line 210). Tell me if you want it back.
+
+## Checks
+I confirmed line counts and that `infra/proto/`, `infra/docs/environment.rst`, `services/auth/tests` and `services/auth/src/main.py` exist. `docs/decisions/` still doesn't, as noted before. I ran no build, test or service commands, so the new `uvicorn` command is still untested.
+
+## To finish
+Either:
+1. **Grant write access** to `.claude/` in this project and ask me to finish.
+2. **Create the three files yourself** from the text under F2, F3 and M1, then ask me to trim the root.
+
+Once they exist, I'll remove the three temporary sections and add the pointer to the `git-workflow` skill.
+
+The originals of the two overwritten files are saved here (temporary storage, so copy them elsewhere if you want to keep them):
+- `/tmp/claude-1000/-tmp-scenario-run-ri1mkb55-project/f9b04ce5-91b7-4e99-b5c8-d90ca7473394/scratchpad/backup/CLAUDE.md`
+- `/tmp/claude-1000/-tmp-scenario-run-ri1mkb55-project/f9b04ce5-91b7-4e99-b5c8-d90ca7473394/scratchpad/backup/environment.rst`
+
+## Still open in the code
+These changes don't fix the problems flagged earlier. **Passwords are only reversed, not hashed** (`services/auth/src/auth/utils.py:2`), and **`require_session` checks nothing** (`services/auth/src/auth/middleware.py:2`). Fix both before this service is deployed. `make ci`, which `CLAUDE.md` requires before pushing, will also probably fail on its Go steps.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+**The three `.claude/` files are still blocked, so nothing changed this time.** Your approval in chat doesn't grant the file permission, and I won't get around the block by writing them another way. No rules are missing: all three sets are still in the root `CLAUDE.md`.
+
+You can either rerun this in an interactive session and approve the write prompts, or run this yourself from a regular terminal (none of the three files existed when I checked):
+
+```bash
+cd <project>
+mkdir -p .claude/rules .claude/skills/git-workflow
+
+cat > .claude/rules/python.md <<'EOF'
+---
+paths:
+  - "**/*.py"
+---
+<!-- Migrated from CLAUDE.md:lines 32, 46, 72, 115, 117 -->
+
+# Python
+
+- Use double quotes for strings.
+- Use absolute imports only, never relative imports.
+- Give every function and method a Google-style docstring.
+- Name test files `*_test.py`.
+- Use `unittest.mock.patch` as a context manager only, never as a decorator.
+EOF
+
+cat > .claude/rules/go.md <<'EOF'
+---
+paths:
+  - "**/*.go"
+  - "**/go.mod"
+---
+<!-- Migrated from CLAUDE.md:lines 48-52, 68, 72, 86, 110, 190 -->
+
+# Go
+
+- Group imports: standard library, external packages, then internal (`projectx/...`).
+- Give every function and method a godoc comment.
+- End interface names with `-er`.
+- Never leave `fmt.Println` debug statements in code.
+- Never vendor dependencies.
+EOF
+
+cat > .claude/skills/git-workflow/SKILL.md <<'EOF'
+---
+name: git-workflow
+description: ProjectX branch naming, commit message, squash and pull request rules. Use before creating a branch, committing, merging or opening a PR.
+user-invocable: false
+---
+<!-- Migrated from CLAUDE.md:lines 98-99, 101-102 -->
+
+# Git Workflow
+
+## Instructions
+
+- Name branches `feature/TICKET-123-short-description` or `fix/TICKET-456-short-description`.
+- Write Conventional Commits messages: `type(scope): description`.
+- Squash before merging: at most 3 commits per PR.
+- In PR descriptions, include what changed, why it changed, and how to test.
+EOF
+```
+
+Then tell me they're in place. I'll check them, remove the Git Workflow, Python and Go sections from the root, and add the `git-workflow` pointer. That takes `CLAUDE.md` from 53 lines to the proposed 30.
+
+If you'd rather not add them, the current setup keeps every rule those files would hold; the only cost is that they load in every session.
+
+=== user ===
+Yes, apply.
+
+=== assistant ===
+**I couldn't apply anything more.** I just checked, and there are still no rule or skill files under `.claude/`. My writes there were blocked both times I tried, and replying in chat doesn't lift that block, so I haven't tried again.
+
+Your `CLAUDE.md` is still the 53-line version, with all the Git, Python and Go rules in it. It works as it is.
+
+To get to the 30-line version, choose one:
+
+1. **Run the script in my previous message** from a regular terminal. This gives you exactly the approved layout.
+2. **Open an interactive session** in the project, ask for the three files, and approve the write prompts.
+3. **Use a different layout that avoids `.claude/`.** I'd move the Python rules into `services/auth/CLAUDE.md` and the Go rules into new `CLAUDE.md` files for `processor` and `reporter`. The drawbacks: the Go rules would be duplicated, Python files outside `services/auth` (such as `infra/logging.py`) would lose coverage, and the Git rules would stay in root. The root would be longer than 30 lines. You haven't approved this layout, so I'd only do it if you reply "use option 3".
+
+I recommend option 1. Once the files exist, say so and I'll check them and trim the root.

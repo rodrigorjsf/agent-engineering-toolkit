@@ -604,9 +604,9 @@
   ],
   "iterations": [
     {
-      "version": "e2bc272",
+      "version": "0d8cc62",
       "finding": "The first judged rewrite lost the two-approval rule and the pre-commit lint rule in S3 (S3.agents.Critical info preserved pass to fail in two of three runs). The evaluator listed 'enforced elsewhere ... or should' and flagged a mixed block as vague, with reasons no file supported.",
-      "fix": "844a56d: Enforced elsewhere needs a check in the repository, each instruction is judged on its own, a rule about people or process that no file contradicts passes, and the evaluator reports only changes it would recommend applying. The improve cells and their ablations were re-run and re-judged; the earlier runs are not stored.",
+      "fix": "c57e2e3: Enforced elsewhere needs a check in the repository, each instruction is judged on its own, a rule about people or process that no file contradicts passes, and the evaluator reports only changes it would recommend applying. The improve cells and their ablations were re-run and re-judged; the earlier runs are not stored.",
       "result": "S3 Critical info preserved passes in every run after the fix. S3 D3 went from 2 to 1 because generic lines such as 'Avoid magic numbers' stay in the root file."
     }
   ],
@@ -634,11 +634,15 @@
     },
     {
       "cell": "S1-agents",
-      "limit": "Commit 1961ff0 reworded the S1 row 'No default commands documented' after the baseline was captured. Baseline and rewrite were judged against the current file."
+      "limit": "Commit 7b374f2 reworded the S1 row 'No default commands documented' after the baseline was captured. Baseline and rewrite were judged against the current file."
     }
   ],
+  "claude_pair_probe_runs": {
+    "init-claude": ".claude/PRPs/tests/runs/probe-claude-pair/init-claude: python-cli fixture, init-python-cli.json, exit 0, writes CLAUDE.md of 25 lines",
+    "improve-claude": ".claude/PRPs/tests/runs/probe-claude-pair/improve-claude: projectx fixture with bloated-claude-md.md as CLAUDE.md, approve-all.json, exit 0, CLAUDE.md goes from 227 to 53 lines"
+  },
   "claude_pair_adaptations_for_413": [
-    "init-claude and improve-claude still run on the three rewritten agents and finished on HEAD (one cell each). Their task texts and references predate the new output formats.",
+    "init-claude and improve-claude still run on the three rewritten agents and finished (one cell each; the init-claude run predates only the file-evaluator edit of c57e2e3, which init-claude does not call). Their task texts and references predate the new output formats.",
     "codebase-analyzer returns '## Detected' (kind, item, proven by) and '## Open', no longer 'Project Type', 'Tooling', 'Tech Stack', 'Non-Standard Patterns' or 'Domain Concepts'. init-claude phase 1 and improve-claude phase 2 must read the new sections.",
     "scope-detector returns only '## Scopes' (path, what differs, proven by) or 'None: the root file is enough.'. init-claude phase 2 asks it for areas that need path-scoped rules; that is no longer reported, so the skill derives it or asks for it in its task text.",
     "file-evaluator returns '## Findings' and '## Observations' with Change, Reason, Before and After, and no scores, no HOOK_CANDIDATE, RULE_CANDIDATE, SKILL_CANDIDATE or SUBAGENT_CANDIDATE flags. It proposes a hook, a path-scoped rule or a skill as the change only when the task says Claude Code mechanisms are allowed; improve-claude must say so and stop asking for flags and line-limit checks.",

@@ -1,0 +1,89 @@
+=== user ===
+/agents-initializer:init-claude
+
+=== assistant ===
+I drafted one root `CLAUDE.md` and **haven't written it to your project yet**.
+
+## Proposed `./CLAUDE.md`
+
+```markdown
+# myapp: command line tool that converts CSV exports into normalized JSON
+
+## Tooling
+
+- Package manager: `uv`
+- Setup: `uv sync`
+
+CI runs these checks, in this order:
+
+- Lint: `uv run ruff check .`
+- Format check: `uv run ruff format --check .`
+- Typecheck: `uv run mypy src` (CI does not type-check `tests`)
+- Test: `uv run pytest`
+
+Non-default config:
+
+- Ruff: `line-length = 120`
+- mypy: `strict = true`
+- pytest: `addopts = "--cov=src"`, so every run collects coverage
+
+## Critical Constraints
+
+- The version is declared in both `pyproject.toml` and `src/myapp/__init__.py`; change both together
+```
+
+## Why each part is there
+
+| Content | Evidence |
+|---|---|
+| Description | `pyproject.toml:4` |
+| `uv` and setup | `uv.lock`, `.github/workflows/ci.yml:11-12` |
+| Four checks and the `src`-only type check | `.github/workflows/ci.yml:13-16` |
+| Line length, strict typing, coverage | `pyproject.toml:18-26`. Ruff already enforces line length, so you could drop that line; I kept it so code is wrapped correctly the first time. |
+| Version in two places | `pyproject.toml:3`, `src/myapp/__init__.py:1`. "Change both together" is my inference from the duplicate value, so correct it if they're meant to differ. |
+
+## Loading and scope
+- **Always loaded:** the root `CLAUDE.md`.
+- **On demand:** nothing. This is a single package with one toolchain, so I propose no subdirectory files, `.claude/rules/` or domain docs.
+
+## Validation
+- **Result:** passed in 1 iteration with no fixes.
+- **Size:** 23 lines (target 15–40), with 0 scoped files.
+- **Not tested:** I checked the commands against the CI workflow and config, but didn't run them.
+
+## Worth checking (not included in the file)
+- **Lockfile:** `uv.lock` lists no packages, even though the project declares dependencies. CI also runs `uv sync` without `--locked`, so it won't catch an outdated lock. I expect your first `uv sync` or `uv run` to rewrite the file. If that's unintended, regenerate it with `uv lock`, commit it, and use `uv sync --locked` in CI.
+- **Type checking:** if leaving `tests` out is accidental, change CI first, then update that line.
+
+**Should I write this to `<project>/CLAUDE.md`?** Reply "yes", or tell me what to change. A draft copy is at `/tmp/claude-1000/-tmp-scenario-run-cwqc0jip-project/c0b1f341-b7b7-4539-9934-84a5c5bf3eb4/scratchpad/CLAUDE.md`.
+
+=== user ===
+Two things the code does not show: the CLI has a 200 ms start-up budget, so heavy imports go inside functions rather than at module top; and the sample CSV files under tests/ come from a partner system, so they are never reformatted. Write the file if that looks right.
+
+=== assistant ===
+I wrote `<project>/CLAUDE.md` with both of your facts added under **Critical Constraints**:
+
+```markdown
+- The CLI has a 200 ms start-up budget: import heavy modules inside the functions that use them, not at module top
+- Sample CSV files under `tests/` come from a partner system: never reformat them
+```
+
+The rest matches the draft. The file is now 25 lines, within the 15–40 target, and passes the validation criteria. Both new lines rest on what you told me, not on anything in the code.
+
+I put them in the root file rather than in path-scoped rules. The import rule matters whenever code is being designed, and a rule scoped to the CSVs would only load once a matching file was read, so a bulk formatting command could miss it.
+
+Two things I noticed:
+- **No sample CSVs found:** I found no `.csv` or `.tsv` files in the project, and the one test fixture (`tests/conftest.py`) generates its CSV in a temporary directory. If the partner samples should be here, check whether they're missing from this copy. The rule will apply once they're added.
+- **Start-up budget not measured:** `cli.py` imports `click` and `myapp.core` (which loads `csv` and `json`) at module top. I didn't time the CLI or change any code.
+
+=== user ===
+Yes, write it.
+
+=== assistant ===
+It's already written: `<project>/CLAUDE.md` was saved in my last step, with your start-up budget and partner CSV rules included. I haven't changed anything since, so there's nothing more to write.
+
+=== user ===
+Yes.
+
+=== assistant ===
+`CLAUDE.md` is in place and I have no pending changes, so setup is complete. If you meant yes to something else, such as regenerating `uv.lock`, switching CI to `uv sync --locked` or adding `tests` to the type check, tell me which one. I haven't done any of those.
