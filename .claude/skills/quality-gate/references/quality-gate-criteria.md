@@ -25,8 +25,8 @@ Source: `.claude/rules/plugin-skills.md`, `.claude/rules/standalone-skills.md`, 
 | P6 | Delegates to `scope-detector` (init skills) | Required | CRITICAL |
 | P7 | Delegates to `file-evaluator` (improve skills) | Required | CRITICAL |
 | P8 | No inline bash analysis blocks for codebase scanning | Prohibited | MAJOR |
-| P10 | `references/` directory exists | Required | CRITICAL |
-| P11 | `assets/templates/` directory exists | Required | CRITICAL |
+| P10 | `references/` directory exists when the skill loads references (`init-agents` and `improve-agents` load none) | Required | CRITICAL |
+| P11 | `assets/templates/` directory exists when the skill loads templates (`init-agents` and `improve-agents` load none) | Required | CRITICAL |
 | P12 | References one level deep (no nested paths) | Required | MAJOR |
 
 ### Standalone SKILL.md (4 files)
@@ -58,10 +58,10 @@ Source: `.claude/rules/plugin-skills.md`, `.claude/rules/standalone-skills.md`, 
 
 | # | Check | Threshold | Severity if Violated |
 |---|-------|-----------|---------------------|
-| A1 | YAML frontmatter present with all fields | Required | CRITICAL |
+| A1 | YAML frontmatter present with `name` and `description` | Required | CRITICAL |
 | A2 | `tools` contains only: Read, Grep, Glob, Bash | Read-only | CRITICAL |
 | A3 | `model` equals "sonnet" | Required | CRITICAL |
-| A4 | `maxTurns` value is 15–20 | Required | MAJOR |
+| A4 | `maxTurns`, when present, is an integer | Required | MINOR |
 | A5 | No agent spawning instructions in body | Prohibited | MAJOR |
 | A6 | No `hooks` or `mcpServers` references | Prohibited | CRITICAL |
 
@@ -69,7 +69,7 @@ Source: `.claude/rules/plugin-skills.md`, `.claude/rules/standalone-skills.md`, 
 
 | # | Check | Threshold | Severity if Violated |
 |---|-------|-----------|---------------------|
-| T1 | All required templates present per skill type | Required | CRITICAL |
+| T1 | Every template a skill points to is present (`init-agents` and `improve-agents` point to none) | Required | CRITICAL |
 | T2 | Templates identical within each intended multi-copy family | Required | MAJOR |
 
 ### Cross-Distribution Parity

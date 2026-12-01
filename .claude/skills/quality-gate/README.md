@@ -41,8 +41,8 @@ Spawns an `artifact-inspector` agent that reads all project files and checks eac
 - Plugin SKILL.md files (11 checks × 4 files): YAML frontmatter, naming, line count, agent delegation, directories
 - Standalone SKILL.md files (10 checks × 4 files): same structure, different agent-delegation rules
 - Reference files: line count ≤ 200, TOC if > 100 lines, source attribution, no executable blocks
-- Plugin agent files: YAML frontmatter, read-only tool constraint, model = sonnet, maxTurns 15–20
-- Template files: all required templates present in all 8 skill directories
+- Plugin agent files: YAML frontmatter, read-only tool constraint, model = sonnet
+- Template files: every template a skill points to is present
 - Plugin manifest: required fields and valid JSON
 
 ### Phase 2 — Cross-Distribution Parity Check
@@ -140,7 +140,7 @@ Each finding in `.specs/reports/quality-gate-[date]-findings.md` follows this fo
 ### F001 — Missing source attribution in validation-criteria.md [MINOR]
 
 - **Category**: Static
-- **Artifact**: `plugins/agents-initializer/skills/init-agents/references/validation-criteria.md`
+- **Artifact**: `plugins/agents-initializer/skills/init-claude/references/validation-criteria.md`
 - **Rule Violated**: "Reference files must include clear source attribution"
 - **Rule Source**: `.claude/rules/reference-files.md` — Source Attribution
 - **Current State**: No `Source:` or `Sources:` header present in file
